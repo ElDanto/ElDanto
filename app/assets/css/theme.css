@@ -119,6 +119,15 @@ button {
     grid-row: var(--tile-row);
 }
 
+@utility tile-container {
+    container-name: tile;
+    container-type: inline-size;
+}
+
+@utility tile-container-size {
+    container-type: size;
+}
+
 @utility tuck {
     translate: calc(100% + 2rem) calc(-100% - 2rem);
 }
@@ -217,6 +226,15 @@ button {
 
 @custom-variant screen (@media screen);
 @custom-variant mobile-screen (@media screen and (max-width: 1023.98px));
+@custom-variant deck-wide {
+    @container tile (min-width: 28rem) {
+        @slot;
+    }
+
+    @container tile (min-height: 20rem) {
+        @slot;
+    }
+}
 
 @utility conf-md {
     --conf-key: 96px;

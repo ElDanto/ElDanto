@@ -44,6 +44,7 @@
                     :key="src"
                     :class="[
                         'absolute inset-0 origin-bottom-right overflow-hidden border border-default bg-default transition-transform duration-300 ease-out group-hover/tile:delay-150',
+                        index && 'hidden deck-wide:block',
                         fan[index]
                     ]"
                     :style="{ background: props.bg }"

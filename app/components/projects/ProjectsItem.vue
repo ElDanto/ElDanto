@@ -19,7 +19,7 @@
         tabindex="0"
         role="link"
         :aria-label="props.project.name"
-        class="group/tile relative flex flex-col min-w-0 bg-default outline-1 outline-solid outline-default transition-colors hover:z-10 hover:outline-primary focus-visible:z-10 focus-visible:outline-primary cursor-nw-resize! *:cursor-nw-resize!"
+        class="tile-container lg:tile-container-size group/tile relative flex flex-col min-w-0 bg-default outline-1 outline-solid outline-default transition-colors hover:z-10 hover:outline-primary focus-visible:z-10 focus-visible:outline-primary cursor-nw-resize! *:cursor-nw-resize!"
         @click="emit('open', props.project.id)"
         @keydown.enter="emit('open', props.project.id)"
     >
