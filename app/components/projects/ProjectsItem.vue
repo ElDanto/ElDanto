@@ -31,12 +31,12 @@
             />
             <ProjectsDeck v-if="props.project.images?.length" :id="props.project.id" :images="props.project.images" :name="props.project.name" :bg="props.project.bg"/>
             <CommonImage
-                skeleton="h-16 w-40"
+                skeleton="min-h-18! h-18 w-40"
                 v-if="props.project.logo?.dark || props.project.logo?.light"
                 :src="props.project.logo"
                 alt=""
                 loading="lazy"
-                class="relative max-h-1/2 max-w-2/3 object-contain grayscale transition-all duration-300 group-hover/tile:grayscale-0 group-hover/tile:scale-110 group-focus-visible/tile:grayscale-0"
+                class="relative h-auto w-full max-h-1/2 max-w-2/3 object-contain grayscale transition-all duration-300 group-hover/tile:grayscale-0 group-hover/tile:scale-110 group-focus-visible/tile:grayscale-0"
             />
         </div>
         <div class="flex flex-col border-t border-default bg-default px-6 py-4 transition-colors group-hover/tile:border-primary group-focus-visible/tile:border-primary">
