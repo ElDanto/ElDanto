@@ -10,7 +10,6 @@
         name: string
         description?: string
         thumbnail?: ThemedImage
-        status?: string
         repo?: string
         tags?: string[]
     }>(), { theme: 'dark', tags: () => [] })
@@ -34,7 +33,6 @@
 
             <div class="flex w-115 shrink-0 flex-col justify-center px-8 text-xl leading-9 border-l border-solid" :style="{ borderColor: colors.border }">
                 <div class="flex"><span :style="{ color: palette.primary }">[project]</span><span class="ml-3" :style="{ color: colors.comment }"># project.conf</span></div>
-                <div v-if="props.status" class="flex"><span :class="key" :style="{ color: colors.dimmed }">status</span><span class="mr-3" :style="{ color: colors.border }">=</span><span :style="{ color: palette.primary }">"{{ props.status }}"</span></div>
                 <div v-if="props.repo" class="flex"><span :class="key" :style="{ color: colors.dimmed }">repo</span><span class="mr-3" :style="{ color: colors.border }">=</span><span :style="{ color: colors.value }">{{ props.repo }}</span></div>
                 <div v-if="props.tags.length" class="flex">
                     <span :class="key" :style="{ color: colors.dimmed }">tags</span><span class="mr-3" :style="{ color: colors.border }">=</span>

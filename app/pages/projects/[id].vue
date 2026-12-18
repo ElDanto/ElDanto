@@ -19,7 +19,6 @@
         name: data.value.name,
         description: plain(data.value.description),
         thumbnail: data.value.thumbnail,
-        status: data.value.status,
         repo: data.value.repo,
         tags: [...new Set(data.value.tags ?? [])],
     })

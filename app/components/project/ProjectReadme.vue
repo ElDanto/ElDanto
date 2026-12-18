@@ -34,15 +34,15 @@
             <div class="flex min-w-0 flex-col justify-center gap-0.5 bg-default p-8 text-terminal/6.5 max-sm:text-compact/5.5 max-sm:p-4">
                 <CommonHighlight :text="`\0p[project] \0c# project.conf`"/>
                 <dl class="m-0">
-                    <div v-if="data.status" :class="pair">
-                        <dt :class="key">status</dt>
-                        <dd :class="value" class="text-primary!">"{{ data.status }}"</dd>
-                    </div>
                     <div v-if="data.repo" :class="pair">
                         <dt :class="key">repo</dt>
                         <dd :class="value">
                             <NuxtLink :to="`https://github.com/${data.repo}`" target="_blank" class="terminal-link">{{ data.repo }}</NuxtLink>
                         </dd>
+                    </div>
+                    <div v-if="data?.license" :class="pair">
+                        <dt :class="key">license</dt>
+                        <dd :class="value" class="text-primary!">"{{ data?.license }}"</dd>
                     </div>
                     <div v-if="data?.links?.length" :class="pair">
                         <dt :class="key">links</dt>

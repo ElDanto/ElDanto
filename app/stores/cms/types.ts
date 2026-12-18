@@ -47,17 +47,15 @@ export interface CmsPerson {
 }
 
 export type CmsProject = Pick<Project, 'id' | 'tags' | 'repo'> & {
-    status?: string
     author?: string
     name: string
     description?: string
     thumbnail?: ThemedImage
 }
 
-export type CmsReadme = Pick<Project, 'id' | 'links' | 'tags' | 'repo'> & {
+export type CmsReadme = Pick<Project, 'id' | 'links' | 'tags' | 'repo' | 'license'> & {
     name: string
     description?: string
-    status?: string
     thumbnail?: ThemedImage
     stack?: number
 }

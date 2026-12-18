@@ -54,11 +54,6 @@ export default defineType({
             type: 'array',
             of: [{ type: 'reference', to: [{ type: 'project' }] }]
         }),
-        defineI18nField({
-            name: 'status',
-            title: 'Project status',
-            type: 'string'
-        }),
         defineField({
             name: 'links',
             title: 'Project links',
@@ -68,6 +63,11 @@ export default defineType({
         defineField({
             name: 'repo',
             title: 'Github repo (ex: xlsft/photon)',
+            type: 'string'
+        }),
+        defineField({
+            name: 'license',
+            title: 'License (ex: MIT)',
             type: 'string'
         }),
         defineField({

@@ -56,9 +56,9 @@ export interface Project {
     bg: string
     about: I18nString
     related: { _ref: string }[]
-    status: I18nString
     links: string[]
     repo: string
+    license: string
     tags: string[]
     stack: Skill[]
     priority: number

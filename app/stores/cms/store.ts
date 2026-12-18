@@ -66,17 +66,15 @@ export const useCmsStore = defineStore('cms', () => {
         } | order(priority desc)`),
         project: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsProject> => query<CmsProject>(groq`*[_type == "project" && id == $id][0] {
             id, tags, repo,
-            "status": status[$locale],
             "author": *[_type == "summary"][0].title[$locale],
             "name": name[$locale],
             "description": description[$locale],
             "thumbnail": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
         }`, () => ({ id: toValue(id) })),
         readme: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsReadme> => query<CmsReadme>(groq`*[_type == "project" && id == $id][0] {
-            id, links, tags, repo,
+            id, links, tags, repo, license,
             "name": name[$locale],
             "description": description[$locale],
-            "status": status[$locale],
             "thumbnail": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
             "stack": count(stack),
         }`, () => ({ id: toValue(id) })),
