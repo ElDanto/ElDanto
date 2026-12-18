@@ -7,7 +7,7 @@
         color: var(--ui-text);
     }
     h1 { @apply text-5xl! pb-2; }
-    h2 { @apply text-4xl! pb-1; }
+    h2 { @apply text-4xl! pb-1 mt-0; }
     h3 { @apply text-3xl!; }
     h4 { @apply text-2xl!; }
     h5, h6 { @apply text-xl; }
@@ -16,6 +16,8 @@
         @apply font-black!;
         color: var(--ui-text);
     }
+
+    p { @apply my-0! }
 
     input[type="checkbox"] { @apply mr-2 accent-primary; }
 
@@ -28,9 +30,9 @@
     }
 
     pre {
-        @apply overflow-x-auto my-6 text-sm! outline outline-primary p-6 bg-primary/10;
+        @apply overflow-x-auto my-6 text-sm! p-6 bg-primary/10 whitespace-pre border-primary!;
         code {
-            @apply bg-transparent text-inherit p-0 outline-0!;
+            @apply block bg-transparent! text-inherit text-sm! p-0 outline-0!;
         }
     }
 
