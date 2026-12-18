@@ -5,6 +5,7 @@
         company: Company
         number: string
         last?: boolean
+        defaultOpen?: boolean
         collapsible?: boolean
     }>()
 
@@ -15,7 +16,7 @@
     const key = 'relative text-dimmed after:absolute after:left-24 after:text-line after:content-[\'=\'] mobile-screen:text-xs mobile-screen:leading-4 mobile-screen:after:static mobile-screen:after:text-dimmed mobile-screen:after:content-[\'_=\']'
     const value = 'col-start-3 min-w-0 text-default/78'
 
-    const state = ref<{ open?: boolean }>({ open: props.company.positions.some((position) => !position.duration.to) || undefined })
+    const state = ref<{ open?: boolean }>({ open: props.defaultOpen || props.company.positions.some((position) => !position.duration.to) || undefined })
 
     const methods = {
         toggle(): void {

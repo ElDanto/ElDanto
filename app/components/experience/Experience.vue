@@ -9,6 +9,8 @@
 
     const { data } = await cmsStore.experience()
 
+    const hasCurrent = computed<boolean>(() => Boolean(data.value?.some((company) => company.positions.some((position) => !position.duration.to))))
+
 </script>
 
 <template>
@@ -28,6 +30,7 @@
                 :company
                 :number="String(data.length - index - 1).padStart(2, '0')"
                 :last="index === data.length - 1"
+                :default-open="index === 0 && !hasCurrent"
                 :collapsible="props.collapsible"
             />
         </div>
