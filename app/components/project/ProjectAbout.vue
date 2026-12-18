@@ -20,8 +20,7 @@
     <LayoutSection v-if="data?.about || groups.length" name="about" :title="`\0d~/projects/${props.id} \0p$ ${title}`" :contact="false">
         <div class="flex flex-col gap-px bg-border lg:flex-row">
             <article v-if="data?.about" class="flex min-w-0 flex-1 flex-col gap-4 bg-default p-8 max-sm:p-4">
-                <h2 class="text-lg! leading-6.5">{{ t('sections.about_project') }}</h2>
-                <MDC :value="data.about" class="md max-w-prose overflow-x-auto text-sm/5.5"/>
+                <MDC :value="data.about" class="md overflow-x-auto text-sm/5.5"/>
                 <p v-if="data.copyright" class="text-sm text-comment"># {{ data.copyright }}</p>
             </article>
 
@@ -35,4 +34,3 @@
         </div>
     </LayoutSection>
 </template>
-

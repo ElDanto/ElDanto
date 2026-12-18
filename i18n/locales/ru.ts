@@ -22,7 +22,6 @@ export default {
         education: 'Образование',
         projects: 'Проекты',
         related_projects: 'Связанные проекты',
-        about_project: 'О проекте',
         lets_talk: 'Давайте пообщаемся!'
     },
     skills: {

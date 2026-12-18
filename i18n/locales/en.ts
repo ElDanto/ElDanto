@@ -22,7 +22,6 @@ export default {
         education: 'Education',
         projects: 'Projects',
         related_projects: 'Related projects',
-        about_project: 'About project',
     },
     skills: {
         frontend: 'frontend',
