@@ -47,7 +47,7 @@
             <div class="grid grid-rows-open lg:grid-rows-closed lg:group-hover/tile:grid-rows-open lg:group-focus-visible/tile:grid-rows-open transition-all duration-300">
                 <div class="min-h-0 overflow-hidden">
                     <div class="flex flex-col gap-3 pt-2">
-                        <MDC :value="props.project.description ?? ''" class="md *:m-0! *:text-xs/4! text-dimmed"/>
+                        <MDC :value="props.project.description ?? ''" class="md *:m-0! *:text-xs/4! *:line-clamp-2 text-dimmed max-h-8 overflow-hidden"/>
                         <div class="flex flex-wrap gap-1">
                             <NuxtBadge v-for="tag in props.project.tags" :key="tag" variant="outline" color="neutral" size="sm">{{ tag }}</NuxtBadge>
                         </div>
