@@ -22,15 +22,22 @@
     <LayoutSection v-if="data && gallery.length" name="screenshots" :contact="false" :title="`\0d~/projects/${props.id} \0p$ \0ols \0sscreenshots/ \0c # ${pad(state.index)} / ${pad(gallery.length - 1)}`">
         <div :aria-label="data.name" class="bg-grid flex flex-col gap-3 p-8 max-sm:p-4">
             <GalleryPreview :id="props.id" v-model:index="state.index" :images="gallery" :label="data.name" class="relative">
-                <NuxtImg
-                    :src="gallery[state.index] ?? gallery[0]"
-                    :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
-                    class="h-80 w-full border border-default bg-default object-contain sm:h-120"
-                    :placeholder="Skeleton"
-                />
+                <div class="h-80 w-full border border-default bg-default sm:h-120 relative overflow-hidden">
+                    <NuxtImg
+                        :src="gallery[state.index] ?? gallery[0]"
+                        :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
+                        class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
+                        :placeholder="Skeleton"
+                    />
+                    <NuxtImg
+                        :src="gallery[state.index] ?? gallery[0]"
+                        :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
+                        class="object-contain h-full w-full absolute z-2"
+                        :placeholder="Skeleton"
+                    />
+                </div>
             </GalleryPreview>
             <GalleryThumbnails v-model="state.index" :images="gallery" :label="data.name" class="relative"/>
         </div>
     </LayoutSection>
 </template>
-
