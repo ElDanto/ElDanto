@@ -5,10 +5,13 @@
     }>()
     const emit = defineEmits<{ open: [id: string] }>()
 
-    const color = computed<Record<string, string>>(() => ({
-        '--logo-color-dark': props.colors?.[props.project.logo?.dark ?? props.project.logo?.light ?? ''] ?? 'var(--ui-text)',
-        '--logo-color-light': props.colors?.[props.project.logo?.light ?? props.project.logo?.dark ?? ''] ?? 'var(--ui-text)',
-    }))
+    const color = computed<Record<string, string>>(() => {
+        if (props.project.accent) return { '--logo-color-dark': props.project.accent, '--logo-color-light': props.project.accent }
+        return {
+            '--logo-color-dark': props.colors?.[props.project.logo?.dark ?? props.project.logo?.light ?? ''] ?? 'var(--ui-text)',
+            '--logo-color-light': props.colors?.[props.project.logo?.light ?? props.project.logo?.dark ?? ''] ?? 'var(--ui-text)',
+        }
+    })
 </script>
 
 <template>

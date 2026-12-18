@@ -54,6 +54,7 @@ export interface Project {
     description: I18nString
     images: string[]
     bg: string
+    accent: string
     about: I18nString
     related: { _ref: string }[]
     links: string[]
@@ -103,7 +104,7 @@ export interface IndexQuery {
 }
 
 export type ProjectsQuery = (
-    Pick<Project, 'id' | 'tags' | 'repo' | 'priority'> & {
+    Pick<Project, 'id' | 'tags' | 'repo' | 'priority' | 'accent'> & {
         name: string
         logo: ThemedImage
         description: string
@@ -118,6 +119,7 @@ export interface Tile {
     description?: string
     tags?: string[]
     bg?: string
+    accent?: string
     logo?: ThemedImage
     images?: string[]
 }

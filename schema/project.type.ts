@@ -43,6 +43,11 @@ export default defineType({
             title: 'Background color for images carousel',
             type: 'color'
         }),
+        defineField({
+            name: 'accent',
+            title: 'Accent color in grid',
+            type: 'color'
+        }),
         defineI18nField({
             name: 'about',
             title: 'About project',

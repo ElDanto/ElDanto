@@ -63,6 +63,7 @@ export const useCmsStore = defineStore('cms', () => {
             "description": description[$locale],
             "images": images[].asset->url,
             "bg": bg.hex,
+            "accent": accent.hex,
         } | order(priority desc)`),
         project: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsProject> => query<CmsProject>(groq`*[_type == "project" && id == $id][0] {
             id, tags, repo,
