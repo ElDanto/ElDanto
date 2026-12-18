@@ -21,7 +21,7 @@
 
 <template>
     <div class="flex size-full flex-col" :style="{ background: colors.bg, color: colors.text, fontFamily: `'Cascadia Mono'` }">
-        <OgHeader :theme="props.theme" :site="props.site" :command="`\0d~/projects/\0o${props.id} \0p$ \0ocat \0sreadme.md`"/>
+        <OgHeader :theme="props.theme" :site="props.site" :command="`\0d~/projects/${props.id} \0p$ \0ocat \0sreadme.md`"/>
 
         <img v-if="banner" :src="banner" width="1200" height="200" class="h-50 w-full shrink-0 object-cover border-b border-solid" :style="{ borderColor: colors.border }">
 
