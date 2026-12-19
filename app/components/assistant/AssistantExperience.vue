@@ -27,7 +27,7 @@
                 <header class="flex items-center justify-between gap-3">
                     <component :is="company.link ? 'a' : 'span'" :href="company.link" target="_blank" class="flex min-w-0 items-center gap-ch no-underline!">
                         <span class="text-comment">#</span>
-                        <img v-if="assistantStore.image(company.logo)" :src="assistantStore.image(company.logo)" :alt="company.name" class="h-4 w-auto max-w-28 shrink-0 object-contain">
+                        <NuxtImg v-if="assistantStore.image(company.logo)" :src="assistantStore.image(company.logo)" :alt="company.name" class="h-4 w-auto max-w-28 shrink-0 object-contain"/>
                         <span v-else class="truncate font-bold text-default">{{ company.name }}</span>
                         <span v-if="company.link" class="terminal-link truncate">{{ assistantStore.host(company.link) }}</span>
                     </component>

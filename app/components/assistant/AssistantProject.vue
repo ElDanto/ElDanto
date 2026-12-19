@@ -29,13 +29,13 @@
             <header class="animate-rise stagger motion-reduce:animate-none flex items-center justify-between gap-3">
                 <span class="flex min-w-0 items-center gap-ch">
                     <span class="text-comment">#</span>
-                    <img v-if="assistantStore.image(project.logo)" :src="assistantStore.image(project.logo)" :alt="project.name" class="h-4 w-auto max-w-28 object-contain">
+                    <NuxtImg v-if="assistantStore.image(project.logo)" :src="assistantStore.image(project.logo)" :alt="project.name" class="h-4 w-auto max-w-28 object-contain"/>
                     <span v-else class="truncate font-bold text-default">{{ project.name }}</span>
                 </span>
                 <span v-if="project.status" class="shrink-0 text-comment">{{ project.status }}</span>
             </header>
             <div v-if="project.images?.length" class="animate-rise stagger motion-reduce:animate-none flex gap-px overflow-x-auto border bg-border" :style="{ '--i': 1 }">
-                <img v-for="src in project.images" :key="src" :src="src" alt="" class="h-28 w-auto shrink-0 bg-default object-cover">
+                <NuxtImg v-for="src in project.images" height="224" densities="1x" format="webp" loading="lazy" :key="src" :src="src" alt="" class="h-28 w-auto shrink-0 bg-default object-cover"/>
             </div>
             <MDC v-if="project.description" :value="project.description" class="animate-rise stagger motion-reduce:animate-none text-xs/5 text-default/78 md-compact md-strong" :style="{ '--i': 2 }"/>
             <dl class="animate-rise stagger motion-reduce:animate-none m-0 flex flex-col" :style="{ '--i': 3 }">
