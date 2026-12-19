@@ -25,6 +25,7 @@
     })
 
     if (import.meta.server) {
+        const finish = useRequestEvent()?.context.pageTiming?.begin('images')
         const limit = 16 * 1024
         await Promise.all(variants.value.map(async (src) => {
             const url = image(src)
@@ -45,6 +46,7 @@
                 // Keep the regular image URL if IPX is temporarily unavailable.
             }
         }))
+        finish?.()
     }
 </script>
 
