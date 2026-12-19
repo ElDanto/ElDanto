@@ -40,9 +40,16 @@ export default defineEventHandler(async (event) => {
     if (!result) return
     if (result.refresh) event.waitUntil(result.refresh.catch(error => console.error('[pages] refresh failed', error)))
 
-    // Let the browser start the render-blocking CSS before parsing the compressed HTML.
+    // Send only build-owned assets. Keep final Link headers for proxies without 103 support.
     const sheet = /<link rel="stylesheet" href="(\/_nuxt\/[\w.-]+\.css)"/.exec(result.page.html)?.[1]
-    if (sheet) appendResponseHeader(event, 'link', `<${sheet}>; rel=preload; as=style; crossorigin`)
+    const links = sheet ? [`<${sheet}>; rel=preload; as=style; crossorigin`] : []
+    for (const font of result.page.html.matchAll(/<link rel="preload" as="font" [^>]*href="(\/_nuxt\/[\w.-]+\.woff2)"/g)) {
+        links.push(`<${font[1]}>; rel=preload; as=font; type="font/woff2"; crossorigin`)
+    }
+    if (links.length) {
+        if (event.method === 'GET') event.node.res.writeEarlyHints?.({ link: links })
+        for (const link of links) appendResponseHeader(event, 'link', link)
+    }
 
     const locale = event.path.slice(1, 3)
     if (getCookie(event, 'i18n_redirected') !== locale) {
