@@ -88,6 +88,17 @@ export default defineNuxtConfig({
         ],
     },
     hooks: {
+        ready(nuxt) {
+            // Nuxt supplies the Volar plugin through its own vue-router dependency.
+            const plugin = 'vue-router/volar/sfc-route-blocks'
+            const nuxtRequire = createRequire(createRequire(import.meta.url).resolve('nuxt/package.json'))
+            nuxt.hook('prepare:types', ({ tsConfig }) => {
+                const plugins = tsConfig.vueCompilerOptions?.plugins
+                if (!plugins) return
+                const index = plugins.indexOf(plugin)
+                if (index >= 0) plugins[index] = nuxtRequire.resolve(plugin)
+            })
+        },
         'imports:extend'(imports) {
             for (let i = imports.length - 1; i >= 0; i -= 1) {
                 const item = imports[i]
