@@ -87,6 +87,12 @@ export default defineNuxtConfig({
         ],
     },
     hooks: {
+        'build:manifest'(manifest) {
+            // The assistant only opens on request. Keep its SDK off the initial page.
+            for (const [id, chunk] of Object.entries(manifest)) {
+                if (id.endsWith('assistant/Assistant.vue')) chunk.prefetch = false
+            }
+        },
         ready(nuxt) {
             // Nuxt supplies the Volar plugin through its own vue-router dependency.
             const plugin = 'vue-router/volar/sfc-route-blocks'
