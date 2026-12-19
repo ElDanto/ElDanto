@@ -68,7 +68,16 @@
     <LayoutSection v-if="data" name="readme" :contact="false" :title="`\0d{/${locale}#projects}~/projects/${data.id} \0p$ \0ocat \0sreadme.md`" class="border-t-0!">
 
         <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="bg-grid relative aspect-20/7 border-b border-default">
-            <CommonImage :src="data.thumbnail" skeleton="absolute! inset-0" :alt="data.name" fetchpriority="high" class="absolute inset-0 size-full object-contain bg-default"/>
+            <CommonImage
+                :src="data.thumbnail"
+                :alt="data.name"
+                sizes="400px sm:640px md:768px lg:1000px"
+                format="webp"
+                quality="82"
+                fetchpriority="high"
+                skeleton="absolute! inset-0"
+                class="absolute inset-0 size-full object-contain bg-default"
+            />
         </div>
 
         <div class="grid gap-px bg-border lg:grid-cols-2">
