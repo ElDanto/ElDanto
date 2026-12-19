@@ -2,7 +2,6 @@
     const props = withDefaults(defineProps<{
         src: string
         steps: number[]
-        aspect?: number
         quality?: number
     }>(), { quality: 50 })
 
@@ -14,8 +13,6 @@
         url(width: number): string {
             return image(props.src, {
                 width,
-                height: props.aspect ? Math.round(width / props.aspect) : undefined,
-                fit: props.aspect ? 'cover' : undefined,
                 format: 'webp',
                 quality: props.quality,
             })
