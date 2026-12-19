@@ -1,0 +1,7 @@
+# Merge into the shared Traefik static configuration only during a maintenance window.
+# Keep all existing entry point settings. UDP 443 must be reachable alongside TCP 443.
+# This affects every TLS router on websecure. Do not apply via the CV release script.
+entryPoints:
+  websecure:
+    address: ":443"
+    http3: {}
