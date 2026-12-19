@@ -6,17 +6,11 @@
         exclude?: string
     }>()
 
-    const { locale } = useI18n()
-    const router = useRouter()
     const cmsStore = useCmsStore()
     const projectsStore = useProjectsStore()
 
     const { data } = await cmsStore.projects()
     const { data: colors } = await cmsStore.colors(() => (data.value ?? []).filter(project => !project.accent && project.id !== props.exclude).map(project => project.logo))
-
-    function open(id: string): void {
-        router.push(`/${locale.value}/projects/${id}`)
-    }
 
     watch(() => [data.value, props.exclude] as const, ([list, exclude]) => {
         projectsStore.items = (list ?? []).filter((project) => project.id !== exclude)
@@ -32,6 +26,6 @@
             <ProjectsOutput v-if="projectsStore.tags.length" class="max-sm:hidden"/>
         </template>
         <ProjectsTags v-if="projectsStore.tags.length" class="sm:hidden"/>
-        <ProjectsGrid :projects="projectsStore.sorted" :colors="colors ?? undefined" @open="open"/>
+        <ProjectsGrid :projects="projectsStore.sorted" :colors="colors ?? undefined"/>
     </LayoutSection>
 </template>

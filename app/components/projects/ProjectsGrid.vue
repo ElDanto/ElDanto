@@ -5,8 +5,8 @@
         projects: Tile[]
         colors?: Record<string, string | undefined>
         animate?: boolean
+        target?: string
     }>()
-    const emit = defineEmits<{ open: [id: string] }>()
 
     const COLS = 3
     const SHAPES = [
@@ -87,7 +87,7 @@
             :colors="props.colors"
             :class="['lg:tile-place', methods.span(index), props.animate && 'animate-rise stagger motion-reduce:animate-none']"
             :style="methods.style(index)"
-            @open="emit('open', $event)"
+            :target="props.target"
         />
     </div>
 </template>
