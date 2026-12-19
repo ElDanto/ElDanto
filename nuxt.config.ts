@@ -224,6 +224,7 @@ export default defineNuxtConfig({
         id: metrics.gtag,
         url: '/vendor/gtag/js'
     },
+    schemaOrg: { enabled: false },
     sitemap: {
         sources: [
             '/api/sitemap',

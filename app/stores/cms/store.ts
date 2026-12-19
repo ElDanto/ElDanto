@@ -1,6 +1,6 @@
 import { invalidate, key as cmsKey, normalize, request } from './cache'
 import { CMS_AUTO_PARAMS } from './const'
-import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsPerson, CmsProfile, CmsProject, CmsQueryOptions, CmsQueryResult, CmsReadme, CmsScreenshots, CmsSummary } from './types'
+import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsProfile, CmsProject, CmsQueryOptions, CmsQueryResult, CmsReadme, CmsScreenshots, CmsSummary } from './types'
 
 export const useCmsStore = defineStore('cms', () => {
     const clarity = useClarity()
@@ -98,38 +98,6 @@ export const useCmsStore = defineStore('cms', () => {
         footer: (): CmsQueryResult<CmsFooter> => query<CmsFooter>(groq`{
             "legal": *[_type == "summary"][0].legal[$locale],
             "links": *[_type == "link"] { "label": short[$locale], to },
-        }`),
-        person: (): CmsQueryResult<CmsPerson> => query<CmsPerson>(groq`{
-            "title": *[_type == "summary"][0].title[$locale],
-            "description": *[_type == "summary"][0].description[$locale],
-            "image": *[_type == "summary"][0].image.asset->url,
-            "email": *[_type == "link" && id == "email"][0].label[$locale],
-            "phone": *[_type == "link" && id == "phone"][0].label[$locale],
-            "links": *[_type == "link"].to,
-            "workplace": (*[_type == "experience"] | order(positions[0].duration.from desc) {
-                link,
-                "logo": logo[$theme].asset->url,
-                "name": name[$locale],
-            })[0],
-            "skills": *[_type == "skill"]{ name },
-            "experience": *[_type == "experience"] {
-                link,
-                "name": name[$locale],
-                "logo": logo[$theme].asset->url,
-                "about": about[$locale],
-                "positions": positions[]{
-                    "name": name[$locale],
-                    "description": description[$locale],
-                    "skills": skills[]->{ name } | order(coalesce(priority, 0) desc, name asc),
-                    duration,
-                } | order(duration.from desc),
-            } | order(positions[0].duration.from desc),
-            "projects": *[_type == "project"] {
-                id, priority, repo,
-                "name": name[$locale],
-                "thumbnail": thumbnail[$theme].asset->url,
-                "description": description[$locale],
-            } | order(priority desc),
         }`),
         colors: (logos: MaybeRefOrGetter<(ThemedImage | string | undefined)[]>): CmsQueryResult<Record<string, string | undefined>> => useAsyncData<Record<string, string | undefined> | undefined>(
             () => `cms:colors:${toValue(logos).map((logo) => typeof logo === 'string' ? logo : `${logo?.dark}|${logo?.light}`).join(',')}`,

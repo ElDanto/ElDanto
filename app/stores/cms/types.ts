@@ -27,25 +27,6 @@ export type CmsCompany = IndexQuery['experience'][number]
 
 export interface CmsFooter { legal?: string, links: { label: string, to: string }[] }
 
-export interface CmsPerson {
-    title?: string
-    description?: string
-    image?: string
-    email?: string
-    phone?: string
-    links: string[]
-    workplace?: { link?: string, logo?: string, name: string }
-    skills: { name: string }[]
-    experience: {
-        link?: string
-        name: string
-        logo?: string
-        about?: string
-        positions: { name: string, description?: string, skills?: { name: string }[], duration: { from: string, to?: string } }[]
-    }[]
-    projects: { id: string, priority: number, repo?: string, name: string, thumbnail?: string, description?: string }[]
-}
-
 export type CmsProject = Pick<Project, 'id' | 'tags' | 'repo'> & {
     author?: string
     name: string

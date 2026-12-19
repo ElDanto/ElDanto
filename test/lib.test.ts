@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { plain } from '../app/lib/markdown'
 import { themes, tokens } from '../app/lib/og'
+import { structured } from '../app/lib/structured'
 import { uuid } from '../app/lib/uuid'
 
 describe('plain', () => {
@@ -47,5 +48,14 @@ describe('uuid', () => {
         } finally {
             Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true })
         }
+    })
+})
+
+describe('structured', () => {
+    it('preserves CMS content without closing the JSON-LD script', () => {
+        const name = '</script><p>Vue & Nuxt</p>'
+        const json = structured({ name })
+        expect(json).not.toContain('<')
+        expect(JSON.parse(json)).toEqual({ '@context': 'https://schema.org', name })
     })
 })

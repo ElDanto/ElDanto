@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import { plain } from '~/lib/markdown'
+    import { structured } from '~/lib/structured'
     import { useCmsStore } from '~/stores/cms'
 
     const route = useRoute()
@@ -22,6 +23,19 @@
         repo: data.value.repo,
         tags: [...new Set(data.value.tags ?? [])],
     })
+
+    useHead(() => ({
+        script: [{
+            type: 'application/ld+json',
+            textContent: structured({
+                '@type': data.value?.repo ? 'SoftwareSourceCode' : 'CreativeWork',
+                name: data.value?.name,
+                description: plain(data.value?.description),
+                url: config.site.url + route.path,
+                codeRepository: data.value?.repo ? `https://github.com/${data.value.repo}` : undefined,
+            }),
+        }],
+    }))
 
     useSeoMeta({
         title: () => data.value?.name,
