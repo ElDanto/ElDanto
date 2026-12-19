@@ -142,6 +142,7 @@ export default defineNuxtConfig({
     },
     ui: {
         prefix: 'Nuxt',
+        experimental: { componentDetection: ['ChatMessage', 'Textarea', 'Avatar', 'Toast', 'Toaster'] },
     },
     serverHandlers: [{ route: '/_ipx/**', handler: '~~/server/handlers/ipx.ts' }],
     image: {
