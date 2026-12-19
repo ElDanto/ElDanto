@@ -29,6 +29,10 @@ export default defineEventHandler(async (event) => {
     if (!result) return
     if (result.refresh) event.waitUntil(result.refresh.catch(error => console.error('[pages] refresh failed', error)))
 
+    // Let the browser start the render-blocking CSS before parsing the compressed HTML.
+    const sheet = /<link rel="stylesheet" href="(\/_nuxt\/[\w.-]+\.css)"/.exec(result.page.html)?.[1]
+    if (sheet) appendResponseHeader(event, 'link', `<${sheet}>; rel=preload; as=style; crossorigin`)
+
     const locale = event.path.slice(1, 3)
     if (getCookie(event, 'i18n_redirected') !== locale) {
         setCookie(event, 'i18n_redirected', locale, { path: '/', sameSite: 'lax', maxAge: 31536000 })
