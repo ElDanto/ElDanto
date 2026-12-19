@@ -81,7 +81,7 @@
     >
         <div class="grid" :class="data.summary.image && 'grid-cols-photo max-sm:block'">
             <div v-if="data.summary.image" class="bg-grid flex min-w-0 items-center justify-center self-stretch p-8 max-sm:border-b max-sm:border-default max-sm:p-0">
-                <NuxtImg :src="data.summary.image" :alt="data.summary.title" width="576" height="576" fetchpriority="high" class="relative aspect-square w-full border border-default object-cover max-sm:border-0"/>
+                <NuxtImg :src="data.summary.image" :alt="data.summary.title" width="400" height="400" densities="1x" preload fetchpriority="high" class="relative aspect-square w-full border border-default object-cover max-sm:border-0"/>
             </div>
 
             <div class="flex min-w-0 flex-col justify-center gap-5 px-10 py-8 max-sm:gap-4 max-sm:p-4" :class="data.summary.image && 'border-l border-default max-sm:border-l-0'">
