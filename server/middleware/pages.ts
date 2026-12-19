@@ -1,9 +1,11 @@
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { criticalStyles } from '../lib/critical'
 import { pageCache, publicPage } from '../lib/pages'
 
 const config = useRuntimeConfig()
 const host = new URL(config.public.site.url).host
+let stylesheet: string | undefined
 const pages = pageCache(join(tmpdir(), 'cv-pages', config.app.buildId), config.cache.pages * 1000, config.cache.stale * 1000, async (path) => {
     // Render an anonymous document. Never forward the original query, cookies or proxy headers.
     const rendering = { cmsFailed: false }
@@ -13,8 +15,17 @@ const pages = pageCache(join(tmpdir(), 'cv-pages', config.app.buildId), config.c
     })
     if (rendering.cmsFailed || response.status !== 200 || !response.headers.get('content-type')?.startsWith('text/html')) return
     if (response.headers.getSetCookie().some(cookie => !cookie.startsWith('i18n_redirected='))) return
-    const html = await response.text()
+    let html = await response.text()
     if (!html.includes('id="__NUXT_DATA__"') || !html.includes('<h1')) return
+    const sheet = /<link rel="stylesheet" href="(\/_nuxt\/[\w.-]+\.css)"/.exec(html)?.[1]
+    if (sheet) {
+        try {
+            stylesheet ??= await $fetch<string>(sheet, { responseType: 'text' })
+            html = criticalStyles(html, stylesheet)
+        } catch (error) {
+            console.warn('[pages] retaining blocking stylesheet', error)
+        }
+    }
     return { html, created: Date.now(), timing: response.headers.get('server-timing') ?? undefined }
 })
 
