@@ -201,7 +201,7 @@
                     ref="image"
                     :key="current"
                     :src="current"
-                    :steps="[16, 128, 640, 1920]"
+                    :steps="[128, 1920]"
                     :quality="75"
                     :style="transform"
                     :alt="`${props.label} · ${index + 1} / ${props.images.length}`"
