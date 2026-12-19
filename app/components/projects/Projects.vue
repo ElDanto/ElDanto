@@ -12,7 +12,7 @@
     const projectsStore = useProjectsStore()
 
     const { data } = await cmsStore.projects()
-    const { data: colors } = await cmsStore.colors(() => (data.value ?? []).map((project) => project.logo))
+    const { data: colors } = await cmsStore.colors(() => (data.value ?? []).filter(project => !project.accent && project.id !== props.exclude).map(project => project.logo))
 
     function open(id: string): void {
         router.push(`/${locale.value}/projects/${id}`)

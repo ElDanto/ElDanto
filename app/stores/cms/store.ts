@@ -4,6 +4,7 @@ import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsPerson, C
 
 export const useCmsStore = defineStore('cms', () => {
     const clarity = useClarity()
+    const image = useImage()
     const theme = useColorMode()
     const { t, locale } = useI18n()
 
@@ -135,7 +136,7 @@ export const useCmsStore = defineStore('cms', () => {
             async () => {
                 const sources = [...new Set(toValue(logos).flatMap((logo) => typeof logo === 'string' ? [logo] : [logo?.dark, logo?.light]).filter((src): src is string => !!src?.endsWith('.svg')))]
                 const entries = await Promise.all(sources.map(async (src) => {
-                    const svg = await fetch(src).then((response) => response.ok ? response.text() : '').catch(() => '')
+                    const svg = await fetch(image(src)).then((response) => response.ok ? response.text() : '').catch(() => '')
                     return [src, methods.dominant(svg)] as const
                 }))
                 return Object.fromEntries(entries)
