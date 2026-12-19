@@ -13,7 +13,7 @@
 <template>
     <NuxtHeader class="transition-colors duration-500" :ui="{ container: 'max-w-dvw', root: `${header >= scroll.y.value && 'border-bg!'} max-lg:border-default!` }">
         <template #left>
-            <NuxtLink to="/" v-html="Logo" aria-label="xlsft" :prefetch="false"/>
+            <NuxtLink :to="`/${locale}`" v-html="Logo" aria-label="xlsft" :prefetch="false"/>
         </template>
         <template #toggle>
             <NuxtButton variant="outline" color="neutral" icon="mingcute:download-2-line" class="max-w-8 justify-center" :aria-label="t('labels.download_cv')" :ui="{ leadingIcon: 'text-default!' }" @click="assistantStore.ask(t('ai.download_intent'))"></NuxtButton>
