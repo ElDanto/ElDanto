@@ -1,5 +1,4 @@
 <script setup lang="ts">
-    import Skeleton from '~/assets/svg/skeleton.svg'
     import { useCmsStore } from '~/stores/cms'
 
     const props = defineProps<{
@@ -24,16 +23,22 @@
             <GalleryPreview :id="props.id" v-model:index="state.index" :images="gallery" :label="data.name" class="relative">
                 <div class="h-80 w-full border border-default bg-default sm:h-120 relative overflow-hidden">
                     <NuxtImg
+                        loading="lazy"
+                        sizes="480px sm:640px md:768px lg:1024px"
+                        format="webp"
+                        quality="80"
                         :src="gallery[state.index] ?? gallery[0]"
-                        :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
+                        alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
-                        :placeholder="Skeleton"
                     />
                     <NuxtImg
+                        loading="lazy"
+                        sizes="480px sm:640px md:768px lg:1024px"
+                        format="webp"
+                        quality="80"
                         :src="gallery[state.index] ?? gallery[0]"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         class="object-contain h-full w-full absolute z-2"
-                        :placeholder="Skeleton"
                     />
                 </div>
             </GalleryPreview>
