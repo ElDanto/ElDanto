@@ -59,7 +59,7 @@
         try {
             const url = new URL(link)
             const name = url.hostname.split('.').map(decodeLabel).join('.')
-            return `${url.protocol}//${name}${url.port ? `:${url.port}` : ''}`
+            return `${name}${url.port ? `:${url.port}` : ''}`
         } catch { return link }
     }
 </script>
@@ -93,7 +93,7 @@
                     <div v-if="data?.links?.length" :class="pair">
                         <dt :class="key">links</dt>
                         <dd :class="value">
-                            <template v-for="(link, index) in data?.links" :key="link"><NuxtLink :to="link" target="_blank" class="terminal-link">{{ host(link) }}</NuxtLink><span v-if="index < (data?.links?.length ?? 0) - 1" class="text-comment">, </span></template>
+                            <template v-for="(link, index) in data?.links" :key="link"><NuxtLink :to="link" target="_blank" class="terminal-link">{{ data.name }} · {{ host(link) }}</NuxtLink><span v-if="index < (data?.links?.length ?? 0) - 1" class="text-comment">, </span></template>
                         </dd>
                     </div>
                     <div v-if="tags.length" :class="pair">
