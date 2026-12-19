@@ -49,5 +49,5 @@
     <ProjectReadme :id/>
     <ProjectAbout :id/>
     <ProjectScreenshots :id/>
-    <Projects :exclude="id"/>
+    <LazyProjects :hydrate-on-visible="{ rootMargin: '300px' }" :exclude="id"/>
 </template>

@@ -8,6 +8,9 @@ export const useCmsStore = defineStore('cms', () => {
     const theme = useColorMode()
     const { t, locale } = useI18n()
 
+    // Sections hydrated on visibility can mount after Nuxt finishes initial hydration.
+    const initial = new Set(import.meta.client ? Object.keys(useNuxtApp().payload.data).filter(key => key.startsWith('cms:')) : [])
+
     function query<T>(groq: string, params?: MaybeRefOrGetter<CmsParams | undefined>, options?: CmsQueryOptions<T>): CmsQueryResult<T> {
         const query = normalize(groq)
         const auto = CMS_AUTO_PARAMS.filter((name) => new RegExp(`\\$${name}\\b`).test(query))
@@ -17,7 +20,14 @@ export const useCmsStore = defineStore('cms', () => {
             ...toValue(params),
         }))
         const id = computed<string>(() => cmsKey(query, variables.value))
-        return useAsyncData<T | undefined>(id, () => request<T>((query, params) => clarity.fetch(query, params), query, variables.value, options), options as CmsQueryOptions<T | undefined>) as CmsQueryResult<T>
+        return useAsyncData<T | undefined>(id, () => request<T>((query, params) => clarity.fetch(query, params), query, variables.value, options), {
+            getCachedData(key, app, context) {
+                if (context.cause !== 'initial' || options?.cache === false) return undefined
+                if (initial.delete(key) || app.isHydrating) return app.payload.data[key]
+                return app.static.data[key]
+            },
+            ...options,
+        } as CmsQueryOptions<T | undefined>) as CmsQueryResult<T>
     }
 
     const methods = {

@@ -66,6 +66,6 @@
 
 <template>
     <Profile/>
-    <Experience collapsible/>
-    <Projects/>
+    <LazyExperience hydrate-on-visible collapsible/>
+    <LazyProjects :hydrate-on-visible="{ rootMargin: '300px' }"/>
 </template>
