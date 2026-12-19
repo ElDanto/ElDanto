@@ -1,10 +1,10 @@
 <script setup lang="ts">
-    import * as locales from '@nuxt/ui/locale'
+    import { en, ru } from '@nuxt/ui/locale'
     import { useScroll } from '@vueuse/core'
     import Logo from '~/assets/svg/logo.svg?raw'
     import { useAssistantStore } from '~/stores/assistant'
 
-    const { locale, setLocale, locales: i18nLocales, t } = useI18n()
+    const { locale, setLocale, t } = useI18n()
     const assistantStore = useAssistantStore()
     const scroll = useScroll(document)
     const header = computed<number>(() => window ? parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height')) : 0)
@@ -21,7 +21,7 @@
             <NuxtLocaleSelect
                 class="cursor-nw-resize! max-md:hidden"
                 :model-value="locale"
-                :locales="Object.values(locales).filter((nuxtLocale) => i18nLocales.find((i18nLocale) => i18nLocale.code === nuxtLocale.code))"
+                :locales="[en, ru]"
                 @update:model-value="setLocale($event as 'ru')"
                 :ui="{
                     base: '*:cursor-nw-resize! cursor-nw-resize! hover:opacity-75! transition-opacity',
