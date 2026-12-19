@@ -1,9 +1,11 @@
+import { createInjectionState } from '@vueuse/core'
+import { computed, proxyRefs, ref } from 'vue'
 import { PROJECTS_FLAG, PROJECTS_HELP, PROJECTS_OPTIONS, PROJECTS_SEPARATOR } from './const'
+import type { ComputedRef } from 'vue'
 
-export const useProjectsStore = defineStore('projects', () => {
+export const [provideProjectsStore, injectProjectsStore] = createInjectionState((items: ComputedRef<ProjectsQuery>) => {
     const { t } = useI18n()
 
-    const items = ref<ProjectsQuery>([])
     const state = ref<{ input?: string, submitted?: boolean, focus?: number }>({})
 
     const methods = {
@@ -90,5 +92,11 @@ export const useProjectsStore = defineStore('projects', () => {
         }).join('')
     })
 
-    return { items, state, text, tags, active, sorted, counts, partial, help, error, menu, completion, line, ...methods }
+    return proxyRefs({ items, state, text, tags, active, sorted, counts, partial, help, error, menu, completion, line, ...methods })
 })
+
+export function useProjectsStore(): ReturnType<typeof provideProjectsStore> {
+    const store = injectProjectsStore()
+    if (!store) throw new Error('Projects controls require a Projects provider')
+    return store
+}

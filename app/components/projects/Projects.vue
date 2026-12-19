@@ -1,20 +1,17 @@
 <script setup lang="ts">
     import { useCmsStore } from '~/stores/cms'
-    import { useProjectsStore } from '~/stores/projects'
+    import { provideProjectsStore } from '~/stores/projects'
 
     const props = defineProps<{
         exclude?: string
     }>()
 
     const cmsStore = useCmsStore()
-    const projectsStore = useProjectsStore()
 
     const { data } = await cmsStore.projects()
-    const { data: colors } = await cmsStore.colors(() => (data.value ?? []).filter(project => !project.accent && project.id !== props.exclude).map(project => project.logo))
-
-    watch(() => [data.value, props.exclude] as const, ([list, exclude]) => {
-        projectsStore.items = (list ?? []).filter((project) => project.id !== exclude)
-    }, { immediate: true })
+    const items = computed<ProjectsQuery>(() => (data.value ?? []).filter(project => project.id !== props.exclude))
+    const projectsStore = provideProjectsStore(items)
+    const { data: colors } = await cmsStore.colors(() => items.value.filter(project => !project.accent).map(project => project.logo))
 </script>
 
 <template>
