@@ -15,10 +15,10 @@ const toBase64 = async (body: any): Promise<string> => {
 }
 
 /**
- * Кэш для бинарных ответов (docx, png) с SWR-семантикой по maxAge.
+ * Кэш для бинарных ответов (docx, png) со сроком хранения maxAge.
  * nitro defineCachedEventHandler JSON-сериализует тело и ломает Blob/Buffer,
  * поэтому тела храним в base64 через useStorage: при настроенном REDIS_URL
- * кэш общий для всех воркеров и переживает рестарты, иначе — in-memory на воркер.
+ * кэш общий для всех воркеров и переживает рестарты, для IPX также предусмотрено дисковое хранилище.
  * Поверх — быстрый Map на воркер и дедупликация параллельных рендеров.
  */
 export const defineCachedBinaryHandler = (
@@ -37,50 +37,31 @@ export const defineCachedBinaryHandler = (
         return hit.body
     }
 
-    const pending = inflight.get(key)
-    if (pending) {
-        // параллельный промах: ждём уже идущий рендер вместо запуска нового
-        const cached = await pending
-        setHeader(event, 'Content-Type', cached.contentType)
-        return cached.body
-    }
-
-    const storage = useStorage('cache:binary')
-    const stored = await storage.getItem<Serialized>(key).catch(() => null)
-    if (stored && stored.expiresAt > now) {
-        const body = Buffer.from(stored.base64, 'base64')
-        memory.set(key, { body, contentType: stored.contentType, expiresAt: stored.expiresAt })
-        setHeader(event, 'Content-Type', stored.contentType)
-        return body
-    }
-
-    const promise = handler(event).then((body) => ({
-        body,
-        contentType: String(getResponseHeader(event, 'content-type') ?? 'application/octet-stream')
-    }))
-    inflight.set(key, promise)
-
-    try {
-        const cached = await promise
-        const expiresAt = Date.now() + options.maxAge * 1000
-
-        if (memory.size > 500) {
-            for (const [k, v] of memory) if (v.expiresAt <= now) memory.delete(k)
+    async function load(): Promise<CachedPayload> {
+        const storage = useStorage('cache:binary')
+        const stored = await storage.getItem<Serialized>(key).catch(() => undefined)
+        let entry: Entry
+        if (stored && stored.expiresAt > Date.now()) {
+            entry = { body: Buffer.from(stored.base64, 'base64'), contentType: stored.contentType, expiresAt: stored.expiresAt }
+        } else {
+            const body = await handler(event)
+            const contentType = String(getResponseHeader(event, 'content-type') ?? 'application/octet-stream')
+            const expiresAt = Date.now() + options.maxAge * 1000
+            entry = { body, contentType, expiresAt }
+            await storage.setItem(key, {
+                base64: await toBase64(body), contentType, expiresAt
+            } satisfies Serialized, { ttl: options.maxAge }).catch(() => undefined)
         }
 
-        memory.set(key, { ...cached, expiresAt })
-        await storage.setItem(key, {
-            base64: await toBase64(cached.body),
-            contentType: cached.contentType,
-            expiresAt
-        } satisfies Serialized, { ttl: options.maxAge }).catch(() => undefined)
-
-        setHeader(event, 'Content-Type', cached.contentType)
-        return cached.body
-    } catch (error) {
         memory.delete(key)
-        throw error
-    } finally {
-        inflight.delete(key)
+        if (memory.size >= 500) memory.delete(memory.keys().next().value!)
+        memory.set(key, entry)
+        return entry
     }
+
+    const pending = inflight.get(key) ?? load().finally(() => inflight.delete(key))
+    inflight.set(key, pending)
+    const cached = await pending
+    setHeader(event, 'Content-Type', cached.contentType)
+    return cached.body
 })
