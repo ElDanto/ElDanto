@@ -77,6 +77,7 @@ export default defineNuxtConfig({
     },
     fonts: {
         families: [
+            { name: 'Cascadia Code Variable', provider: 'none' },
             {
                 name: 'Cascadia Mono',
                 weights: [200, 300, 400, 500, 600, 700, 800, 900],

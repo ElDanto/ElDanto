@@ -17,6 +17,7 @@
         "@ai-sdk/deepseek": "^3.0.89",
         "@ai-sdk/vue": "^4.0.179",
         "@crumbleerp/clarity": "^0.1.9",
+        "@fontsource-variable/cascadia-code": "^5.3.1",
         "@modelcontextprotocol/sdk": "^1.32.2",
         "@nuxt/fonts": "0.14.0",
         "@nuxt/image": "2.0.0",
