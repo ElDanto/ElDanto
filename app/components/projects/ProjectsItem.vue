@@ -31,8 +31,13 @@
                 v-if="props.project.logo?.dark || props.project.logo?.light"
                 :src="props.project.logo"
                 alt=""
+                width="480"
+                height="160"
+                fit="inside"
+                :format="[props.project.logo.dark, props.project.logo.light].some(src => src?.endsWith('.png')) ? 'webp' : undefined"
+                densities="1x"
                 loading="lazy"
-                class="relative h-auto w-full max-h-1/2 max-w-2/3 object-contain grayscale transition-all duration-300 group-hover/tile:grayscale-0 group-hover/tile:scale-110 group-has-focus-visible/tile:grayscale-0"
+                class="relative h-full w-full max-h-1/2 max-w-2/3 object-contain grayscale transition-all duration-300 group-hover/tile:grayscale-0 group-hover/tile:scale-110 group-has-focus-visible/tile:grayscale-0"
             />
         </div>
         <div class="flex flex-col border-t border-default bg-default px-6 py-4 transition-colors group-hover/tile:border-primary group-has-focus-visible/tile:border-primary">
