@@ -57,7 +57,15 @@ export default defineEventHandler(async (event) => {
     }
     const timing = `page;desc="${result.status}";dur=${(performance.now() - start).toFixed(1)}`
     setResponseHeader(event, 'server-timing', [timing, result.page.timing].filter(Boolean).join(', '))
-    setResponseHeader(event, 'cache-control', 'private, no-cache')
+    const etag = `W/"${config.app.buildId}-${result.page.created}"`
+    const remaining = Math.floor(config.cache.pages - (Date.now() - result.page.created) / 1000)
+    const ttl = Math.max(0, Math.min(30, remaining))
+    setResponseHeader(event, 'cache-control', `private, max-age=${ttl}, must-revalidate`)
+    setResponseHeader(event, 'etag', etag)
+    if (getRequestHeader(event, 'if-none-match')?.split(/,\s*/).includes(etag)) {
+        setResponseStatus(event, 304)
+        return sendNoContent(event, 304)
+    }
     setResponseHeader(event, 'content-type', 'text/html; charset=utf-8')
     return result.page.html
 })
