@@ -28,7 +28,7 @@
             v-for="(src, i) in props.images"
             :key="i"
             type="button"
-            :aria-label="`${props.label} · ${i + 1}`"
+            :aria-label="`${props.label} · ${methods.pad(i)}`"
             :aria-pressed="index === i"
             class="group/thumb relative w-20 shrink-0 cursor-pointer overflow-hidden bg-default outline-1 -outline-offset-1 outline-default transition-colors hover:outline-dim focus-visible:outline-2 focus-visible:outline-primary aria-pressed:outline-2 aria-pressed:outline-primary"
             @click="index = i"
