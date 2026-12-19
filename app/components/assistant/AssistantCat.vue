@@ -13,7 +13,7 @@
             :class="assistantStore.open && 'pointer-events-none opacity-0!'"
             @click="assistantStore.ask()"
         >
-            <img src="/mascot-cat.svg" alt="" width="240" height="136" draggable="false" class="pixelated w-24 max-sm:w-20 h-auto"/>
+            <img src="~/assets/svg/mascot-cat.svg" alt="" width="240" height="136" draggable="false" class="pixelated w-24 max-sm:w-20 h-auto"/>
         </button>
     </NuxtTooltip>
 </template>
