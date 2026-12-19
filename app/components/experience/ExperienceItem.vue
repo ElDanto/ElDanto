@@ -47,7 +47,7 @@
                 @click="methods.toggle"
             >
                 <div class="flex h-12 min-w-0 items-center col-start-1 row-start-1 max-lg:col-span-2 max-lg:h-9">
-                    <CommonImage v-if="props.company.logo?.dark || props.company.logo?.light" :src="props.company.logo" skeleton="h-full w-32" class="h-full w-fit" loading="lazy" :alt="props.company.name"/>
+                    <CommonInline v-if="props.company.logo?.dark || props.company.logo?.light" :src="props.company.logo" class="h-full w-fit" :alt="props.company.name"/>
                     <span v-else class="flex items-center gap-3 h-full min-w-0">
                         <span aria-hidden="true" class="h-full aspect-square flex items-center justify-center bg-primary/10 text-primary text-xl font-bold">{{ props.company.name.charAt(0) }}</span>
                         <span class="text-2xl/tight max-lg:text-lg font-bold truncate">{{ props.company.name }}</span>
