@@ -54,6 +54,6 @@
             </button>
         </NuxtTooltip>
 
-        <Gallery :id="props.id" v-model:open="state.open" v-model:index="state.index" :images="props.images" :label="props.name"/>
+        <LazyGallery v-if="state.open" :id="props.id" v-model:open="state.open" v-model:index="state.index" :images="props.images" :label="props.name"/>
     </div>
 </template>

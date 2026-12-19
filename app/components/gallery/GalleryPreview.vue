@@ -39,6 +39,6 @@
         <button type="button" class="block w-full cursor-zoom-in!" :aria-label="`${t('labels.view_screenshots', { count: props.images.length })} — ${props.label}`" @click="methods.open">
             <slot />
         </button>
-        <Gallery :id="props.id" v-model:index="index" :open="state.open" :images="props.images" :label="props.label" @update:open="(value) => value ? methods.open() : methods.close()"/>
+        <LazyGallery v-if="state.open" :id="props.id" v-model:index="index" :open="state.open" :images="props.images" :label="props.label" @update:open="(value) => value ? methods.open() : methods.close()"/>
     </div>
 </template>
