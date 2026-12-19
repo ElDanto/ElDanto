@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import tailwindcss from '@tailwindcss/vite'
 const satoriRequire = createRequire(createRequire(import.meta.url).resolve('satori'))
 
-const cdn = 's3.ru1.storage.beget.cloud'
+const imageDomains = ['plebekellogufcor.begetcdn.cloud', 's3.ru1.storage.beget.cloud']
 
 const site = {
     url: 'https://cv.xlsft.com',
@@ -31,6 +31,7 @@ export default defineNuxtConfig({
         compressPublicAssets: true,
         storage: {
             'chat:requests': { driver: 'fs', base: './.data/chat-requests' },
+            'cache:binary:ipx': { driver: 'fs', base: './.data/ipx-variants' },
             'ipx': { driver: 'fs', base: './.data/ipx' },
         },
         externals: {
@@ -51,7 +52,7 @@ export default defineNuxtConfig({
         },
         '/api/**': { cache: false },
         '/vendor/**': { cache: false },
-        '/_ipx/**': { cache: false, headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+        '/_ipx/**': { cache: false },
         '/_fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
         '/api/sitemap': { cache: { maxAge: 3600, swr: true, staleMaxAge: 86400 } },
     },
@@ -71,7 +72,6 @@ export default defineNuxtConfig({
             link: [
                 { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
                 { rel: 'icon', type: 'image/png', href: '/favicon.png' },
-                { rel: 'preconnect', href: `https://${cdn}`, crossorigin: '' },
                 { rel: 'preconnect', href: 'https://mc.yandex.ru', crossorigin: '' },
             ]
         },
@@ -140,7 +140,7 @@ export default defineNuxtConfig({
     },
     serverHandlers: [{ route: '/_ipx/**', handler: '~~/server/handlers/ipx.ts' }],
     image: {
-        domains: [cdn],
+        domains: imageDomains,
     },
     mdc: {
         headings: {
@@ -167,7 +167,11 @@ export default defineNuxtConfig({
         searxng: { url: '' },
         libreoffice: { bin: 'soffice' },
         redis: { url: '' },
-        ipx: { domains: [cdn] },
+        ipx: {
+            domains: imageDomains,
+            cdn: `https://${imageDomains[0]}/assets/`,
+            origin: `https://${imageDomains[1]}/3f3deb6e7eb1-cv-xlsft-ru/assets/`,
+        },
         cache: { cv: 259200, ipx: 2592000 },
         public: {
             site,

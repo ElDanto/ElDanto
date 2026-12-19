@@ -8,7 +8,8 @@ import type { IPXStorage } from 'ipx'
  * дальше все размеры и форматы режутся из локальной копии.
  */
 export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
-    const http = ipxHttpStorage({ domains: useRuntimeConfig().ipx.domains })
+    const { domains, cdn, origin } = useRuntimeConfig().ipx
+    const http = ipxHttpStorage({ domains })
     const sources = useStorage('ipx')
     const pending = new Map<string, Promise<ArrayBuffer | undefined>>()
 
@@ -31,7 +32,8 @@ export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
 
     async function process(event: H3Event): Promise<Buffer> {
         const [modifiers = '', ...segments] = (getRouterParam(event, '_') ?? '').split('/')
-        const id = decodeURIComponent(segments.join('/'))
+        const src = decodeURIComponent(segments.join('/'))
+        const id = src.startsWith(cdn) ? origin + src.slice(cdn.length) : src
         if (!modifiers || !id) throw createError({ statusCode: 400, statusMessage: 'IPX_BAD_PATH' })
 
         const options = modifiers === '_'
