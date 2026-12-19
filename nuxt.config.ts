@@ -230,7 +230,8 @@ export default defineNuxtConfig({
         ]
     },
     experimental: {
-        typescriptPlugin: true
+        typescriptPlugin: true,
+        payloadExtraction: false,
     },
     typescript: {
         tsConfig: { include: ['../test/**/*', '../vitest.config.ts'] },
