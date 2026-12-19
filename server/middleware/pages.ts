@@ -1,4 +1,3 @@
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { criticalStyles } from '../lib/critical'
 import { pageCache, publicPage } from '../lib/pages'
@@ -6,7 +5,7 @@ import { pageCache, publicPage } from '../lib/pages'
 const config = useRuntimeConfig()
 const host = new URL(config.public.site.url).host
 let stylesheet: string | undefined
-const pages = pageCache(join(tmpdir(), 'cv-pages', config.app.buildId), config.cache.pages * 1000, config.cache.stale * 1000, async (path) => {
+const pages = pageCache(join('.data', 'cv-pages', config.app.buildId), config.cache.pages * 1000, config.cache.stale * 1000, async (path) => {
     // Render an anonymous document. Never forward the original query, cookies or proxy headers.
     const rendering = { cmsFailed: false }
     const response = await useNitroApp().localFetch(path, {
