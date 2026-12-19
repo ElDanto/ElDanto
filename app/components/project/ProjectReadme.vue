@@ -6,9 +6,23 @@
     }>()
     const { locale } = useI18n()
     const cmsStore = useCmsStore()
+    const image = useImage()
 
     const { data } = await cmsStore.readme(() => props.id)
 
+    const cover = { sizes: '400px sm:640px md:768px lg:1000px', format: 'webp', quality: 82 }
+
+    // Preload the same responsive candidate as the img, only for theme-independent covers.
+    if (import.meta.server) {
+        const thumbnail = data.value?.thumbnail
+        const src = thumbnail?.dark ?? thumbnail?.light
+        if (src && (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light)) {
+            const { sizes, format, quality } = cover
+            // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
+            const candidate = image.getSizes(src, { sizes, modifiers: { width: undefined, format, quality } })
+            useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })
+        }
+    }
 
     const tags = computed<string[]>(() => [...new Set([...data.value?.tags ?? []])])
 
@@ -71,9 +85,7 @@
             <CommonImage
                 :src="data.thumbnail"
                 :alt="data.name"
-                sizes="400px sm:640px md:768px lg:1000px"
-                format="webp"
-                quality="82"
+                v-bind="cover"
                 fetchpriority="high"
                 skeleton="absolute! inset-0"
                 class="absolute inset-0 size-full object-contain bg-default"
