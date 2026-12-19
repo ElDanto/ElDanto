@@ -39,7 +39,7 @@ export default defineNuxtConfig({
         }
     },
     routeRules: {
-        // страницы без cache: на кешируемых роутах Nuxt выносит данные в _payload.json, и гидрация ждет его вторым запросом; ответы CMS кешируются в stores/cms/cache.ts
+        // Page middleware caches the complete HTML so hydration does not depend on _payload.json.
         '/**': {
             headers: {
                 'x-content-type-options': 'nosniff',
@@ -177,7 +177,7 @@ export default defineNuxtConfig({
             cdn: `https://${imageDomains[0]}/assets/`,
             origin: `https://${imageDomains[1]}/3f3deb6e7eb1-cv-xlsft-ru/assets/`,
         },
-        cache: { cv: 259200, ipx: 2592000 },
+        cache: { pages: 120, stale: 600, cv: 259200, ipx: 2592000 },
         public: {
             site,
             metrics,

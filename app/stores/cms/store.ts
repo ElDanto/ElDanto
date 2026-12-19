@@ -4,7 +4,7 @@ import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsProfile, 
 
 export const useCmsStore = defineStore('cms', () => {
     const clarity = useClarity()
-    const timing = import.meta.server ? useRequestEvent()?.context.pageTiming : undefined
+    const context = import.meta.server ? useRequestEvent()?.context : undefined
     const image = useImage()
     const theme = useColorMode()
     const { t, locale } = useI18n()
@@ -22,9 +22,12 @@ export const useCmsStore = defineStore('cms', () => {
         }))
         const id = computed<string>(() => cmsKey(query, variables.value))
         return useAsyncData<T | undefined>(id, async () => {
-            const finish = timing?.begin('cms')
+            const finish = context?.pageTiming?.begin('cms')
             try {
-                return await request<T>((query, params) => clarity.fetch(query, params), query, variables.value, options)
+                return await request<T>((query, params) => clarity.fetch(query, params), query, variables.value, context?.renderingPage ? { cache: false } : options)
+            } catch (error) {
+                if (context?.renderingPage) context.renderingPage.cmsFailed = true
+                throw error
             } finally {
                 finish?.()
             }
