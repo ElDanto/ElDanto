@@ -72,7 +72,6 @@ export default defineNuxtConfig({
             link: [
                 { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
                 { rel: 'icon', type: 'image/png', href: '/favicon.png' },
-                { rel: 'preconnect', href: 'https://mc.yandex.ru', crossorigin: '' },
             ]
         },
     },
@@ -111,7 +110,6 @@ export default defineNuxtConfig({
     modules: [
         '@nuxtjs/i18n',
         '@pinia/nuxt',
-        'yandex-metrika-module-nuxt3',
         '@nuxt/ui',
         '@crumbleerp/clarity',
         '@nuxt/fonts',
@@ -212,15 +210,8 @@ export default defineNuxtConfig({
             searxng: { url: 'http://127.0.0.1:8890' },
         },
     },
-    yandexMetrika: {
-        id: metrics.yandex,
-        metrikaUrl: '/vendor/metrika',
-        clickmap: true,
-        trackLinks: true,
-        accurateTrackBounce: true,
-        webvisor: false
-    },
     gtag: {
+        initMode: 'manual',
         id: metrics.gtag,
         url: '/vendor/gtag/js'
     },
