@@ -1,10 +1,10 @@
 <script setup lang="ts">
     import { useChat } from '@ai-sdk/vue'
     import { useLocalStorage } from '@vueuse/core'
-    import { DefaultChatTransport, isReasoningUIPart, isTextUIPart, isToolUIPart, type UIMessage } from 'ai'
+    import { DefaultChatTransport, getToolName, isReasoningUIPart, isTextUIPart, isToolUIPart, type UIMessage } from 'ai'
     import type { Component } from 'vue'
     import { uuid } from '~/lib/uuid'
-    import { ASSISTANT_SEND_WINDOW, ASSISTANT_STORE_LIMIT, useAssistantStore, type AssistantTool } from '~/stores/assistant'
+    import { ASSISTANT_SEND_WINDOW, ASSISTANT_STORE_LIMIT, ASSISTANT_TOOLS, useAssistantStore, type AssistantTool } from '~/stores/assistant'
 
     const { t, locale } = useI18n()
     const assistantStore = useAssistantStore()
@@ -47,6 +47,12 @@
     const state = ref<{ input?: string }>({})
 
     const methods = {
+        tool(part: Parameters<typeof getToolName>[0]): AssistantTool | undefined {
+            const named = ASSISTANT_TOOLS.find((name) => getToolName(part).endsWith(name))
+            if (named) return named
+            const code = (part as { input?: { code?: unknown } }).input?.code
+            return typeof code === 'string' ? new RegExp(`tools\\.cv\\.(${ASSISTANT_TOOLS.join('|')})\\b`).exec(code)?.[1] as AssistantTool | undefined : undefined
+        },
         reset(): void {
             stop()
             history.value = []
@@ -70,7 +76,7 @@
             return [greeting, ...history.value, { id: 'error', role: 'assistant', parts: [{ type: 'text', text }] }]
         },
         visible(message: UIMessage): boolean {
-            return message.parts.some((part) => (isTextUIPart(part) && !!part.text) || (isToolUIPart(part) && !!assistantStore.tool(part)))
+            return message.parts.some((part) => (isTextUIPart(part) && !!part.text) || (isToolUIPart(part) && !!methods.tool(part)))
         },
     }
 
@@ -118,13 +124,13 @@
                         <template v-if="isReasoningUIPart(part)"/>
                         <template v-else-if="isToolUIPart(part)">
                             <component
-                                :is="blocks[assistantStore.tool(part)!]"
-                                v-if="assistantStore.tool(part) && part.state !== 'output-error'"
+                                :is="blocks[methods.tool(part)!]"
+                                v-if="methods.tool(part) && part.state !== 'output-error'"
                                 class="animate-fade motion-reduce:animate-none my-3 first:mt-0"
                                 :input="part.input"
                                 :output="part.state === 'output-available' ? part.output : undefined"
                                 :loading="part.state !== 'output-available'"
-                                :status="t(`ai.tools.${assistantStore.tool(part)}`)"
+                                :status="t(`ai.tools.${methods.tool(part)}`)"
                             />
                         </template>
                         <div

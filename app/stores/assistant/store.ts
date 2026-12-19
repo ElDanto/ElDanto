@@ -1,6 +1,4 @@
-import { getToolName } from 'ai'
-import { ASSISTANT_TOOLS } from './const'
-import type { AssistantBlockType, AssistantImage, AssistantList, AssistantQuery, AssistantTool } from './types'
+import type { AssistantBlockType, AssistantImage, AssistantList, AssistantQuery } from './types'
 
 export const useAssistantStore = defineStore('assistant', () => {
     const { t, locale } = useI18n()
@@ -13,12 +11,6 @@ export const useAssistantStore = defineStore('assistant', () => {
         ask(text?: string): void {
             pending.value = text?.length ? text : undefined
             open.value = true
-        },
-        tool(part: Parameters<typeof getToolName>[0]): AssistantTool | undefined {
-            const named = ASSISTANT_TOOLS.find((name) => getToolName(part).endsWith(name))
-            if (named) return named
-            const code = (part as { input?: { code?: unknown } }).input?.code
-            return typeof code === 'string' ? new RegExp(`tools\\.cv\\.(${ASSISTANT_TOOLS.join('|')})\\b`).exec(code)?.[1] as AssistantTool | undefined : undefined
         },
         parse<T>(value: unknown): T | undefined {
             if (typeof value === 'string') {
