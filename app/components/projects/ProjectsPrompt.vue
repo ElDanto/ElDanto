@@ -43,8 +43,8 @@
             <span class="sr-only">{{ t('labels.terminal_input') }}</span>
             <span aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre">
                 <CommonHighlight :text="projectsStore.line"/>
-                <span class="opacity-40">{{ projectsStore.completion?.slice(projectsStore.partial.length) }}</span>
-                <span v-if="!projectsStore.text" class="ml-ch opacity-40">--tag</span>
+                <span class="text-dimmed">{{ projectsStore.completion?.slice(projectsStore.partial.length) }}</span>
+                <span v-if="!projectsStore.text" class="ml-ch text-dimmed">--tag</span>
                 <span
                     v-if="state.focused || !projectsStore.text"
                     class="absolute top-1/2 h-5 w-ch -translate-y-1/2 animate-pulse bg-white mix-blend-difference"
