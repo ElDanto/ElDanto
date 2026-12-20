@@ -14,7 +14,6 @@ RUN pnpm run build
 FROM node:24-alpine AS runtime
 
 WORKDIR /app
-RUN npm install -g @opencode/cli@2.0.24
 RUN apk add --no-cache libreoffice-writer ttf-dejavu fontconfig
 COPY public/fonts/*.ttf /usr/share/fonts/cv/
 RUN fc-cache -f

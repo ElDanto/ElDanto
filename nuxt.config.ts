@@ -181,7 +181,7 @@ export default defineNuxtConfig({
         hcaptcha: { secret: '' },
         deepseek: { token: '', url: 'https://api.deepseek.com', models: '' },
         ai: {
-            providers: ['deepseek', 'opencode'],
+            providers: ['deepseek'],
             recheck: 10,
             secret: '',
             mcp: '',
