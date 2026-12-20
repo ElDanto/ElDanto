@@ -1,0 +1,45 @@
+import { expect, it } from 'vitest'
+import { imagePaths } from '../server/lib/images'
+
+const domains = ['cdn.example']
+const base = 'https://cdn.example/assets/'
+
+it('warms both themes once with Nuxt Image modifier order and 1x/2x sizes', () => {
+    const dark = `${base}dark.png`
+    const light = `${base}light.png`
+    const logo = `${base}logo.svg`
+    const paths = imagePaths({
+        profile: `${base}photo.webp`,
+        companies: [{ dark: logo }],
+        projects: [{ banner: { dark, light }, logo: { light: logo, dark: logo } }],
+    }, domains)
+    expect(paths.has(`/_ipx/s_400x400/${base}photo.webp`)).toBe(true)
+    expect(paths.has(`/_ipx/f_webp&q_82&fit_cover&s_660x820/${base}photo.webp`)).toBe(true)
+    expect(paths.has(`/_ipx/_/${logo}`)).toBe(true)
+    expect(paths.has(`/_ipx/fit_inside&s_480x160/${logo}`)).toBe(true)
+    for (const src of [dark, light]) {
+        for (const width of [400, 480, 640, 800, 960, 1280]) {
+            expect(paths.has(`/_ipx/w_${width}&f_webp&q_82/${src}`)).toBe(true)
+        }
+    }
+    expect(paths.size).toBe(17)
+})
+
+it('includes offscreen gallery layers and keeps original animations', () => {
+    const gif = `${base}animation.gif`
+    const shot = `${base}shot.png`
+    const paths = imagePaths({
+        companies: [],
+        projects: [{ banner: { dark: gif }, images: [gif, gif, gif, shot, 'https://other.example/file'] }],
+    }, domains)
+    expect(paths.has(`/_ipx/f_gif/${gif}`)).toBe(true)
+    expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${gif}`)).toBe(false)
+    expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${shot}`)).toBe(true)
+    for (const src of [gif, shot]) {
+        for (const key of ['w_160&f_webp&q_55', 'w_640&f_webp&q_75', 'w_800&f_webp&q_80', 'h_224&f_webp']) {
+            expect(paths.has(`/_ipx/${key}/${src}`)).toBe(true)
+        }
+    }
+    expect([...paths].filter(path => path.includes('fit_cover'))).toEqual([`/_ipx/f_webp&q_55&fit_cover&s_128x88/${gif}`])
+    expect([...paths].every(path => path.includes(base))).toBe(true)
+})

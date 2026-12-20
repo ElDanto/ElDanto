@@ -262,7 +262,10 @@ body {
     --grid-auto-rows-tile: 5.125rem;
 
     --animate-rise: rise .35s cubic-bezier(.2, 0, 0, 1) both;
+    --animate-preview: fade .25s cubic-bezier(.2, 0, 0, 1) .075s both;
+    --animate-detail: fade .3s cubic-bezier(.2, 0, 0, 1) .2s both;
 
+    @keyframes fade { from { opacity: 0; } }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 }
 

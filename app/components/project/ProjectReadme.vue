@@ -9,19 +9,31 @@
     const { t } = useI18n()
     const cmsStore = useCmsStore()
     const images = useImage()
+    const colorMode = useColorMode()
+    const nuxtApp = useNuxtApp()
 
     const { data } = await cmsStore.readme(() => props.id)
 
-    const cover = { sizes: '400px sm:640px md:480px lg:640px', format: 'webp', quality: 82 }
-
-    // Preload the same responsive candidate as the img, only for theme-independent covers.
-    if (import.meta.server) {
+    const cover = computed<{ format: string, sizes?: string, quality?: number, densities?: string }>(() => {
         const thumbnail = data.value?.thumbnail
-        const src = thumbnail?.dark ?? thumbnail?.light
-        if (src && (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light)) {
-            const { sizes, format, quality } = cover
-            // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
-            const candidate = images.getSizes(src, { sizes, modifiers: { width: undefined, format, quality } })
+        return [thumbnail?.dark, thumbnail?.light].some((src) => src?.endsWith('.gif')) ? { format: 'gif', densities: '1x' } : bannerImage.props
+    })
+
+    const thumbnail = data.value?.thumbnail
+    const src = thumbnail?.[colorMode.value === 'light' ? 'light' : 'dark'] ?? thumbnail?.dark ?? thumbnail?.light
+    if (src && (import.meta.server || !nuxtApp.isHydrating)) {
+        const { sizes, densities, format, quality } = cover.value
+        // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
+        const candidate = images.getSizes(src, { sizes, densities, modifiers: { width: undefined, format, quality } })
+        if (import.meta.client) {
+            const banner = new Image()
+            banner.fetchPriority = 'high'
+            if (candidate.sizes) banner.sizes = candidate.sizes
+            banner.srcset = candidate.srcset
+            // Keep navigation responsive when the image host stalls.
+            await Promise.race([banner.decode().catch(() => undefined), new Promise<void>((resolve) => setTimeout(resolve, 1200))])
+        } else if (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light) {
+            // The theme is unknown on the server: preload only covers that do not depend on it.
             useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })
         }
     }

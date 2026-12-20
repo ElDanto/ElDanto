@@ -1,47 +1,54 @@
 <script setup lang="ts">
-    const props = withDefaults(defineProps<{
+    import { galleryLayers } from '#shared/utils/images'
+
+    const props = defineProps<{
         src: string
-        steps: number[]
-        quality?: number
-    }>(), { quality: 50 })
+        alt: string
+        loading?: 'lazy' | 'eager'
+        cover?: boolean
+    }>()
 
     const image = useImage()
 
-    const state = ref<{ step: number }>({ step: 0 })
+    const layers = useTemplateRef<HTMLImageElement[]>('layers')
 
-    const methods = {
-        url(width: number): string {
-            return image(props.src, {
-                width,
-                format: 'webp',
-                quality: props.quality,
-            })
-        },
-        load(): void {
-            const src = props.src
-            state.value.step = 0
-            props.steps.forEach((width, step) => {
-                if (!step) return
-                const preload = new Image()
-                preload.src = methods.url(width)
-                preload.decode().then(() => {
-                    if (props.src === src && step > state.value.step) state.value.step = step
-                }).catch(() => undefined)
-            })
-        },
+    const state = ref<{ loaded: number[], visible: number }>({ loaded: [0], visible: 0 })
+
+    function loaded(step: number): void {
+        if (step > state.value.visible && !state.value.loaded.includes(step)) state.value.loaded.push(step)
     }
 
-    const size = computed<number[] | undefined>(() => props.src.match(/-(\d+)x(\d+)\.\w+$/)?.slice(1).map(Number))
+    const sources = computed<string[]>(() => galleryLayers(props.src).map(layer => image(props.src, layer)))
 
-    watch(() => props.src, methods.load)
-    onMounted(methods.load)
+    watch(() => props.src, () => { state.value = { loaded: [0], visible: 0 } })
+    onMounted(() => {
+        for (const layer of layers.value ?? []) {
+            if (layer.complete && layer.naturalWidth) loaded(Number(layer.dataset.step))
+        }
+    })
 </script>
 
 <template>
-    <img
-        :src="methods.url(props.steps[state.step] ?? props.steps[0] ?? 0)"
-        :width="size?.[0]"
-        :height="size?.[1]"
-        :class="{ pixelated: state.step < props.steps.length - 1 }"
-    >
+    <span role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
+        <img
+            v-for="(src, step) in sources"
+            :key="src"
+            ref="layers"
+            :data-step="step"
+            :src="src"
+            alt=""
+            :loading="props.loading"
+            draggable="false"
+            class="col-start-1 row-start-1 size-full min-h-0 min-w-0"
+            :class="[
+                props.cover ? 'object-cover' : 'object-contain',
+                (step < state.visible || !state.loaded.includes(step)) && 'invisible',
+                step === 0 && 'pixelated',
+                state.loaded.includes(step) && step === 1 && 'motion-safe:animate-preview',
+                state.loaded.includes(step) && step === 2 && 'motion-safe:animate-detail',
+            ]"
+            @load="loaded(step)"
+            @animationend.self="state.visible = Math.max(state.visible, step)"
+        >
+    </span>
 </template>

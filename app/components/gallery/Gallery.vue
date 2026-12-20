@@ -41,7 +41,7 @@
         },
         zoom: {
             clamp(): void {
-                const element = image.value?.$el as HTMLImageElement | undefined
+                const element = image.value?.$el as HTMLElement | undefined
                 if (!element) return
                 const zoom = state.value.zoom
                 const x = Math.max(0, (element.offsetWidth * zoom.scale - element.offsetWidth) / 2)
@@ -50,7 +50,7 @@
                 zoom.y = Math.min(y, Math.max(-y, zoom.y))
             },
             at(scale: number, x: number, y: number): void {
-                const element = image.value?.$el as HTMLImageElement | undefined
+                const element = image.value?.$el as HTMLElement | undefined
                 if (!element) return
                 const zoom = state.value.zoom
                 const next = Math.min(MAX, Math.max(1, scale))
@@ -66,7 +66,7 @@
                 methods.zoom.at(zoomed.value ? 1 : DOUBLE, x, y)
             },
             step(delta: 1 | -1): void {
-                const rect = (image.value?.$el as HTMLImageElement | undefined)?.getBoundingClientRect()
+                const rect = (image.value?.$el as HTMLElement | undefined)?.getBoundingClientRect()
                 if (rect) methods.zoom.at(state.value.zoom.scale + delta / 2, rect.left + rect.width / 2, rect.top + rect.height / 2)
             },
             reset(): void {
@@ -182,7 +182,7 @@
             <button v-if="props.images.length > 1" type="button" data-cut="tl" class="cut cut-small flex h-14 items-center justify-center bg-accent text-white hover:brightness-115 max-sm:hidden" :aria-label="t('labels.previous')" @click="methods.step(-1)"><NuxtIcon name="mingcute:arrow-left-line" class="size-5"/></button>
             <div
                 data-cut="tr"
-                class="cut relative flex h-full min-h-0 touch-none items-center justify-center overflow-hidden bg-panel p-4 select-none"
+                class="cut relative grid h-full min-h-0 touch-none grid-cols-1 grid-rows-1 overflow-hidden bg-panel p-4 select-none"
                 @pointerdown="methods.pointer.down"
                 @pointermove="methods.pointer.move"
                 @pointerup="methods.pointer.up"
@@ -191,7 +191,6 @@
                 @dblclick="(event) => methods.zoom.toggle(event.clientX, event.clientY)"
             >
                 <Transition
-                    mode="out-in"
                     enter-active-class="duration-300 ease-out"
                     leave-active-class="duration-150 ease-out"
                     :enter-from-class="state.direction > 0 ? 'opacity-0 translate-x-8' : 'opacity-0 -translate-x-8'"
@@ -202,12 +201,10 @@
                         ref="image"
                         :key="current"
                         :src="current"
-                        :steps="[128, 1920]"
-                        :quality="75"
                         :style="transform"
                         :alt="`${props.label}, ${index + 1} / ${props.images.length}`"
                         draggable="false"
-                        class="relative max-h-full max-w-full object-contain transition-all duration-300 ease-out select-none"
+                        class="relative col-start-1 row-start-1 transition-all duration-300 ease-out select-none"
                     />
                 </Transition>
             </div>

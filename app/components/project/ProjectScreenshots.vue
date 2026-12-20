@@ -31,7 +31,8 @@
                     :aria-label="`${data.name}, ${index + 1} / ${gallery.length}`"
                     @click="open(index)"
                 >
-                    <NuxtImg loading="lazy" sizes="400px sm:320px" format="webp" quality="80" :src="src" alt="" class="size-full object-cover transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
+                    <CommonProgressive v-if="src.endsWith('.gif')" :src="src" :alt="`${data.name}, ${index + 1} / ${gallery.length}`" loading="lazy" cover class="transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
+                    <NuxtImg v-else loading="lazy" v-bind="screenshotImage.props" :src="src" alt="" class="size-full object-cover transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
                 </button>
             </div>
         </GalleryPreview>

@@ -1,9 +1,12 @@
 import cluster from 'node:cluster'
+import { groq } from '@crumbleerp/clarity'
+import { imagePaths, type ImageCatalog } from '../lib/images'
 import { publicPage } from '../lib/pages'
 
 export default defineNitroPlugin((app) => {
     // Only one worker has to populate the container's shared cache.
-    if (import.meta.dev || cluster.worker?.id !== 1 || !useRuntimeConfig().cache.pages) return
+    if (import.meta.dev || cluster.worker?.id !== 1) return
+    const { cache, ipx } = useRuntimeConfig()
 
     async function warm(path: string): Promise<void> {
         try {
@@ -28,5 +31,34 @@ export default defineNitroPlugin((app) => {
         }
     }
 
-    setImmediate(() => start().catch(error => console.warn('[warmup] sitemap unavailable', error)))
+    async function images(): Promise<void> {
+        const catalog = await useClarity().fetch<ImageCatalog>(groq`{
+            "profile": *[_type == "summary"][0].image.asset->url,
+            "companies": *[_type == "experience"]{ "dark": logo.dark.asset->url, "light": logo.light.asset->url },
+            "projects": *[_type == "project"]{
+                "logo": { "dark": logo.dark.asset->url, "light": logo.light.asset->url },
+                "banner": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
+                "images": images[].asset->url
+            }
+        }`)
+        const paths = imagePaths(catalog, ipx.domains)
+        let failed = 0
+        // Keep only one Sharp job running alongside normal requests.
+        for (const path of paths) {
+            try {
+                const response = await app.localFetch(path)
+                await response.body?.cancel()
+                if (!response.ok) throw new Error(`IPX returned ${response.status}`)
+            } catch (error) {
+                failed++
+                console.warn('[warmup] image failed', path, error)
+            }
+        }
+        process.stdout.write(`[warmup] images ready ${paths.size - failed} of ${paths.size}\n`)
+    }
+
+    setImmediate(() => {
+        if (cache.pages) start().catch(error => console.warn('[warmup] sitemap unavailable', error))
+        if (cache.ipx) images().catch(error => console.warn('[warmup] image catalog unavailable', error))
+    })
 })

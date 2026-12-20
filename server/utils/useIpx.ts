@@ -7,7 +7,7 @@ import type { IPXStorage } from 'ipx'
  * IPX поверх CMS-картинок: оригинал с S3 качается один раз на диск (`ipx` storage),
  * дальше все размеры и форматы режутся из локальной копии.
  */
-export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
+export const useIpx = (): { getKey: (event: H3Event) => string, process: (event: H3Event) => Promise<Buffer> } => {
     const { domains, cdn, origin } = useRuntimeConfig().ipx
     const http = ipxHttpStorage({ domains })
     const sources = useStorage('ipx')
@@ -32,9 +32,22 @@ export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
 
     async function process(event: H3Event): Promise<Buffer> {
         const [modifiers = '', ...segments] = (getRouterParam(event, '_') ?? '').split('/')
-        const src = decodeURIComponent(segments.join('/'))
+        // The reverse proxy can collapse the double slash in the embedded HTTPS URL.
+        const src = decodeURIComponent(segments.join('/')).replace(/^https:\/(?!\/)/, 'https://')
         const id = src.startsWith(cdn) ? origin + src.slice(cdn.length) : src
         if (!modifiers || !id) throw createError({ statusCode: 400, statusMessage: 'IPX_BAD_PATH' })
+
+        // Avoid decoding every frame of a full-size animation just to re-encode the same GIF.
+        if (modifiers === 'f_gif' && src.startsWith(cdn) && id.endsWith('.gif')) {
+            const original = await source(id)
+            if (original) {
+                const gif = Buffer.from(original)
+                if (gif.subarray(0, 3).toString() === 'GIF') {
+                    setHeader(event, 'content-type', 'image/gif')
+                    return gif
+                }
+            }
+        }
 
         const options = modifiers === '_'
             ? {}
@@ -48,5 +61,11 @@ export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
         return Buffer.from(data)
     }
 
-    return { process }
+    function getKey(event: H3Event): string {
+        // Match the proxy's single slash for internal requests and reuse existing disk entries.
+        const path = event.path.split('?')[0]!.replace(/^(\/_ipx\/[^/]+\/https:)\/\//, '$1/')
+        return `ipx:${createHash('sha256').update(path).digest('hex')}`
+    }
+
+    return { process, getKey }
 }

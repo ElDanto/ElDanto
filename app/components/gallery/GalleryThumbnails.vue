@@ -33,7 +33,7 @@
             class="cut cut-small w-32 shrink-0 overflow-hidden bg-panel p-1 max-sm:w-24 aria-pressed:bg-accent"
             @click="index = i"
         >
-            <NuxtImg :src="src" width="160" height="90" densities="1x" fit="cover" format="webp" quality="55" loading="lazy" decoding="async" fetchpriority="low" alt="" draggable="false" class="aspect-video w-full object-cover"/>
+            <NuxtImg :src="src" v-bind="thumbnailImage" densities="1x" loading="lazy" decoding="async" fetchpriority="low" alt="" draggable="false" class="aspect-video w-full object-cover"/>
         </button>
     </div>
 </template>
