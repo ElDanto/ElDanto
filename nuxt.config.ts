@@ -4,8 +4,12 @@ import tailwindcss from '@tailwindcss/vite'
 
 const satoriRequire = createRequire(createRequire(import.meta.url).resolve('satori'))
 
-// Hosts of CMS images that may be resized, e.g. the public S3 domain.
-const imageDomains: string[] = []
+// CMS media: the public address from STORAGE_PUBLIC_URL and the bucket behind it.
+const media = {
+    cdn: 'https://cdn.cv.eldanto.ru/',
+    origin: 'https://s3.ru1.storage.beget.cloud/6643cc6cfe13-cv/',
+}
+const imageDomains = Object.values(media).map((url) => new URL(url).host)
 
 const site = {
     url: 'https://cv.eldanto.ru',
@@ -189,8 +193,7 @@ export default defineNuxtConfig({
         redis: { url: '' },
         ipx: {
             domains: imageDomains,
-            cdn: '',
-            origin: '',
+            ...media,
         },
         cache: { pages: 120, stale: 600, cv: 259200, ipx: 2592000 },
         public: {
