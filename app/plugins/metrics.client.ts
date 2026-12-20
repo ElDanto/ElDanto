@@ -6,13 +6,16 @@ type Metrika = ((id: number, method: string, ...args: unknown[]) => void) & {
 export default defineNuxtPlugin((nuxtApp) => {
     if (import.meta.dev) return
 
-    const { yandex } = useRuntimeConfig().public.metrics
+    const { yandex, gtag } = useRuntimeConfig().public.metrics
+    if (!yandex && !gtag) return
     const { initialize } = useGtag()
     const router = useRouter()
     const controller = new AbortController()
 
     function start(): void {
         controller.abort()
+        if (gtag) nuxtApp.runWithContext(() => initialize())
+        if (!yandex) return
         const client = window as Window & { ym?: Metrika }
         const queue: Metrika = (...args) => { (queue.a ??= []).push(args) }
         queue.l = Date.now()
@@ -22,7 +25,6 @@ export default defineNuxtPlugin((nuxtApp) => {
             if (!failure && to.fullPath !== from.fullPath) client.ym?.(yandex, 'hit', to.fullPath, { referer: from.fullPath })
         })
         nuxtApp.runWithContext(() => {
-            initialize()
             useHead({ script: [{ src: '/vendor/metrika/tag.js', async: true }] })
         })
     }

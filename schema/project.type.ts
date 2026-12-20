@@ -67,7 +67,7 @@ export default defineType({
         }),
         defineField({
             name: 'repo',
-            title: 'Github repo (ex: xlsft/photon)',
+            title: 'Github repo (ex: owner/name)',
             type: 'string'
         }),
         defineField({

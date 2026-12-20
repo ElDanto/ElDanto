@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/xlsft/xlsft
+  IMAGE: ghcr.io/eldanto/eldanto
 
 jobs:
   check:

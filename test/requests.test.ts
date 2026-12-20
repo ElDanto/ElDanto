@@ -69,7 +69,7 @@ describe('render', () => {
     })
 
     it('lists contacts, the message and marks changed fields', () => {
-        const text = render({ name: 'Anna', telegram: 'anna', message: 'Need a site' }, 'https://cv.xlsft.com', ['telegram'])
+        const text = render({ name: 'Anna', telegram: 'anna', message: 'Need a site' }, 'https://cv.example.com', ['telegram'])
         expect(text).toBe([
             'Name: Anna',
             'Email: -',
@@ -81,7 +81,7 @@ describe('render', () => {
             '',
             '* changed in this update',
             '',
-            'Source: AI chat on https://cv.xlsft.com',
+            'Source: AI chat on https://cv.example.com',
         ].join('\n'))
     })
 })

@@ -147,7 +147,7 @@ export const tools: ToolSpec[] = [
         name: 'web_search',
         usage: 'Web search (self-hosted SearXNG). Use ONLY for public context around the CV: what a company the candidate worked at does, a technology or product from his projects. Shows the sources to the visitor; answer from the snippets in 2-4 sentences and tie it back to the candidate\'s role there using DATA. Never use it to look up the candidate personally or for off-topic questions; if snippets are thin, say so.',
         description: 'Search the web for public information about a company, product or technology mentioned in the CV. Returns top results with snippets and shows the sources to the visitor.',
-        input: { query: z.string().min(2).max(200).describe('Search query, e.g. "Beget hosting company"') },
+        input: { query: z.string().min(2).max(200).describe('Search query, e.g. "Acme hosting company"') },
         needsLocale: true,
         needsSession: true,
         run: async ({ locale, session }, { query }) => await useLookup(locale, session).web(query)

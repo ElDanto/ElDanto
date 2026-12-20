@@ -27,7 +27,7 @@ const waitForMcp = async (url: string) => {
 export const useOpencode = (): AiProvider => {
     const config = useRuntimeConfig().ai
     const mcp = useMcp()
-    const root = config.opencode.home.length ? config.opencode.home : join(tmpdir(), `xlsft-opencode-${process.pid}`)
+    const root = config.opencode.home.length ? config.opencode.home : join(tmpdir(), `cv-opencode-${process.pid}`)
     const env = {
         ...process.env,
         XDG_CONFIG_HOME: join(root, 'config'), XDG_DATA_HOME: join(root, 'data'),

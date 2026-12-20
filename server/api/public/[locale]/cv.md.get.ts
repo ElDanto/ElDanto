@@ -44,7 +44,7 @@ export default defineCachedEventHandler(async (event) => {
     setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
 
     return `
-        # ${data.summary.title} (${data.summary.status})
+        # ${data.summary.title}${data.summary.status ? ` (${data.summary.status})` : ''}
         _${data.summary.description}_
 
         ${data.summary.content.replace(/^::.*\n?/gm, '\n').replaceAll('#', '##')}
@@ -63,11 +63,11 @@ export default defineCachedEventHandler(async (event) => {
 ).duration()})
         ${data.experience.map((experience) => `
             ### ${experience.name}
-            ${experience.about}
+            ${experience.about ?? ''}
             ${experience.positions.map((position) => `
                 #### ${position.name} (${useExperience(event, position.duration.from, position.duration.to).period()})
-                ${position.description}
-                **${t[locale].labels.stack}:** ${position.skills.map((skill) => skill.name).join(', ')}
+                ${position.description ?? ''}
+                ${position.skills?.length ? `**${t[locale].labels.stack}:** ${position.skills.map((skill) => skill.name).join(', ')}` : ''}
             `).join('')}
             ${experience.footer ? `_${experience.footer}_`.replaceAll('\n', '') : ''}
         `).join('')}
