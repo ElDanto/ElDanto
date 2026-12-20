@@ -26,3 +26,14 @@ it.each(['https://', 'https:/'])('serves original GIF bytes through the %s image
     expect(getData).toHaveBeenCalledWith(`${origin }layers.gif`)
     expect(header).toHaveBeenCalledWith(event, 'content-type', 'image/gif')
 })
+
+it('shares the warmup and proxy cache key without merging sizes or source paths', () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ ipx: {} }))
+    vi.stubGlobal('useStorage', () => ({}))
+    const { getKey } = useIpx()
+    const key = (path: string): string => getKey({ path } as H3Event)
+    const url = '/_ipx/w_640&f_webp/https://cdn.example/assets/shot.png'
+    expect(key(url)).toBe(key(url.replace('https://', 'https:/')))
+    expect(key(url)).not.toBe(key(url.replace('640', '1280')))
+    expect(key(url)).not.toBe(key(url.replace('assets/', 'assets//')))
+})

@@ -1,9 +1,7 @@
-import { createHash } from 'node:crypto'
-
 const ipx = useIpx()
 const cached = defineCachedBinaryHandler(ipx.process, {
     maxAge: useRuntimeConfig().cache.ipx,
-    getKey: event => `ipx:${createHash('sha256').update(event.path.split('?')[0]!).digest('hex')}`,
+    getKey: ipx.getKey,
 })
 
 export default defineEventHandler(async (event) => {
