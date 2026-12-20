@@ -25,17 +25,21 @@ export const defineCachedBinaryHandler = (
     handler: (event: H3Event) => Promise<unknown>,
     options: {
         maxAge: number,
-        getKey: (event: H3Event) => string
+        getKey: (event: H3Event) => string,
+        cacheControl?: string
     }
 ): EventHandler<EventHandlerRequest, Promise<unknown>> => defineEventHandler(async (event) => {
     const key = options.getKey(event)
     const now = Date.now()
 
-    const hit = memory.get(key)
-    if (hit && hit.expiresAt > now) {
-        setHeader(event, 'Content-Type', hit.contentType)
-        return hit.body
+    function send({ body, contentType }: CachedPayload): unknown {
+        setHeader(event, 'Content-Type', contentType)
+        if (options.cacheControl) setHeader(event, 'Cache-Control', options.cacheControl)
+        return body
     }
+
+    const hit = memory.get(key)
+    if (hit && hit.expiresAt > now) return send(hit)
 
     async function load(): Promise<CachedPayload> {
         const storage = useStorage('cache:binary')
@@ -61,7 +65,5 @@ export const defineCachedBinaryHandler = (
 
     const pending = inflight.get(key) ?? load().finally(() => inflight.delete(key))
     inflight.set(key, pending)
-    const cached = await pending
-    setHeader(event, 'Content-Type', cached.contentType)
-    return cached.body
+    return send(await pending)
 })

@@ -139,6 +139,8 @@ export default defineCachedBinaryHandler(async (event) => {
     `)
 }, {
     maxAge: 3600,
+    // Without it the GitHub image proxy keeps the README picture for a year.
+    cacheControl: 'public, max-age=3600',
     getKey: (event) => {
         const query = getQuery(event)
         return [
