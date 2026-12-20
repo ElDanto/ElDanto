@@ -16,8 +16,6 @@
 
     const current = computed<string | undefined>(() => gallery.value[state.value.index] ?? gallery.value[0])
 
-    const animated = computed<boolean>(() => !!current.value?.endsWith('.gif'))
-
     watch(gallery, () => { state.value.index = 0 })
 </script>
 
@@ -35,12 +33,20 @@
                         alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
                     />
-                    <NuxtImg
+                    <CommonProgressive
+                        v-if="current?.endsWith('.gif')"
+                        :key="current"
+                        :src="current"
+                        :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         loading="lazy"
-                        :sizes="animated ? undefined : '480px sm:640px md:768px lg:1024px'"
-                        :format="animated ? 'gif' : 'webp'"
-                        :densities="animated ? '1x' : undefined"
-                        :quality="animated ? undefined : 80"
+                        class="absolute inset-0 z-2"
+                    />
+                    <NuxtImg
+                        v-else
+                        loading="lazy"
+                        sizes="480px sm:640px md:768px lg:1024px"
+                        format="webp"
+                        quality="80"
                         :src="current"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         class="object-contain h-full w-full absolute z-2"
