@@ -20,6 +20,7 @@
         load(): void {
             const src = props.src
             state.value.step = 0
+            if (animated.value) return
             props.steps.forEach((width, step) => {
                 if (!step) return
                 const preload = new Image()
@@ -31,6 +32,7 @@
         },
     }
 
+    const animated = computed<boolean>(() => props.src.endsWith('.gif'))
     const size = computed<number[] | undefined>(() => props.src.match(/-(\d+)x(\d+)\.\w+$/)?.slice(1).map(Number))
 
     watch(() => props.src, methods.load)
@@ -39,9 +41,9 @@
 
 <template>
     <img
-        :src="methods.url(props.steps[state.step] ?? props.steps[0] ?? 0)"
+        :src="animated ? image(props.src, { format: 'gif' }) : methods.url(props.steps[state.step] ?? props.steps[0] ?? 0)"
         :width="size?.[0]"
         :height="size?.[1]"
-        :class="{ pixelated: state.step < props.steps.length - 1 }"
+        :class="{ pixelated: !animated && state.step < props.steps.length - 1 }"
     >
 </template>

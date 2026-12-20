@@ -14,6 +14,10 @@
 
     const gallery = computed<string[]>(() => (data.value?.images ?? []).filter(Boolean))
 
+    const current = computed<string | undefined>(() => gallery.value[state.value.index] ?? gallery.value[0])
+
+    const animated = computed<boolean>(() => !!current.value?.endsWith('.gif'))
+
     watch(gallery, () => { state.value.index = 0 })
 </script>
 
@@ -27,16 +31,17 @@
                         sizes="480px sm:640px md:768px lg:1024px"
                         format="webp"
                         quality="80"
-                        :src="gallery[state.index] ?? gallery[0]"
+                        :src="current"
                         alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
                     />
                     <NuxtImg
                         loading="lazy"
-                        sizes="480px sm:640px md:768px lg:1024px"
-                        format="webp"
-                        quality="80"
-                        :src="gallery[state.index] ?? gallery[0]"
+                        :sizes="animated ? undefined : '480px sm:640px md:768px lg:1024px'"
+                        :format="animated ? 'gif' : 'webp'"
+                        :densities="animated ? '1x' : undefined"
+                        :quality="animated ? undefined : 80"
+                        :src="current"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         class="object-contain h-full w-full absolute z-2"
                     />
