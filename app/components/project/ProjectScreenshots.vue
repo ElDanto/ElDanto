@@ -26,9 +26,7 @@
                 <div class="h-80 w-full border border-default bg-default sm:h-120 relative overflow-hidden">
                     <NuxtImg
                         loading="lazy"
-                        sizes="480px sm:640px md:768px lg:1024px"
-                        format="webp"
-                        quality="80"
+                        v-bind="screenshotImage.props"
                         :src="current"
                         alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
@@ -44,9 +42,7 @@
                     <NuxtImg
                         v-else
                         loading="lazy"
-                        sizes="480px sm:640px md:768px lg:1024px"
-                        format="webp"
-                        quality="80"
+                        v-bind="screenshotImage.props"
                         :src="current"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         class="object-contain h-full w-full absolute z-2"

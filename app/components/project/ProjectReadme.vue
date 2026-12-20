@@ -17,7 +17,7 @@
         if ([thumbnail?.dark, thumbnail?.light].some(src => src?.endsWith('.gif'))) {
             return { format: 'gif', densities: '1x' }
         }
-        return { sizes: '400px sm:640px md:768px lg:1000px', format: 'webp', quality: 82 }
+        return bannerImage.props
     })
 
     const theme = computed<'dark' | 'light'>(() => colorMode.value === 'light' ? 'light' : 'dark')

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import { galleryLayers } from '#shared/utils/images'
+
     const props = defineProps<{
         src: string
         alt: string
@@ -15,11 +17,7 @@
         if (step > state.value.visible && !state.value.loaded.includes(step)) state.value.loaded.push(step)
     }
 
-    const sources = computed<string[]>(() => [
-        image(props.src, { width: 160, format: 'webp', quality: 55 }),
-        image(props.src, { width: 640, format: 'webp', quality: 75 }),
-        image(props.src, props.src.endsWith('.gif') ? { format: 'gif' } : { width: 1920, format: 'webp', quality: 75 }),
-    ])
+    const sources = computed<string[]>(() => galleryLayers(props.src).map(layer => image(props.src, layer)))
 
     watch(() => props.src, () => { state.value = { loaded: [0], visible: 0 } })
     onMounted(() => {
