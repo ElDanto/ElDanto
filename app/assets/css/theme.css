@@ -305,6 +305,8 @@ button {
 
     --animate-rise: rise .45s cubic-bezier(.2, .7, .2, 1) both;
     --animate-fade: fade .3s ease-out both;
+    --animate-preview: fade .25s ease-in-out .075s both;
+    --animate-detail: fade .3s ease-in-out .2s both;
     --animate-skeleton: skeleton 1.2s ease-in-out infinite;
 
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } }

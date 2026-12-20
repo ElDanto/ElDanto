@@ -40,14 +40,15 @@
             alt=""
             :loading="props.loading"
             draggable="false"
-            class="col-start-1 row-start-1 size-full min-h-0 min-w-0 object-contain transition-opacity duration-300 ease-in-out motion-reduce:transition-none"
+            class="col-start-1 row-start-1 size-full min-h-0 min-w-0 object-contain"
             :class="[
-                state.loaded.includes(step) ? 'opacity-100' : 'opacity-0',
-                step < state.visible && 'invisible',
-                step === 0 ? 'pixelated' : step === 1 ? 'delay-75' : 'delay-200',
+                (step < state.visible || !state.loaded.includes(step)) && 'invisible',
+                step === 0 && 'pixelated',
+                state.loaded.includes(step) && step === 1 && 'motion-safe:animate-preview',
+                state.loaded.includes(step) && step === 2 && 'motion-safe:animate-detail',
             ]"
             @load="loaded(step)"
-            @transitionend.self="state.visible = Math.max(state.visible, step)"
+            @animationend.self="state.visible = Math.max(state.visible, step)"
         >
     </span>
 </template>
