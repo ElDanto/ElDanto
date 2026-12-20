@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -19,11 +20,32 @@ const metrics = {
 
 const csp = 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
 
+// Lazy chunks list the stylesheets they need by name, but Vite leaves those names out of the chunk hash.
+// Without this a release that only changes CSS keeps the JS names, and cached JS brings the old styles back.
+const styleHash = (): ReturnType<typeof tailwindcss>[number] => {
+    const styles = new Map<string, string>()
+    return {
+        name: 'style-hash',
+        apply: 'build',
+        applyToEnvironment: (environment) => environment.name === 'client',
+        transform: {
+            filter: { id: /\.css(?:\?|$)|[?&]type=style/ },
+            handler(code, id) { styles.set(id, code) },
+        },
+        augmentChunkHash(chunk) {
+            if (!chunk.dynamicImports.length) return
+            // fonts and images are still random placeholders here, the hash needs their final names
+            const css = [...styles.values()].map((code) => code.replace(/__VITE_ASSET__([\w$]+)__/g, (_, id: string) => this.getFileName(id)))
+            return createHash('sha256').update(css.sort().join()).digest('hex')
+        },
+    }
+}
+
 export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
     devtools: { enabled: true },
     css: ['~/assets/css/main.css'],
-    vite: { plugins: [tailwindcss() as any] },
+    vite: { plugins: [tailwindcss() as any, styleHash()] },
     site: { url: site.url },
     nitro: {
         preset: 'node-cluster',
