@@ -7,7 +7,7 @@ import tseslintParser from '@typescript-eslint/parser'
 import importPlugin from 'eslint-plugin-import'
 
 const tsProjectService = {
-    allowDefaultProject: ['.*', 'clarity.config.ts'],
+    allowDefaultProject: ['.*', 'clarity.config.ts', 'deploy/*.ts'],
     project: ['tsconfig.eslint.json'],
     defaultProject: 'tsconfig.eslint.json',
 }
