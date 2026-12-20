@@ -29,7 +29,7 @@
                 type: position.type,
                 period: cmsStore.span(position.duration.from, position.duration.to).period(),
                 tasks: list.length ? list : undefined,
-                stack: position.skills?.length ? position.skills.map((skill) => skill.name) : undefined,
+                stack: position.skills?.length ? stackLine(position.skills) : undefined,
             }
         },
         reveal(hash: string): void {

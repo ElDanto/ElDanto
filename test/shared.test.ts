@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { plural } from '../shared/utils/case'
 import { person, tasks } from '../shared/utils/job'
 import { byPriority } from '../shared/utils/priority'
-import { stack, stackFields, stackSize } from '../shared/utils/stack'
+import { stack, stackFields, stackLine, stackSize } from '../shared/utils/stack'
 import { bare } from '../shared/utils/url'
 
 describe('plural', () => {
@@ -42,6 +42,12 @@ describe('byPriority', () => {
 })
 
 describe('stack', () => {
+    it('lists the stack of a job by groups', () => {
+        vi.stubGlobal('byPriority', byPriority)
+        const skills = [['Codeception', 'testing', 100], ['Docker', 'devops', 100], ['Go', 'languages', 98], ['PHP', 'languages', 100], ['Redis', 'database', 98], ['Yii', 'backend', 97], ['Other', 'zzz', 100]] as const
+        expect(stackLine(skills.map(([name, type, priority]) => ({ name, type, priority })))).toEqual(['PHP', 'Go', 'Yii', 'Redis', 'Docker', 'Codeception', 'Other'])
+    })
+
     it('puts languages first, english last and the rest by size', () => {
         vi.stubGlobal('byPriority', byPriority)
         const groups = stack([

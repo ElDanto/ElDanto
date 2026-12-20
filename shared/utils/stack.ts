@@ -9,6 +9,13 @@ export const stack = (skills: { type: string, name: string, priority?: number }[
         .map(([type, items]) => ({ type, items: [...items].sort(byPriority).map((skill) => skill.name) }))
 }
 
+const TYPES = ['languages', 'backend', 'database', 'devops', 'testing']
+const rank = (type: string): number => TYPES.includes(type) ? TYPES.indexOf(type) : TYPES.length
+
+/** The stack of one job in a line: the groups always follow in the same order, priorities only compare skills of one group */
+export const stackLine = (skills: { type: string, name: string, priority?: number }[] = []): string[] =>
+    [...skills].sort((a, b) => rank(a.type) - rank(b.type) || a.type.localeCompare(b.type) || byPriority(a, b)).map((skill) => skill.name)
+
 export const stackSize = (groups: { type: string, items: string[] }[]): number =>
     groups.reduce((total, group) => total + (group.type === 'english' ? 0 : group.items.length), 0)
 

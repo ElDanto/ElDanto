@@ -19,7 +19,7 @@ interface CvData {
     skills: { type: string, name: string, priority?: number }[]
     experience: {
         name: string
-        positions: { name: string, type?: string, description?: string, duration: { from: string, to?: string }, skills?: { name: string }[] }[]
+        positions: { name: string, type?: string, description?: string, duration: { from: string, to?: string }, skills?: { type: string, name: string, priority?: number }[] }[]
     }[]
     links: Record<string, { label: string, to: string } | null>
 }
@@ -157,7 +157,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
                 "name": name[$locale],
                 "type": type[$locale],
                 "description": descriptionShort[$locale],
-                "skills": skills[]->{ name, priority } | order(coalesce(priority, 0) desc, name asc),
+                "skills": skills[]->{ type, name, priority },
                 duration,
             } | order(duration.from desc),
         } | order(positions[0].duration.from desc),
@@ -240,7 +240,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
                                 ...(single ? [] : [run(`   ${range(position.duration.from, position.duration.to)}`, { color: color.dimmed, size: SIZE.small })]),
                             ], { before: 30 }),
                             ...paragraphs(position.description ?? ''),
-                            ...(position.skills?.length ? [para([run(position.skills.map(skill => skill.name).join(', '), { color: color.dimmed, size: SIZE.small })], { before: 30 })] : []),
+                            ...(position.skills?.length ? [para([run(stackLine(position.skills).join(', '), { color: color.dimmed, size: SIZE.small })], { before: 30 })] : []),
                         ]),
                     ] },
                 ]

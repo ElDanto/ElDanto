@@ -70,7 +70,7 @@ export default defineCachedEventHandler(async (event) => {
             ${experience.positions.map((position) => `
                 #### ${[position.name, position.type].filter(Boolean).join(', ')} (${useExperience(event, position.duration.from, position.duration.to).period()})
                 ${position.description ?? ''}
-                ${position.skills?.length ? `**${t[locale].labels.stack}:** ${position.skills.map((skill) => skill.name).join(', ')}` : ''}
+                ${position.skills?.length ? `**${t[locale].labels.stack}:** ${stackLine(position.skills).join(', ')}` : ''}
             `).join('')}
             ${experience.footer ? `_${experience.footer}_`.replaceAll('\n', '') : ''}
         `).join('')}
