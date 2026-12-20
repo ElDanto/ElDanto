@@ -1,46 +1,38 @@
 <script setup lang="ts">
+    import type { JsonObject } from '~/lib/json'
+    import { plain } from '~/lib/markdown'
+    import { useAssistantStore } from '~/stores/assistant'
     import { useCmsStore } from '~/stores/cms'
 
     const config = useRuntimeConfig().public
+    const { t } = useI18n()
+    const assistantStore = useAssistantStore()
     const cmsStore = useCmsStore()
-
-    const key = 'relative col-start-1 text-dimmed after:absolute after:left-ch-9 after:text-line after:content-[\'=\']'
-    const value = 'col-start-3 m-0 min-w-0 text-default/75'
 
     const { data } = await cmsStore.footer()
 
-    const state = useState<{ logo: number }>('footer', () => ({ logo: Math.floor(Date.now() / 864e5) % 6 }))
-
-    const notes = computed<string[]>(() => cmsStore.notes(data.value?.legal))
+    const legal = computed<JsonObject>(() => {
+        const notes = cmsStore.notes(data.value?.legal).map(plain)
+        return {
+            contacts: data.value?.links.length ? data.value.links.map((link) => ({ $link: link.id, to: link.to })) : undefined,
+            entity: config.schema.organization.legalName,
+            inn: config.schema.organization.inn,
+            ogrnip: config.schema.organization.ogrn,
+            trademarks: notes.length ? notes : undefined,
+            copyright: `© ${new Date().getFullYear()} ${config.site.author}`,
+        }
+    })
 </script>
 
 <template>
-    <NuxtFooter :ui="{ container: 'lg:items-start!', right: 'lg:h-full! grow!', left: 'items-start! justify-start!s' }">
-        <template #left>
-            <div class="legal flex flex-col gap-3 text-xs/5 max-w-160 w-full">
-                <CommonHighlight aria-hidden="true" :text="`\0p$ \0ocat \0slegal.conf`"/>
-                <dl class="m-0 grid grid-cols-pair gap-y-0.5">
-                    <dt :class="key">entity</dt><dd :class="value">{{ config.schema.organization.legalName }}</dd>
-                    <dt :class="key">inn</dt><dd :class="value" class="tabular-nums">{{ config.schema.organization.inn }}</dd>
-                    <dt :class="key">ogrnip</dt><dd :class="value" class="tabular-nums">{{ config.schema.organization.ogrn }}</dd>
-                    <template v-if="data?.links?.length">
-                        <dt :class="key">contacts</dt>
-                        <dd :class="value">
-                            <span class="text-dimmed">[</span><template v-for="(link, index) in data.links" :key="link.to"><NuxtLink :to="link.to" target="_blank" class="text-xs! text-default/75!">{{ link.label.toLowerCase() }}</NuxtLink><span v-if="index < data.links.length - 1" class="text-dimmed">, </span></template><span class="text-dimmed">]</span>
-                        </dd>
-                    </template>
-                </dl>
-                <div v-if="notes.length" class="flex flex-col gap-1">
-                    <MDC v-for="note in notes" :key="note" :value="note" class="md md-notes"/>
-                </div>
+    <footer id="contacts" class="grid gap-2.5 max-sm:gap-2">
+        <div class="cut flex items-center justify-between gap-3 bg-panel p-3.5 pl-5.5 max-sm:flex-col max-sm:items-stretch max-sm:p-3" data-cut="tr">
+            <h2 class="text-lg max-sm:pl-1">{{ t('labels.contacts') }}</h2>
+            <div class="flex gap-3.5 max-sm:flex-col max-sm:*:justify-center">
+                <CommonContact v-if="assistantStore.enabled" :label="t('labels.leave_message')"/>
+                <CommonContact direct :label="t('labels.telegram')"/>
             </div>
-        </template>
-        <template #right>
-            <div class="flex flex-col items-end h-full gap-2 max-lg:items-center">
-                <button type="button" aria-label="xlsft" class="cursor-pointer" @click="state.logo = (state.logo + 1) % 6"><LayoutLogo :variant="state.logo as 0 | 1 | 2 | 3 | 4 | 5"/></button>
-                <span class="text-xs text-comment"># {{ config.site.author }} @ {{ new Date().getFullYear() }}</span>
-            </div>
-        </template>
-    </NuxtFooter>
+        </div>
+        <CommonJson :data="legal" :label="t('labels.contacts')" data-cut="bl"/>
+    </footer>
 </template>
-

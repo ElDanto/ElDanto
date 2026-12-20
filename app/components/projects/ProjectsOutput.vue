@@ -1,25 +1,13 @@
 <script setup lang="ts">
     import { useProjectsStore } from '~/stores/projects'
 
-    const { t } = useI18n()
     const projectsStore = useProjectsStore()
 </script>
 
 <template>
-    <div class="flex h-6 shrink-0 items-center gap-3 overflow-x-auto overflow-y-hidden text-sm whitespace-nowrap no-ligatures">
-        <p v-if="projectsStore.error" class="shrink-0 text-error" role="alert">{{ projectsStore.error }}</p>
-        <p v-else-if="projectsStore.help" class="shrink-0 text-dimmed" role="status">{{ t('labels.terminal_help') }}</p>
-        <div v-else-if="projectsStore.menu.length" class="flex shrink-0 items-center gap-4">
-            <button
-                v-for="item in projectsStore.menu"
-                :key="item.tag"
-                type="button"
-                class="flex items-baseline gap-1.5 p-0 text-success underline-offset-4 transition-colors hover:underline"
-                :class="item.tag === projectsStore.completion && 'underline'"
-                @click.stop="projectsStore.pick(item.tag)"
-            >
-                {{ item.tag }}<span class="text-xs text-dimmed">{{ projectsStore.pad(item.count) }}</span>
-            </button>
-        </div>
+    <div class="flex min-h-6 basis-full flex-wrap gap-x-4 gap-y-1">
+        <button v-for="tag in projectsStore.active" :key="tag" type="button" aria-pressed="true" class="text-string underline underline-offset-4" @click="projectsStore.toggle(tag)">{{ tag }}<span class="ml-1.5 inline-block text-xs text-dimmed">×</span></button>
+        <button v-for="item in projectsStore.menu" :key="item.tag" type="button" aria-pressed="false" class="text-key underline-offset-4 hover:underline" @click="projectsStore.toggle(item.tag)">{{ item.tag }}<span class="ml-1.5 inline-block text-xs text-dimmed">{{ projectsStore.pad(item.count) }}</span></button>
+        <p v-if="projectsStore.error" role="alert" class="text-number">{{ projectsStore.error }}</p>
     </div>
 </template>

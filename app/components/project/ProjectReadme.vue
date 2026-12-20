@@ -1,16 +1,18 @@
 <script setup lang="ts">
+    import type { JsonObject } from '~/lib/json'
+    import { plain } from '~/lib/markdown'
     import { useCmsStore } from '~/stores/cms'
 
     const props = defineProps<{
         id: string
     }>()
-    const { locale } = useI18n()
+    const { t } = useI18n()
     const cmsStore = useCmsStore()
-    const image = useImage()
+    const images = useImage()
 
     const { data } = await cmsStore.readme(() => props.id)
 
-    const cover = { sizes: '400px sm:640px md:768px lg:1000px', format: 'webp', quality: 82 }
+    const cover = { sizes: '400px sm:640px md:480px lg:640px', format: 'webp', quality: 82 }
 
     // Preload the same responsive candidate as the img, only for theme-independent covers.
     if (import.meta.server) {
@@ -19,16 +21,11 @@
         if (src && (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light)) {
             const { sizes, format, quality } = cover
             // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
-            const candidate = image.getSizes(src, { sizes, modifiers: { width: undefined, format, quality } })
+            const candidate = images.getSizes(src, { sizes, modifiers: { width: undefined, format, quality } })
             useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })
         }
     }
 
-    const tags = computed<string[]>(() => [...new Set([...data.value?.tags ?? []])])
-
-    const pair = 'grid grid-cols-pair'
-    const key = 'relative text-dimmed after:absolute after:left-ch-9 after:text-line after:content-["="]'
-    const value = 'col-start-3 m-0 min-w-0 wrap-anywhere text-default/78'
     const adapt = (delta: number, points: number, first: boolean): number => {
         let d = first ? Math.floor(delta / 700) : Math.floor(delta / 2)
         d += Math.floor(d / points)
@@ -76,57 +73,36 @@
             return `${name}${url.port ? `:${url.port}` : ''}`
         } catch { return link }
     }
+
+    const image = computed<boolean>(() => !!data.value?.thumbnail?.dark || !!data.value?.thumbnail?.light)
+    const answer = computed<JsonObject>(() => {
+        const project = data.value
+        const tags = [...new Set(project?.tags ?? [])]
+        const description = plain(project?.description).replace(/\s+/g, ' ').trim()
+        return {
+            description: description ? { $prose: description } : undefined,
+            tags: tags.length ? tags : undefined,
+            license: project?.license,
+            repo: project?.repo ? { $link: project.repo, to: `https://github.com/${project.repo}` } : undefined,
+            links: project?.links?.length ? project.links.map((link) => ({ $link: host(link), to: link })) : undefined,
+            deps: project?.stack === 0 ? undefined : project?.stack,
+        }
+    })
 </script>
 
 <template>
-    <LayoutSection v-if="data" name="readme" :contact="false" :title="`\0d{/${locale}#projects}~/projects/${data.id} \0p$ \0ocat \0sreadme.md`" class="border-t-0!">
-
-        <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="bg-grid relative aspect-20/7 border-b border-default">
-            <CommonImage
-                :src="data.thumbnail"
-                :alt="data.name"
-                v-bind="cover"
-                fetchpriority="high"
-                skeleton="absolute! inset-0"
-                class="absolute inset-0 size-full object-contain bg-default"
-            />
+    <section v-if="data" id="readme" class="grid grid-cols-1 gap-2.5 max-sm:gap-2">
+        <div class="cut flex items-center justify-between gap-3 bg-panel p-3.5 pl-5.5 max-sm:flex-col max-sm:items-stretch max-sm:p-3" data-cut="tr">
+            <h1 class="text-xl/tight max-sm:pl-1">{{ data.name }}</h1>
+            <NuxtButton v-if="data.links?.[0]" :to="data.links[0]" external target="_blank" class="corner-main justify-center">{{ t('labels.open_site') }}</NuxtButton>
         </div>
-
-        <div class="grid gap-px bg-border lg:grid-cols-2">
-            <div class="flex min-w-0 flex-col justify-center gap-3 bg-default p-8 max-sm:p-4">
-                <h1 class="leading-tight! max-sm:text-3xl!">{{ data.name }}</h1>
-                <MDC v-if="data.description" :value="data.description" class="md max-w-prose *:my-0!"/>
+        <div class="grid gap-2.5 max-sm:gap-2" :class="image && 'split:grid-cols-2'">
+            <div v-if="image" class="cut relative overflow-hidden bg-inner max-split:aspect-video split:min-h-60" data-cut="bl">
+                <CommonImage :src="data.thumbnail!" :alt="data.name" v-bind="cover" fetchpriority="high" class="absolute inset-0 size-full object-cover"/>
             </div>
-
-            <div class="flex min-w-0 flex-col justify-center gap-0.5 bg-default p-8 text-terminal/6.5 max-sm:text-compact/5.5 max-sm:p-4">
-                <CommonHighlight :text="`\0p[project] \0c# project.conf`"/>
-                <dl class="m-0">
-                    <div v-if="data.repo" :class="pair">
-                        <dt :class="key">repo</dt>
-                        <dd :class="value">
-                            <NuxtLink :to="`https://github.com/${data.repo}`" target="_blank" class="terminal-link">{{ data.repo }}</NuxtLink>
-                        </dd>
-                    </div>
-                    <div v-if="data?.license" :class="pair">
-                        <dt :class="key">license</dt>
-                        <dd :class="value" class="text-primary!">"{{ data?.license }}"</dd>
-                    </div>
-                    <div v-if="data?.links?.length" :class="pair">
-                        <dt :class="key">links</dt>
-                        <dd :class="value">
-                            <template v-for="(link, index) in data?.links" :key="link"><NuxtLink :to="link" target="_blank" class="terminal-link">{{ data.name }} · {{ host(link) }}</NuxtLink><span v-if="index < (data?.links?.length ?? 0) - 1" class="text-comment">, </span></template>
-                        </dd>
-                    </div>
-                    <div v-if="tags.length" :class="pair">
-                        <dt :class="key">tags</dt>
-                        <dd :class="value"><CommonHighlight :text="`\0c[${tags.map((tag) => `\0s${tag}`).join('\0c, ')}\0c]`"/></dd>
-                    </div>
-                    <div v-if="data?.stack" :class="pair">
-                        <dt :class="key">stack</dt>
-                        <dd :class="value">{{ data?.stack }} <a href="#stack" class="terminal-link ml-ch">[+] stack.tsv</a></dd>
-                    </div>
-                </dl>
-            </div>
+            <CommonAnswer :path="`/projects/${data.id}`" cut="br">
+                <CommonJson :data="answer" :label="data.name" data-cut="tl"/>
+            </CommonAnswer>
         </div>
-    </LayoutSection>
+    </section>
 </template>

@@ -9,28 +9,19 @@
 
     const { data } = await cmsStore.about(() => props.id)
 
-    const groups = computed<{ type: string, items: Pick<Skill, 'name' | 'type'>[] }[]>(() => cmsStore.group(data.value?.stack?.map((item) => ({ ...item, type: item.type || 'other' }))))
-    const title = computed<string>(() => [
-        data.value?.about && '\0ocat \0sabout.md',
-        groups.value.length && '\0obat \0sstack.tsv',
-    ].filter(Boolean).join('\0d && '))
+    const groups = computed<ReturnType<typeof stack>>(() => stack(data.value?.stack?.map((item) => ({ ...item, type: item.type || 'other' }))))
 </script>
 
 <template>
-    <LayoutSection v-if="data?.about || groups.length" name="about" :title="`\0d~/projects/${props.id} \0p$ ${title}`" :contact="false">
-        <div class="flex flex-col gap-px bg-border lg:flex-row">
-            <article v-if="data?.about" class="flex min-w-0 flex-1 flex-col gap-4 bg-default p-8 max-sm:p-4">
-                <MDC :value="data.about" class="md overflow-x-auto text-sm/5.5"/>
-                <p v-if="data.copyright" class="text-sm text-comment"># {{ data.copyright }}</p>
-            </article>
-
-            <div
-                v-if="groups.length"
-                id="stack"
-                class="relative flex min-w-0 shrink-0 scroll-mt-24 items-start bg-default before:pointer-events-none before:absolute before:inset-y-0 before:left-gutter before:-ml-px before:w-px before:bg-border max-sm:before:left-gutter-sm lg:w-85"
-            >
-                <CommonTSV :label="t('labels.stack')" :rows="groups.map((group) => ({ type: group.type, items: group.items.map((item) => item.name) }))" sticky/>
+    <section v-if="data?.about || groups.length" id="about" :aria-label="t('labels.about')" class="grid grid-cols-1 gap-2.5 max-sm:gap-2">
+        <CommonAnswer v-if="data?.about" :path="`/projects/${props.id}/readme`" cut="tr">
+            <div class="cut flex min-w-0 flex-col gap-4 bg-panel px-5.5 py-4 max-sm:px-4" data-cut="bl">
+                <MDC :value="data.about" class="md"/>
+                <p v-if="data.copyright" class="text-dimmed">{{ data.copyright }}</p>
             </div>
-        </div>
-    </LayoutSection>
+        </CommonAnswer>
+        <CommonAnswer v-if="groups.length" :path="`/projects/${props.id}/stack`" cut="br">
+            <CommonJson :data="stackFields(groups)" :label="t('labels.stack')" data-cut="tl"/>
+        </CommonAnswer>
+    </section>
 </template>

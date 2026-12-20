@@ -3,12 +3,11 @@
     import { useCmsStore } from '~/stores/cms'
 
     const { t, locale } = useI18n()
-    const theme = useColorMode()
     const config = useRuntimeConfig().public
     const cmsStore = useCmsStore()
 
     const image = useImage()
-    const [{ data }, { data: projects }] = await Promise.all([cmsStore.profile(), cmsStore.projects()])
+    const [{ data }, { data: projects }] = await Promise.all([cmsStore.profile(), cmsStore.projects(), cmsStore.experience()])
 
     useHead(() => ({
         script: [{
@@ -23,7 +22,7 @@
                         jobTitle: config.schema.person.position,
                         description: data.value?.summary.description,
                         image: data.value?.summary.image ? new URL(image(data.value.summary.image, { width: 400, height: 400 }), config.site.url).href : undefined,
-                        sameAs: Object.values(data.value?.links ?? {}).map(link => link?.to).filter(Boolean),
+                        sameAs: Object.values(data.value?.links ?? {}).map(link => link?.to).filter(to => to?.startsWith('http')),
                         knowsAbout: data.value?.skills?.map(skill => skill.name),
                     },
                 }, {
@@ -43,16 +42,13 @@
     if (data.value) {
         const info = cmsStore.fetch(data.value)
         defineOgImage('OgIndex.takumi', {
-            theme: theme.value as 'dark' | 'light',
             site: config.site.url.replace(/^https?:\/\//, ''),
             photo: data.value.summary.image,
-            lines: [
-                { key: t('profile.user'), value: info.user },
-                { key: t('profile.role'), value: info.role },
-                { key: t('profile.host'), value: info.host },
-                { key: t('profile.uptime'), value: info.uptime },
-                { key: t('profile.status'), value: data.value.summary.status },
-            ].filter((row): row is { key: string, value: string } => !!row.value),
+            name: info.user ?? config.schema.person.fullname,
+            role: info.role,
+            uptime: info.uptime,
+            runtime: stack(data.value.skills).find(group => group.type === 'languages')?.items,
+            company: info.deployed?.company,
         })
     }
 
@@ -66,6 +62,7 @@
 
 <template>
     <Profile/>
-    <LazyExperience hydrate-on-visible collapsible/>
+    <Skills/>
+    <LazyExperience hydrate-on-visible/>
     <LazyProjects :hydrate-on-visible="{ rootMargin: '300px' }"/>
 </template>

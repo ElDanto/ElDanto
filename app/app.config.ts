@@ -45,13 +45,18 @@ export default defineAppConfig({
         },
         formField: {
             slots: {
-                label: 'text-xs text-default/50'
+                label: 'text-xs text-dimmed'
             }
         },
         button: {
             slots: {
-                base: 'button text-nowrap'
-            }
+                base: 'corner rounded-none text-nowrap'
+            },
+            compoundVariants: [
+                { color: 'primary' as const, variant: 'solid' as const, class: 'bg-primary px-5.5 py-2 text-sm font-bold text-white hover:bg-primary hover:brightness-115 active:bg-primary' },
+                { color: 'neutral' as const, variant: 'soft' as const, class: 'bg-chip text-sm text-default hover:bg-chip hover:text-key active:bg-chip' },
+                { color: 'neutral' as const, variant: 'soft' as const, square: true, class: 'corner-icon size-9 shrink-0 justify-center p-0' },
+            ]
         },
         checkbox: {
             slots: {
@@ -61,12 +66,23 @@ export default defineAppConfig({
         },
         toast: {
             slots: {
-                description: 'text-default/50!'
+                description: 'text-dimmed'
             }
         },
         badge: {
             slots: {
                 base: 'transition-all'
+            }
+        },
+        modal: {
+            slots: {
+                overlay: 'bg-page',
+                content: 'rounded-none bg-page ring-0 shadow-none divide-y-0'
+            }
+        },
+        slideover: {
+            slots: {
+                content: 'rounded-none bg-page ring-0 shadow-none divide-y-0'
             }
         }
     },

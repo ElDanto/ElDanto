@@ -1,12 +1,14 @@
 <script setup lang="ts">
     interface Cell { col: number, row: number, w: number, h: number }
+    interface Box { x: number, y: number, width: number, height: number, opacity: string }
 
     const props = defineProps<{
         projects: Tile[]
-        colors?: Record<string, string | undefined>
-        animate?: boolean
+        compact?: boolean
         target?: string
     }>()
+
+    const grid = useTemplateRef<HTMLElement>('grid')
 
     const COLS = 3
     const SHAPES = [
@@ -17,6 +19,10 @@
         { w: 2, h: 3, weight: 1 },
         { w: 3, h: 2, weight: 0.3 },
     ]
+    const EASING = 'cubic-bezier(.2, 0, 0, 1)'
+
+    const boxes = new Map<string, Box>()
+    let height = 0
 
     const methods = {
         random(seed: number): () => number {
@@ -65,30 +71,75 @@
                 return { col: (index % COLS) + 1, row, w: 1, h: 2 }
             })
         },
-        style(index: number): Record<string, string | number> {
+        style(index: number): Record<string, string> | undefined {
             const cell = cells.value[index]
-            return { '--i': index, ...cell && { '--tile-col': `${cell.col} / span ${cell.w}`, '--tile-row': `${cell.row} / span ${cell.h}` } }
+            return cell && { '--tile-col': `${cell.col} / span ${cell.w}`, '--tile-row': `${cell.row} / span ${cell.h}` }
         },
-        span(index: number): string | undefined {
-            const cell = cells.value[index]
-            return cell && (cell.h >= 4 || cell.w === 3) ? 'sm:col-span-2' : undefined
+        tiles: (): HTMLElement[] => [...grid.value?.children ?? []].filter((element): element is HTMLElement => element instanceof HTMLElement && !element.dataset.leaving),
+        measure(): void {
+            const parent = grid.value
+            if (!parent) return
+            const origin = parent.getBoundingClientRect()
+            height = origin.height
+            boxes.clear()
+            for (const element of methods.tiles()) {
+                const { x, y, width, height } = element.getBoundingClientRect()
+                boxes.set(element.dataset.id ?? '', { x: x - origin.x, y: y - origin.y, width, height, opacity: getComputedStyle(element).opacity })
+                element.getAnimations().forEach((animation) => animation instanceof CSSTransition || animation.cancel())
+            }
+            parent.getAnimations().forEach((animation) => animation.cancel())
+        },
+        // Tiles keep their identity through a filter: the ones that stay move and change size, new ones fade in
+        move(): void {
+            const parent = grid.value
+            if (!parent || !boxes.size || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+            const origin = parent.getBoundingClientRect()
+            if (Math.abs(origin.height - height) > 1) parent.animate([{ height: `${height}px` }, { height: `${origin.height}px` }], { duration: 450, easing: EASING })
+            const next = methods.tiles().map((element) => ({ element, box: element.getBoundingClientRect(), before: boxes.get(element.dataset.id ?? '') }))
+            for (const { element, box, before } of next) {
+                if (!before) {
+                    element.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 350, delay: 100, easing: EASING, fill: 'backwards' })
+                    continue
+                }
+                const x = before.x - (box.x - origin.x)
+                const y = before.y - (box.y - origin.y)
+                if (Math.abs(x) + Math.abs(y) + Math.abs(before.width - box.width) + Math.abs(before.height - box.height) < 1) continue
+                element.animate([
+                    { transform: `translate(${x}px, ${y}px)`, width: `${before.width}px`, height: `${before.height}px`, opacity: before.opacity },
+                    { transform: 'none', width: `${box.width}px`, height: `${box.height}px`, opacity: 1 },
+                ], { duration: 450, easing: EASING })
+            }
+        },
+        leave(target: Element, done: () => void): void {
+            const element = target as HTMLElement
+            const box = boxes.get(element.dataset.id ?? '')
+            if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
+            element.dataset.leaving = ''
+            Object.assign(element.style, { position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, pointerEvents: 'none' })
+            element.animate([{ opacity: box.opacity }, { opacity: 0, transform: 'scale(.96)' }], { duration: 220, easing: EASING, fill: 'forwards' }).finished.then(done, done)
         },
     }
 
     const cells = computed<Cell[]>(() => methods.pack(props.projects.length, methods.hash(props.projects.map((project) => project.id).join())))
+
+    watch(() => props.projects, methods.measure, { flush: 'pre' })
+    watch(() => props.projects, methods.move, { flush: 'post' })
 </script>
 
 <template>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:grid-flow-dense lg:auto-rows-32 gap-px">
-        <ProjectsItem
-            v-for="(project, index) in props.projects"
-            :key="project.id"
-            :project
-            :colors="props.colors"
-            :class="['lg:tile-place', methods.span(index), props.animate && 'animate-rise stagger motion-reduce:animate-none']"
-            :style="methods.style(index)"
-            :target="props.target"
-        />
+    <div ref="grid" data-tiles class="relative grid grid-cols-1 gap-2.5 max-sm:gap-2" :class="!props.compact && 'sm:grid-cols-2 lg:auto-rows-tile lg:grid-cols-3'">
+        <TransitionGroup :css="false" @leave="methods.leave">
+            <ProjectsItem
+                v-for="(project, index) in props.projects"
+                :key="project.id"
+                :project
+                :compact="props.compact"
+                :class="!props.compact && 'lg:tile'"
+                :style="methods.style(index)"
+                :data-id="project.id"
+                :data-cut="index % 2 ? 'tr' : 'bl'"
+                :target="props.target"
+            />
+        </TransitionGroup>
     </div>
 </template>
-

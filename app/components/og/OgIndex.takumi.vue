@@ -1,41 +1,42 @@
 <script setup lang="ts">
-    import OgHeader from './OgHeader.takumi.vue'
-    import type { OgRow, OgTheme } from '~/lib/og'
-    import { grid, palette, rows, swatches, themes } from '~/lib/og'
+    import { lines } from '~/lib/json'
+    import { notch, palettes, pattern, tint } from '~/lib/og'
 
-    const props = withDefaults(defineProps<{
-        theme?: OgTheme
+    const props = defineProps<{
         site?: string
         photo?: string
-        lines?: OgRow[]
-    }>(), { theme: 'dark', lines: () => [] })
+        name: string
+        role?: string
+        uptime?: string
+        runtime?: string[]
+        company?: string
+    }>()
 
-    const colors = themes[props.theme]
+    const palette = palettes.dark
 </script>
 
 <template>
-    <div class="flex size-full flex-col" :style="{ background: colors.bg, color: colors.text, fontFamily: `'Cascadia Mono'` }">
-        <OgHeader :theme="props.theme" :site="props.site" :command="`\0d~/ \0p$ \0ofastfetch\0d && \0ocat \0sreadme.md`"/>
-
-        <div class="flex min-h-0 flex-1">
-            <div v-if="props.photo" class="flex w-110 shrink-0 items-center justify-center border-r border-solid" :style="{ borderColor: colors.border, ...grid(colors) }">
-                <img :src="props.photo" width="320" height="320" class="size-80 border object-cover" :style="{ borderColor: colors.border }">
+    <div class="flex size-full gap-2.5 p-7" :style="{ ...pattern(palette, 1.5), color: palette.text, fontFamily: 'CV Mono' }">
+        <img v-if="props.photo" :src="props.photo" width="400" height="544" class="object-cover" :style="{ width: '400px', height: '544px', clipPath: 'polygon(84px 0px, 400px 0px, 400px 544px, 0px 544px, 0px 84px)' }">
+        <div class="flex min-w-0 flex-1 flex-col gap-3">
+            <div class="flex flex-col px-9 py-4" :style="{ backgroundImage: notch(palette.panel, 'tr') }">
+                <span v-for="word in props.name.split(' ')" :key="word" class="font-bold" :style="{ fontSize: '52px', lineHeight: '60px' }">{{ word }}</span>
             </div>
-
-            <div class="flex flex-1 flex-col justify-center gap-6 px-12">
-                <div class="relative flex flex-col border px-7 pt-6 pb-4" :style="{ borderColor: colors.border }">
-                    <div class="absolute -top-4 left-5 flex px-2.5 text-2xl leading-8 font-bold" :style="{ background: colors.bg }">
-                        <span :style="{ color: palette.primary }">root</span><span>@</span><span :style="{ color: palette.primary }">xlsft</span>
-                    </div>
-                    <div v-for="(row, index) in props.lines" :key="row.key" class="flex text-2xl leading-10">
-                        <span class="w-30 shrink-0 lowercase" :style="{ color: rows[index % rows.length] }">{{ row.key }}</span>
-                        <span :style="{ color: index === 0 ? colors.text : colors.value }">{{ row.value }}</span>
-                    </div>
+            <div class="flex items-center justify-between py-3 pr-7 pl-3" :style="{ backgroundImage: notch(palette.panel, 'bl', 20), fontSize: '24px' }">
+                <div class="flex items-center">
+                    <span class="mr-3 px-4 py-1 font-bold" :style="{ backgroundImage: notch(palette.accent, 'bl', 11), color: '#ffffff' }">GET</span>
+                    <span>/health</span>
                 </div>
-                <div class="flex">
-                    <div v-for="color in swatches(colors)" :key="color" class="h-4 w-8" :style="{ background: color }"/>
+                <span class="font-bold" :style="{ color: palette.key }">200 OK</span>
+            </div>
+            <div class="flex flex-1 flex-col justify-center py-3" :style="{ backgroundImage: notch(palette.panel, 'br'), fontSize: '22px', lineHeight: '33px' }">
+                <div v-for="(line, index) in lines({ position: props.role, uptime: props.uptime, runtime: props.runtime, company: props.company })" :key="index" class="flex">
+                    <span class="mr-6 justify-end" :style="{ width: '46px', display: 'flex', color: palette.dimmed }">{{ index + 1 }}</span>
+                    <span :style="{ width: `${line.level * 26}px` }"/>
+                    <span v-for="(part, item) in line.parts" :key="item" :style="{ color: tint(part, palette), whiteSpace: 'pre' }">{{ part.text }}</span>
                 </div>
             </div>
+            <div class="flex px-9 py-3 font-bold" :style="{ backgroundImage: notch(palette.accent, 'bl', 20), color: '#ffffff', fontSize: '26px' }">{{ props.site }}</div>
         </div>
     </div>
 </template>

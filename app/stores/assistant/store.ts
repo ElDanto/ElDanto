@@ -3,6 +3,7 @@ import type { AssistantBlockType, AssistantImage, AssistantList, AssistantQuery 
 export const useAssistantStore = defineStore('assistant', () => {
     const { t, locale } = useI18n()
     const theme = useColorMode()
+    const enabled = !!useRuntimeConfig().public.assistant
 
     const open = ref<boolean>()
     const pending = ref<string | undefined>()
@@ -25,9 +26,6 @@ export const useAssistantStore = defineStore('assistant', () => {
         args<T extends object>(input: unknown, output: unknown): Partial<T> {
             return { ...(input && typeof input === 'object' ? input : {}), ...methods.parse<T>(output) }
         },
-        arg(value?: string): string {
-            return (value ?? '').replaceAll('\0', '').replaceAll('"', '\\"')
-        },
         async block<T>(type: AssistantBlockType, query?: AssistantQuery & AssistantList<T>): Promise<AssistantList<T> | undefined> {
             if (!query || query.error) return undefined
             if (query.items ?? query.groups) return query
@@ -41,24 +39,14 @@ export const useAssistantStore = defineStore('assistant', () => {
         date(value?: string): string {
             return value ? new Intl.DateTimeFormat(locale.value, { month: 'short', year: 'numeric' }).format(new Date(value)) : t('ai.blocks.now')
         },
-        host(url: string): string {
-            return url.replace(/^(mailto:|tel:|https?:\/\/(www\.)?)/, '').replace(/\/$/, '')
-        },
+        host: bare,
         domain(url: string): string {
             try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
-        },
-        icon(to: string): string {
-            if (to.startsWith('mailto:')) return 'mingcute:mail-line'
-            if (to.startsWith('tel:')) return 'mingcute:phone-line'
-            if (/t\.me|telegram/.test(to)) return 'mingcute:telegram-line'
-            if (to.includes('github')) return 'mingcute:github-line'
-            if (to.includes('linkedin')) return 'mingcute:linkedin-line'
-            return 'mingcute:link-line'
         },
         project(id: string): void {
             window.open(`/${locale.value}/projects/${id}`, '_blank')
         },
     }
 
-    return { open, pending, ...methods }
+    return { enabled, open, pending, ...methods }
 })

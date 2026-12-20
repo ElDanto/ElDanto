@@ -37,12 +37,7 @@
         onError: (cause) => console.error(cause),
     })
 
-    const chips = [
-        { label: 'ai.chips.about', icon: 'mingcute:user-3-line' },
-        { label: 'ai.chips.experience', icon: 'mingcute:briefcase-line' },
-        { label: 'ai.chips.projects', icon: 'mingcute:code-line' },
-        { label: 'ai.chips.contact', icon: 'mingcute:send-line' },
-    ]
+    const chips = ['ai.chips.about', 'ai.chips.experience', 'ai.chips.projects', 'ai.chips.contact']
 
     const state = ref<{ input?: string }>({})
 
@@ -96,79 +91,79 @@
 </script>
 
 <template>
-    <CommonModal
-        v-model:open="assistantStore.open"
-        :title="t('ai.title')"
-        :description="t('ai.title')"
-        :heading="t('ai.title')"
-        :command="`\0d~/xlsft/assistant \0p$ \0ochat \0s${session.slice(0, 8)}.log`"
-    >
-        <template #actions="{ button }">
-            <button v-if="history.length" type="button" :class="button" :aria-label="t('ai.reset')" :title="t('ai.reset')" @click="methods.reset">
-                <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
-            </button>
-        </template>
-        <NuxtChatPalette class="grow min-h-0 p-0" :ui="{ prompt: 'border-t-0' }">
-            <NuxtChatMessages
-                :messages="methods.feed()" :status="status" class="p-4"
-                :auto-scroll="{ color: 'neutral', variant: 'outline', class: 'rounded-none' }"
-                :ui="{ autoScroll: 'rounded-none', indicator: '*:rounded-none' }"
-                :assistant="{ ui: { container: 'gap-4' }, avatar: { icon: 'mage:stars-c-fill', size: 'xs', ui: { root: 'bg-primary rounded-none *:text-white!' } } }"
-                :user="{ ui: { container: 'flex-row-reverse justify-start! gap-4' }, avatar: { icon: 'mingcute:user-2-fill', size: 'xs', ui: { root: 'bg-border/50 rounded-none' } } }"
-            >
-                <template #indicator>
-                    <div class="flex min-h-6 items-center text-sm"><NuxtChatShimmer :text="t('ai.working')"/></div>
-                </template>
-                <template #content="{ message }">
-                    <template v-for="(part, index) in message.parts" :key="`${message.id}-${part.type}-${index}`">
-                        <template v-if="isReasoningUIPart(part)"/>
-                        <template v-else-if="isToolUIPart(part)">
-                            <component
-                                :is="blocks[methods.tool(part)!]"
-                                v-if="methods.tool(part) && part.state !== 'output-error'"
-                                class="animate-fade motion-reduce:animate-none my-3 first:mt-0"
-                                :input="part.input"
-                                :output="part.state === 'output-available' ? part.output : undefined"
-                                :loading="part.state !== 'output-available'"
-                                :status="t(`ai.tools.${methods.tool(part)}`)"
-                            />
+    <NuxtSlideover v-model:open="assistantStore.open" :title="t('ai.title')" :description="t('ai.title')" :ui="{ content: 'max-w-xl' }">
+        <template #content>
+            <div class="flex h-full min-h-0 flex-col gap-2 bg-ornament p-3">
+                <header class="cut cut-row flex shrink-0 items-center gap-2.5 bg-panel p-2 pl-4.5" data-cut="tl">
+                    <p class="mr-auto min-w-0 truncate"><b>{{ t('ai.title') }}</b> <span class="ml-1 text-dimmed">POST /chat</span></p>
+                    <button v-if="history.length" type="button" class="text-dimmed hover:text-key" @click="methods.reset">{{ t('ai.reset') }}</button>
+                    <NuxtButton square color="neutral" variant="soft" icon="mingcute:close-line" :aria-label="t('labels.close')" @click="assistantStore.open = undefined"/>
+                </header>
+                <NuxtChatPalette class="min-h-0 grow p-0" :ui="{ prompt: 'border-t-0 p-0', content: 'p-0' }">
+                    <NuxtChatMessages
+                        :messages="methods.feed()" :status="status" class="px-0 py-2"
+                        :assistant="{ variant: 'naked' }"
+                        :user="{ variant: 'naked', side: 'right' }"
+                    >
+                        <template #indicator>
+                            <div class="flex min-h-6 items-center"><NuxtChatShimmer :text="t('ai.working')"/></div>
                         </template>
-                        <div
-                            v-else-if="isTextUIPart(part) && part.text"
-                            class="text-sm/6"
-                            :class="[message.role === 'user' ? 'bg-primary px-2 py-0.5' : '', message.id === 'error' && 'text-error']"
-                        >
-                            <MDC :value="part.text" :cache-key="`${message.id}-${index}`" class="*:first:mt-0 *:last:mb-0 md-chat"/>
-                        </div>
+                        <template #content="{ message }">
+                            <template v-for="(part, index) in message.parts" :key="`${message.id}-${part.type}-${index}`">
+                                <template v-if="isReasoningUIPart(part)"/>
+                                <template v-else-if="isToolUIPart(part)">
+                                    <component
+                                        :is="blocks[methods.tool(part)!]"
+                                        v-if="methods.tool(part) && part.state !== 'output-error'"
+                                        class="my-2.5 first:mt-0"
+                                        :input="part.input"
+                                        :output="part.state === 'output-available' ? part.output : undefined"
+                                        :loading="part.state !== 'output-available'"
+                                        :status="t(`ai.tools.${methods.tool(part)}`)"
+                                    />
+                                </template>
+                                <div
+                                    v-else-if="isTextUIPart(part) && part.text"
+                                    class="cut cut-small w-fit max-w-full px-4.5 py-2.5"
+                                    :class="[message.role === 'user' ? 'bg-accent text-white' : 'bg-panel', message.id === 'error' && 'text-number']"
+                                    :data-cut="message.role === 'user' ? 'bl' : 'br'"
+                                >
+                                    <MDC :value="part.text" :cache-key="`${message.id}-${index}`" class="md"/>
+                                </div>
+                            </template>
+                            <div v-if="status === 'streaming' && message.id === history.at(-1)?.id && !methods.visible(message)" class="flex min-h-6 items-center"><NuxtChatShimmer :text="t('ai.working')"/></div>
+                            <div v-if="message.id === 'error'" class="mt-3 flex flex-col gap-3">
+                                <div data-cut="br"><NuxtButton class="corner-icon" @click="regenerate()">{{ t('ai.errors.retry') }}</NuxtButton></div>
+                                <AssistantContacts :output="{ block: 'contacts', shown: true, locale }" :status="t('ai.tools.show_contacts')"/>
+                            </div>
+                            <div v-if="message.id === 'greeting' && !history.length" data-cut="br" class="mt-2.5 flex flex-wrap gap-2">
+                                <button v-for="chip in chips" :key="chip" type="button" class="corner bg-panel px-4 py-1 hover:text-key" @click="methods.send(t(chip))">{{ t(chip) }}</button>
+                            </div>
+                        </template>
+                    </NuxtChatMessages>
+                    <template #prompt>
+                        <p v-if="!history.length" class="pb-2 text-xs text-dimmed">
+                            {{ t('ai.legal.leading') }}
+                            <NuxtLink target="_blank" :to="`/${locale}/legal/privacy`" class="link">{{ t('ai.legal.privacy') }}</NuxtLink>
+                            {{ t('ai.legal.and') }}
+                            <NuxtLink target="_blank" :to="`/${locale}/legal/processing`" class="link">{{ t('ai.legal.processing') }}</NuxtLink>
+                        </p>
+                        <form class="cut cut-row flex items-end gap-2 bg-panel p-2 pl-4.5" data-cut="tr" @submit.prevent="methods.submit">
+                            <textarea
+                                v-model="state.input"
+                                rows="1"
+                                maxlength="1000"
+                                :placeholder="t('ai.placeholder')"
+                                :aria-label="t('ai.placeholder')"
+                                class="field-sizing max-h-32 min-w-0 grow resize-none py-2 outline-none placeholder:text-dimmed max-sm:text-base"
+                                @keydown.enter.exact.prevent="methods.submit"
+                            />
+                            <NuxtButton v-if="status === 'streaming' || status === 'submitted'" class="corner-icon" @click="stop()">{{ t('ai.stop') }}</NuxtButton>
+                            <NuxtButton v-else type="submit" class="corner-icon">{{ t('ai.send') }}</NuxtButton>
+                        </form>
                     </template>
-                    <div v-if="status === 'streaming' && message.id === history.at(-1)?.id && !methods.visible(message)" class="flex min-h-6 items-center text-sm"><NuxtChatShimmer :text="t('ai.working')"/></div>
-                    <div v-if="message.id === 'error'" class="mt-3 flex flex-col gap-3">
-                        <NuxtButton class="w-fit rounded-none text-sm! text-default/50! underline" size="sm" variant="outline" color="neutral" icon="mingcute:refresh-2-line" @click="regenerate()">{{ t('ai.errors.retry') }}</NuxtButton>
-                        <AssistantContacts :output="{ block: 'contacts', shown: true, locale }" :status="t('ai.tools.show_contacts')"/>
-                    </div>
-                    <div v-if="message.id === 'greeting' && !history.length" class="mt-3 flex flex-wrap gap-2">
-                        <NuxtButton v-for="chip in chips" :key="chip.label" size="sm" variant="outline" color="neutral" class="rounded-none" :icon="chip.icon" @click="methods.send(t(chip.label))">{{ t(chip.label) }}</NuxtButton>
-                    </div>
-                </template>
-            </NuxtChatMessages>
-            <template #prompt>
-                <p v-if="!history.length" class="px-4 pb-2 text-2xs text-dimmed">
-                    {{ t('ai.legal.leading') }}
-                    <NuxtLink target="_blank" :to="`/${locale}/legal/privacy`" class="text-2xs!">{{ t('ai.legal.privacy') }}</NuxtLink>
-                    {{ t('ai.legal.and') }}
-                    <NuxtLink target="_blank" :to="`/${locale}/legal/processing`" class="text-2xs!">{{ t('ai.legal.processing') }}</NuxtLink>
-                </p>
-                <NuxtChatPrompt
-                    :ui="{ root: 'px-0 border-none! rounded-none', body: 'items-end! pe-2', base: 'text-sm! leading-6' }"
-                    :placeholder="t('ai.placeholder')"
-                    :maxlength="1000"
-                    :maxrows="5"
-                    v-model="state.input"
-                    @submit="methods.submit"
-                >
-                    <NuxtChatPromptSubmit :status="status" @stop="stop()" @reload="regenerate()"/>
-                </NuxtChatPrompt>
-            </template>
-        </NuxtChatPalette>
-    </CommonModal>
+                </NuxtChatPalette>
+            </div>
+        </template>
+    </NuxtSlideover>
 </template>

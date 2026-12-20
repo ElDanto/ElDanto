@@ -16,22 +16,19 @@
 </script>
 
 <template>
-    <AssistantShell :command="`\0ogh \0orepo list \0ixlsft \0i--source`" :loading="props.loading || pending" :status="props.status">
-        <ul v-if="data?.items?.length" class="m-0 flex list-none flex-col gap-2 p-0">
-            <li v-for="(item, index) in data.items" :key="item.repo" class="animate-rise stagger motion-reduce:animate-none flex min-w-0 flex-col" :style="{ '--i': index }">
-                <span class="flex items-center justify-between gap-3">
-                    <a :href="`https://github.com/${item.repo}`" target="_blank" class="terminal-link terminal-link-bright flex min-w-0 items-center gap-ch">
-                        <NuxtIcon name="mingcute:github-line" class="size-3.5 shrink-0 self-center"/><span class="truncate font-bold">{{ item.repo }}</span>
-                    </a>
-                    <span class="flex shrink-0 items-center gap-ch-2 tabular-nums">
-                        <span v-if="item.github?.language" class="text-info">{{ item.github.language }}</span>
-                        <span class="flex items-center gap-ch-half text-warning" :title="t('ai.blocks.stars')"><NuxtIcon name="mingcute:star-line" class="size-3.5"/>{{ item.github?.stars ?? '—' }}</span>
-                        <span v-if="item.github?.forks" class="flex items-center gap-ch-half text-dimmed" :title="t('ai.blocks.forks')"><NuxtIcon name="mingcute:git-branch-line" class="size-3.5"/>{{ item.github.forks }}</span>
+    <AssistantShell :loading="props.loading || pending" :status="props.status" path="/repos">
+        <div class="cut cut-row bg-panel px-4.5 py-3" data-cut="br">
+            <ul v-if="data?.items?.length" class="flex flex-col gap-3">
+                <li v-for="item in data.items" :key="item.repo" class="flex min-w-0 flex-col">
+                    <a :href="`https://github.com/${item.repo}`" target="_blank" class="link truncate">{{ item.repo }}</a>
+                    <span>{{ item.github?.description ?? item.name }}</span>
+                    <span class="flex flex-wrap gap-x-4 text-dimmed">
+                        <span v-if="item.github?.language">{{ item.github.language }}</span>
+                        <span v-if="item.github?.stars !== undefined">{{ t('ai.blocks.stars') }}: {{ item.github.stars }}</span>
+                        <span v-if="item.github?.forks">{{ t('ai.blocks.forks') }}: {{ item.github.forks }}</span>
                     </span>
-                </span>
-                <span class="text-comment"># {{ item.github?.description ?? item.name }}</span>
-                <span v-if="item.github?.topics?.length" class="text-success">{{ item.github.topics.slice(0, 6).map((topic) => `#${topic}`).join(' ') }}</span>
-            </li>
-        </ul>
+                </li>
+            </ul>
+        </div>
     </AssistantShell>
 </template>

@@ -1,34 +1,31 @@
 <script setup lang="ts">
-    import { en, ru } from '@nuxt/ui/locale'
-    import { useScroll } from '@vueuse/core'
-    import Logo from '~/assets/svg/logo.svg?raw'
-    import { useAssistantStore } from '~/stores/assistant'
-
+    const theme = useColorMode()
+    const route = useRoute()
     const { locale, setLocale, t } = useI18n()
-    const assistantStore = useAssistantStore()
-    const language = computed<'ru' | 'en'>({
-        get: () => locale.value,
-        set: value => { void setLocale(value) },
-    })
-    const scroll = useScroll(document)
-    const header = computed<number>(() => window ? parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--ui-header-height')) : 0)
+
+    const methods = {
+        async theme(): Promise<void> {
+            const root = document.documentElement
+            const change = (): void => { theme.preference = theme.value === 'dark' ? 'light' : 'dark' }
+            if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+            root.classList.add('theme-switching')
+            await document.startViewTransition(async () => {
+                change()
+                await nextTick()
+            }).finished.catch(() => undefined)
+            root.classList.remove('theme-switching')
+        },
+    }
+
+    const project = computed<boolean>(() => route.path.startsWith(`/${locale.value}/projects/`))
 </script>
 
 <template>
-    <header class="sticky top-0 z-50 h-header border-b border-default bg-default/75 backdrop-blur transition-colors duration-500" :class="header >= scroll.y.value && 'lg:border-bg!'">
-        <NuxtContainer class="flex items-center gap-1.5 h-full max-w-dvw">
-            <NuxtLink class="me-auto" :to="`/${locale}`" v-html="Logo" aria-label="xlsft" :prefetch="false"/>
-            <NuxtButton variant="outline" color="neutral" icon="mingcute:download-2-line" class="max-w-8 justify-center" :aria-label="t('labels.download_cv')" :ui="{ leadingIcon: 'text-default!' }" @click="assistantStore.ask(t('ai.download_intent'))"></NuxtButton>
-            <NuxtColorModeButton variant="subtle" :ui="{ base: '*:cursor-nw-resize! cursor-nw-resize! hover:opacity-75! transition-opacity' }"/>
-            <label class="relative inline-flex items-center gap-2 rounded-md bg-default px-2.5 py-1.5 text-sm text-highlighted ring ring-inset ring-accented hover:bg-elevated focus-within:ring-2 focus-within:ring-primary max-md:hidden">
-                <span aria-hidden="true">{{ locale === 'ru' ? '🇷🇺' : '🇺🇸' }}</span>
-                <span>{{ locale === 'ru' ? ru.name : en.name }}</span>
-                <NuxtIcon name="mingcute:down-line" class="size-5 text-dimmed"/>
-                <select v-model="language" class="absolute inset-0 size-full cursor-nw-resize! opacity-0">
-                    <option v-for="item in [en, ru]" :key="item.code" :value="item.code">{{ item.name }}</option>
-                </select>
-            </label>
-            <NuxtButton variant="outline" color="neutral" class="max-w-8 justify-center min-md:hidden" @click="setLocale(locale === 'en' ? 'ru' : 'en')">{{ locale === 'en' ? '🇷🇺' : '🇺🇸' }}</NuxtButton>
-        </NuxtContainer>
+    <header class="cut flex items-center gap-2.5 bg-panel p-2.5 pl-5.5 max-sm:pl-4 print:hidden" data-cut="tl">
+        <NuxtLink v-if="project" :to="`/${locale}#projects`" class="link mr-2 flex items-center gap-1.5"><NuxtIcon name="mingcute:arrow-left-line" class="size-4"/>{{ t('nav.back') }}</NuxtLink>
+        <NuxtLink :to="`/${locale}`" :prefetch="false" class="mr-auto transition-colors hover:text-key"><span class="text-key">eldanto</span>@cv</NuxtLink>
+        <NuxtButton square color="neutral" variant="soft" icon="mingcute:arrow-down-line" :to="`/api/public/${locale}/cv.pdf`" external target="_blank" :aria-label="t('labels.download_cv')" :title="t('labels.download_cv')"/>
+        <NuxtButton square color="neutral" variant="soft" :aria-label="t('labels.theme')" :title="t('labels.theme')" @click="methods.theme"><NuxtIcon name="mingcute:sun-line" class="size-4.5 not-dark:hidden"/><NuxtIcon name="mingcute:moon-line" class="size-4.5 dark:hidden"/></NuxtButton>
+        <NuxtButton square color="neutral" variant="soft" :aria-label="t('labels.switch_locale')" :title="t('labels.switch_locale')" @click="setLocale(locale === 'en' ? 'ru' : 'en')">{{ locale === 'en' ? 'RU' : 'EN' }}</NuxtButton>
     </header>
 </template>

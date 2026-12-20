@@ -1,0 +1,52 @@
+<script setup lang="ts">
+    const props = defineProps<{
+        name: string
+        title: string
+        text?: string
+        tag?: string
+        detail?: string
+        heading?: 'h2' | 'h3'
+        expandable?: boolean
+        cut?: string
+    }>()
+    const open = defineModel<boolean | undefined>('open')
+
+    function toggle(): void {
+        open.value = open.value ? undefined : true
+    }
+</script>
+
+<template>
+    <div :id="props.name" class="min-w-0 print:break-inside-avoid">
+        <component :is="props.heading ?? 'h3'" class="font-normal">
+            <component
+                :is="props.expandable ? 'button' : 'span'"
+                :type="props.expandable ? 'button' : undefined"
+                :aria-expanded="props.expandable ? !!open : undefined"
+                :aria-controls="props.expandable ? `${props.name}-details` : undefined"
+                :data-cut="props.cut"
+                class="cut cut-row group/row grid w-full grid-cols-row items-center gap-x-3 bg-panel px-4.5 py-2.5 text-left aria-expanded:bg-accent aria-expanded:text-white max-sm:grid-cols-row-sm max-sm:gap-x-2.5 max-sm:gap-y-0.5 max-sm:px-4"
+                :class="props.expandable && 'row-motion not-aria-expanded:hover:bg-hover'"
+                @click="props.expandable && toggle()"
+            >
+                <span class="flex justify-center text-key group-aria-expanded/row:text-white"><span v-if="props.expandable" class="sign"/></span>
+                <span class="min-w-0">
+                    <b class="text-base">{{ props.title }}</b>
+                    <span v-if="props.text" class="block">{{ props.text }} <span v-if="props.tag" class="corner ml-1 inline-block bg-number/12 px-2.75 py-px text-xs text-number group-aria-expanded/row:bg-white group-aria-expanded/row:text-accent">{{ props.tag }}</span></span>
+                </span>
+                <span class="text-dimmed group-aria-expanded/row:text-white max-sm:col-start-2">{{ props.detail }}</span>
+            </component>
+        </component>
+        <div
+            v-if="props.expandable"
+            :id="`${props.name}-details`"
+            class="grid transition-all duration-400 ease-out print:visible print:grid-rows-open print:opacity-100"
+            :class="open ? 'grid-rows-open' : 'invisible grid-rows-closed opacity-0'"
+            :inert="!open"
+        >
+            <div class="min-h-0 overflow-hidden">
+                <div class="pt-1.5"><slot/></div>
+            </div>
+        </div>
+    </div>
+</template>

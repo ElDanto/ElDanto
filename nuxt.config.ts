@@ -1,24 +1,23 @@
 import { createRequire } from 'node:module'
 import tailwindcss from '@tailwindcss/vite'
+
 const satoriRequire = createRequire(createRequire(import.meta.url).resolve('satori'))
 
-const imageDomains = ['plebekellogufcor.begetcdn.cloud', 's3.ru1.storage.beget.cloud']
+// Hosts of CMS images that may be resized, e.g. the public S3 domain.
+const imageDomains: string[] = []
 
 const site = {
-    url: 'https://cv.xlsft.com',
-    author: 'xlsft',
-    address: {
-        locality: 'Санкт-Петербург',
-        region: 'Ленинградская область',
-        postal: '195112',
-        country: 'Россия',
-    },
+    url: 'https://cv.eldanto.ru',
+    author: 'ElDanto',
 }
 
+// Empty ids switch the metrics off.
 const metrics = {
-    yandex: 103237740,
-    gtag: 'GTM-TFT8VB5P',
+    yandex: 0,
+    gtag: '',
 }
+
+const csp = 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
@@ -29,6 +28,7 @@ export default defineNuxtConfig({
     nitro: {
         preset: 'node-cluster',
         compressPublicAssets: true,
+        serverAssets: [{ baseName: 'fonts', dir: '../public/fonts' }],
         storage: {
             'chat:requests': { driver: 'fs', base: './.data/chat-requests' },
             'cache:binary:ipx': { driver: 'fs', base: './.data/ipx-variants' },
@@ -47,7 +47,7 @@ export default defineNuxtConfig({
                 'x-frame-options': 'SAMEORIGIN',
                 'referrer-policy': 'strict-origin-when-cross-origin',
                 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-                'content-security-policy': 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
+                'content-security-policy': csp
             }
         },
         '/api/**': { cache: false },
@@ -61,10 +61,6 @@ export default defineNuxtConfig({
             charset: 'utf-8',
             viewport: 'width=device-width, initial-scale=1',
             meta: [
-                { property: 'business:contact_data:locality', content: site.address.locality },
-                { property: 'business:contact_data:region', content: site.address.region },
-                { property: 'business:contact_data:postal_code', content: site.address.postal },
-                { property: 'business:contact_data:country_name', content: site.address.country },
                 { name: 'author', content: site.author },
                 { name: 'copyright', content: `${site.author} @ ${new Date().getFullYear()}` },
                 { name: 'robots', content: 'index, follow' }
@@ -77,14 +73,10 @@ export default defineNuxtConfig({
     },
     fonts: {
         families: [
-            { name: 'Cascadia Code Variable', provider: 'none' },
-            {
-                name: 'Cascadia Mono',
-                weights: [200, 300, 400, 500, 600, 700, 800, 900],
-                global: true,
-                preload: true,
-                provider: 'google'
-            },
+            { name: 'JetBrains Mono Variable', provider: 'none' },
+            // static files for the OG images, see server/utils/useFonts.ts
+            { name: 'CV Mono', src: '/fonts/mono-regular.ttf', weight: 400, global: true },
+            { name: 'CV Mono', src: '/fonts/mono-bold.ttf', weight: 700, global: true },
         ],
     },
     hooks: {
@@ -175,48 +167,47 @@ export default defineNuxtConfig({
         redis: { url: '' },
         ipx: {
             domains: imageDomains,
-            cdn: `https://${imageDomains[0]}/assets/`,
-            origin: `https://${imageDomains[1]}/3f3deb6e7eb1-cv-xlsft-ru/assets/`,
+            cdn: '',
+            origin: '',
         },
         cache: { pages: 120, stale: 600, cv: 259200, ipx: 2592000 },
         public: {
+            // the chat needs a model key, see README; without it the buttons lead straight to the contacts
+            assistant: false,
             site,
             metrics,
             locales: ['ru', 'en'],
             themes: ['dark', 'light'],
             theme: {
-                background: { dark: '#000000', light: '#FFFFFF' },
-                font: { dark: '#FFFFFF', light: '#000000' },
-                border: { dark: '#404040', light: '#c2c2c2' },
-                accent: '#2b7fff',
+                background: { dark: '#0c0c0c', light: '#e3e4e2' },
+                font: { dark: '#f4f4f4', light: '#171918' },
+                border: { dark: '#2b2b2b', light: '#e4e6e4' },
+                accent: '#08705f',
             },
             schema: {
                 person: {
-                    fullname: 'Илья Торшин',
-                    firstname: 'Илья',
-                    lastname: 'Торшин',
-                    initials: 'Илья Т.',
-                    position: 'Senior Frontend Engineer',
+                    fullname: 'Даниил Татаренко',
+                    position: 'Backend Developer',
                 },
                 organization: {
-                    name: 'xlsft',
-                    legalName: 'ИП Торшин Илья Евгеньевич',
-                    legalAddress: '398005, Липецкая область, Г.Липецк, Ул.Суворова, д.3, кв.19',
-                    inn: '482308004814',
-                    ogrn: '323480000011992',
-                    url: 'https://xlsft.com',
-                    email: 'dev@xlsft.com',
-                    logo: 'https://cdn.sanity.io/images/d5cxszmz/production/dd1cb4829f950c4e116d511ccf77af3b5c2ed26a-480x100.svg',
-                    phone: '+7 (999) 750-66-23',
+                    legalName: 'ИП Татаренко Даниил Сергеевич',
+                    inn: '482621861054',
+                    ogrn: '325480000060930',
                 },
             },
         },
     },
     $development: {
+        // The local CMS is served over plain http
+        routeRules: {
+            '/**': { headers: { 'content-security-policy': csp.replace('connect-src', 'connect-src http://localhost:3001') } },
+        },
         runtimeConfig: {
             ai: { secret: 'dev-mcp-secret' },
             searxng: { url: 'http://127.0.0.1:8890' },
+            ipx: { domains: ['localhost:9000'] },
         },
+        image: { domains: ['localhost:9000'] },
     },
     gtag: {
         initMode: 'manual',
@@ -232,6 +223,7 @@ export default defineNuxtConfig({
     experimental: {
         typescriptPlugin: true,
         payloadExtraction: false,
+        viewTransition: true,
     },
     typescript: {
         tsConfig: { include: ['../test/**/*', '../vitest.config.ts'] },

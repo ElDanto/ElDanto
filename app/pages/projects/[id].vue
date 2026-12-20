@@ -5,7 +5,6 @@
 
     const nuxtApp = useNuxtApp()
     const route = useRoute()
-    const theme = useColorMode()
     const config = useRuntimeConfig().public
     const cmsStore = useCmsStore()
     const id = computed<string>(() => route.params.id?.toString() ?? '')
@@ -15,13 +14,9 @@
     if (!data.value) throw createError({ status: 404, message: `"${id.value}" Project not found` })
 
     defineOgImage('OgProject.takumi', {
-        theme: theme.value as 'dark' | 'light',
         site: config.site.url.replace(/^https?:\/\//, ''),
-        id: id.value,
         name: data.value.name,
         description: plain(data.value.description),
-        thumbnail: data.value.thumbnail,
-        repo: data.value.repo,
         tags: [...new Set(data.value.tags ?? [])],
     })
 
@@ -55,7 +50,7 @@
 
 <template>
     <ProjectReadme :id/>
-    <ProjectAbout :id/>
     <ProjectScreenshots :id/>
+    <ProjectAbout :id/>
     <LazyProjects :hydrate-on-visible="{ rootMargin: '300px' }" :exclude="id"/>
 </template>

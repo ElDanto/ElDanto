@@ -15,11 +15,9 @@ FROM node:24-alpine AS runtime
 
 WORKDIR /app
 RUN npm install -g @opencode/cli@2.0.24
-RUN apk add --no-cache libreoffice-writer ttf-dejavu fontconfig \
-    && wget -qO /tmp/cascadia.zip https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip \
-    && mkdir -p /usr/share/fonts/cascadia \
-    && unzip -q -j -o /tmp/cascadia.zip ttf/static/CascadiaCode-Regular.ttf ttf/static/CascadiaCode-Bold.ttf -d /usr/share/fonts/cascadia \
-    && rm /tmp/cascadia.zip && fc-cache -f
+RUN apk add --no-cache libreoffice-writer ttf-dejavu fontconfig
+COPY public/fonts/*.ttf /usr/share/fonts/cv/
+RUN fc-cache -f
 ENV NUXT_LIBREOFFICE_BIN=/usr/lib/libreoffice/program/soffice
 COPY --from=builder /app/.output /app/.output
 COPY --from=builder /app/node_modules /app/node_modules

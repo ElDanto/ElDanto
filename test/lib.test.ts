@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { corner } from '../app/lib/cuts'
+import { lines } from '../app/lib/json'
 import { plain } from '../app/lib/markdown'
-import { themes, tokens } from '../app/lib/og'
 import { structured } from '../app/lib/structured'
 import { uuid } from '../app/lib/uuid'
 
@@ -18,18 +19,24 @@ describe('plain', () => {
     })
 })
 
-describe('tokens', () => {
-    const colors = themes.dark
+describe('lines', () => {
+    const print = (value: Parameters<typeof lines>[0]) => lines(value).map((line) => '  '.repeat(line.level) + line.parts.map((part) => part.text).join(''))
 
-    it('splits CommonHighlight syntax into colored tokens', () => {
-        const result = tokens('plain \0dpath\0eerror', colors)
-        expect(result.map((token) => token.text)).toEqual(['plain ', 'path', 'error'])
-        expect(result[0]?.color).toBe(colors.text)
-        expect(result[1]?.color).toBe(colors.dimmed)
+    it('prints a value as JSON and skips missing fields', () => {
+        const printed = print({ position: 'dev', status: undefined, deps: 29, runtime: ['PHP', 'Go'], deployed: { company: 'Beget' } })
+        expect(printed).toEqual(['{', '  "position": "dev",', '  "deps": 29,', '  "runtime": ["PHP", "Go"],', '  "deployed": {', '    "company": "Beget"', '  }', '}'])
+        expect(JSON.parse(printed.join('\n'))).toEqual({ position: 'dev', deps: 29, runtime: ['PHP', 'Go'], deployed: { company: 'Beget' } })
     })
 
-    it('drops empty tokens', () => {
-        expect(tokens('\0s', colors)).toEqual([])
+    it('gives every task its own line and keeps links clickable', () => {
+        expect(print({ tasks: [{ $prose: 'one' }, { $prose: 'two' }] })).toEqual(['{', '  "tasks": [', '    "one",', '    "two"', '  ]', '}'])
+        expect(lines({ links: [{ $link: 'github', to: 'https://github.com' }] })[1]?.parts.find((part) => part.type === 'link')).toMatchObject({ text: '"github"', to: 'https://github.com' })
+    })
+})
+
+describe('corner', () => {
+    it('never cuts two neighbours on the same side', () => {
+        for (let index = 0; index < 12; index++) expect(corner(index)[1]).not.toBe(corner(index + 1)[1])
     })
 })
 

@@ -4,7 +4,11 @@
 
     const props = defineProps<{ error?: NuxtError }>()
 
+    const { t } = useI18n()
+    const route = useRoute()
     const cmsStore = useCmsStore()
+
+    const missing = props.error?.status === 404
 
     const { data: seo } = await cmsStore.summary()
 
@@ -20,31 +24,13 @@
 </script>
 
 <template>
-    <div class="error">
-        <h1>{{ error?.statusCode }}</h1>
-        <span>{{ error?.message }}</span>
-        <NuxtButton size="xl" @click="clearError({ redirect: '/' })">return '/'</NuxtButton>
-    </div>
+    <NuxtLayout>
+        <div class="cut flex items-center justify-between gap-3 bg-panel p-3.5 pl-5.5 max-sm:p-3 max-sm:pl-4" data-cut="tr">
+            <h1 class="text-xl/tight">{{ props.error?.status }}</h1>
+            <NuxtButton class="corner-main" @click="clearError({ redirect: '/' })">{{ t('error.home') }}</NuxtButton>
+        </div>
+        <CommonAnswer :path="route.path" :status="`${props.error?.status} ${missing ? 'Not Found' : 'Error'}`" cut="bl">
+            <CommonJson :data="{ error: props.error?.status, message: missing ? t('error.not_found') : t('error.generic') }" data-cut="br"/>
+        </CommonAnswer>
+    </NuxtLayout>
 </template>
-
-<style>
-    .error {
-        width: 100dvw;
-        height: 100dvh;
-        gap: 24px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        transition: all 0.4s ease-in-out;
-        h1 {
-            font-size: 128px !important;
-        }
-        span {
-            opacity: 50% !important;
-            position: absolute;
-            bottom: 24px; right: 24px;
-        }
-    }
-</style>

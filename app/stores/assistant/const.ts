@@ -2,7 +2,7 @@ export const ASSISTANT_TOOLS = ['show_experience', 'show_projects', 'show_projec
 export const ASSISTANT_SEND_WINDOW = 12
 export const ASSISTANT_STORE_LIMIT = 60
 export const ASSISTANT_FORMATS = [
-    { format: 'pdf', label: 'PDF', icon: 'mingcute:pdf-line' },
-    { format: 'docx', label: 'DOCX', icon: 'mingcute:doc-line' },
-    { format: 'md', label: 'MD', icon: 'mingcute:markdown-line' },
+    { format: 'pdf', label: 'PDF' },
+    { format: 'docx', label: 'DOCX' },
+    { format: 'md', label: 'MD' },
 ] as const

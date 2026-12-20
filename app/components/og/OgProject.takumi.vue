@@ -1,44 +1,30 @@
 <script setup lang="ts">
-    import OgHeader from './OgHeader.takumi.vue'
-    import type { OgTheme } from '~/lib/og'
-    import { palette, themes } from '~/lib/og'
+    import { notch, palettes, pattern } from '~/lib/og'
 
     const props = withDefaults(defineProps<{
-        theme?: OgTheme
         site?: string
-        id: string
         name: string
         description?: string
-        thumbnail?: ThemedImage
-        repo?: string
         tags?: string[]
-    }>(), { theme: 'dark', tags: () => [] })
+    }>(), { tags: () => [] })
 
-    const colors = themes[props.theme]
-    const banner = props.thumbnail?.[props.theme] ?? props.thumbnail?.dark ?? props.thumbnail?.light
-    const key = 'w-20 shrink-0'
+    const palette = palettes.dark
 </script>
 
 <template>
-    <div class="flex size-full flex-col" :style="{ background: colors.bg, color: colors.text, fontFamily: `'Cascadia Mono'` }">
-        <OgHeader :theme="props.theme" :site="props.site" :command="`\0d~/projects/${props.id} \0p$ \0ocat \0sreadme.md`"/>
-
-        <img v-if="banner" :src="banner" width="1200" height="200" class="h-50 w-full shrink-0 object-cover border-b border-solid" :style="{ borderColor: colors.border }">
-
-        <div class="flex min-h-0 flex-1">
-            <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 px-8">
-                <span class="text-5xl leading-tight font-bold">{{ props.name }}</span>
-                <span v-if="props.description" class="text-xl leading-normal" :style="{ color: colors.value }">{{ props.description }}</span>
+    <div class="flex size-full flex-col gap-3 p-7" :style="{ ...pattern(palette, 1.5), color: palette.text, fontFamily: 'CV Mono' }">
+        <div class="flex items-center justify-between py-3 pr-7 pl-3" :style="{ backgroundImage: notch(palette.panel, 'tl', 20), fontSize: '26px' }">
+            <div class="flex items-center">
+                <span class="mr-3 px-4 py-1 font-bold" :style="{ backgroundImage: notch(palette.accent, 'tl', 11), color: '#ffffff' }">GET</span>
+                <span>/projects</span>
             </div>
-
-            <div class="flex w-115 shrink-0 flex-col justify-center px-8 text-xl leading-9 border-l border-solid" :style="{ borderColor: colors.border }">
-                <div class="flex"><span :style="{ color: palette.primary }">[project]</span><span class="ml-3" :style="{ color: colors.comment }"># project.conf</span></div>
-                <div v-if="props.repo" class="flex"><span :class="key" :style="{ color: colors.dimmed }">repo</span><span class="mr-3" :style="{ color: colors.border }">=</span><span :style="{ color: colors.value }">{{ props.repo }}</span></div>
-                <div v-if="props.tags.length" class="flex">
-                    <span :class="key" :style="{ color: colors.dimmed }">tags</span><span class="mr-3" :style="{ color: colors.border }">=</span>
-                    <span :style="{ color: colors.comment }">[</span><span :style="{ color: palette.success }">{{ props.tags.join(', ') }}</span><span :style="{ color: colors.comment }">]</span>
-                </div>
-            </div>
+            <span class="font-bold" :style="{ color: palette.key }">200 OK</span>
         </div>
+        <div class="flex flex-1 flex-col justify-center px-12 py-8" :style="{ backgroundImage: notch(palette.panel, 'br') }">
+            <span class="font-bold" :style="{ fontSize: '68px', lineHeight: 1.15 }">{{ props.name }}</span>
+            <span v-if="props.description" class="mt-6" :style="{ fontSize: '30px', lineHeight: 1.5, color: palette.dimmed }">{{ props.description }}</span>
+            <span v-if="props.tags.length" class="mt-6" :style="{ fontSize: '28px', color: palette.string }">{{ props.tags.map((tag) => `#${tag}`).join(' ') }}</span>
+        </div>
+        <div class="flex px-9 py-4 font-bold" :style="{ backgroundImage: notch(palette.accent, 'bl', 20), color: '#ffffff', fontSize: '26px' }">{{ props.site }}</div>
     </div>
 </template>

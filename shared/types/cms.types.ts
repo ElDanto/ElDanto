@@ -85,6 +85,8 @@ export interface IndexQuery {
         hh?: Pick<Link, 'label' | 'to'>
         github?: Pick<Link, 'label' | 'to'>
         linkedin?: Pick<Link, 'label' | 'to'>
+        telegram?: Pick<Link, 'label' | 'to'>
+        email?: Pick<Link, 'label' | 'to'>
     }
     experience: (Omit<Experience, 'positions' | 'name' | 'about' | 'logo' | 'footer'> & {
         name: string

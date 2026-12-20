@@ -67,10 +67,7 @@ export const useSatori = (event: H3Event, timing = useTiming(event)): { render: 
         if (!['png', 'svg'].includes(format)) throw createError({ status: 404 })
 
         const [loaded, markup] = await Promise.all([
-            timing('fonts', () => Promise.all([
-                fonts.load('Cascadia Code', 400),
-                fonts.load('Cascadia Code', 700),
-            ])),
+            timing('fonts', fonts.load),
             timing('images', () => inlineImages(string.trim().replace(/<\/?strong>/g, '')))
         ])
         const svg = await timing('satori', () => satori(html(markup) as any, { width: 1200, fonts: loaded }))
@@ -81,7 +78,7 @@ export const useSatori = (event: H3Event, timing = useTiming(event)): { render: 
         const png = await timing('resvg', async () => (await renderAsync(svg, {
             background: 'rgba(0, 0, 0, 0)',
             fitTo: { mode: 'width', value: width },
-            font: { fontFiles: loaded.map(v => v.file), loadSystemFonts: false }
+            font: { loadSystemFonts: false }, // satori уже превратил текст в контуры
         })).asPng())
         setHeader(event, 'Content-Type', 'image/png')
         return png

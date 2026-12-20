@@ -1,66 +1,50 @@
 .md {
-    @apply flex flex-col;
-    color: color-mix(in srgb, var(--ui-text) 78%, var(--ui-bg));
+    overflow-wrap: anywhere;
 
-    h1, h2, h3, h4, h5, h6 {
-        @apply font-bold! leading-snug mb-2!;
-        color: var(--ui-text);
-    }
-    h1 { @apply text-5xl! pb-2; }
-    h2 { @apply text-4xl! pb-1 mt-0; }
-    h3 { @apply text-3xl!; }
-    h4 { @apply text-2xl!; }
-    h5, h6 { @apply text-xl; }
+    & > * { margin-block: 0; }
+    & > * + * { margin-top: .5rem; }
 
-    strong {
-        @apply font-black!;
-        color: var(--ui-text);
-    }
+    h1, h2, h3, h4, h5, h6 { font-weight: 700; }
+    h1, h2 { font-size: var(--text-lg); }
+    h3, h4, h5, h6 { font-size: var(--text-base); }
+    & > * + :is(h1, h2, h3, h4) { margin-top: 1.25rem; }
 
-    p { @apply my-0! }
+    p, li { line-height: 1.6; }
 
-    input[type="checkbox"] { @apply mr-2 accent-primary; }
+    strong { font-weight: 700; }
 
-    blockquote {
-        @apply border-l-4  pl-4 py-2 my-6 italic;
-    }
+    ul, ol { padding-left: 2ch; margin-left: 0; }
+    ul { list-style: "- "; }
+    ol { padding-left: 3ch; list-style: decimal; }
+    li { margin-block: .25rem; padding-left: 0; }
+    li::marker { color: var(--ui-json-key); }
+    li > p { margin: 0; }
 
-    code {
-        @apply font-medium inline-flex items-center text-xs px-2 py-1 gap-1 rounded-md text-default bg-default!;
-    }
+    blockquote { margin-inline: 0; padding: 0; border: 0; color: var(--ui-text-dimmed); font-style: normal; }
+    blockquote > p { margin: 0; }
+
+    a { color: inherit; border: 0; text-decoration: underline; text-decoration-color: var(--ui-json-key); text-underline-offset: 4px; transition: color .15s; }
+    a:hover { color: var(--ui-json-key); }
+
+    code { padding: .1em .4em; border: 0; color: var(--ui-json-string); font-family: inherit; font-size: 1em; background: var(--ui-bg-inner); }
 
     pre {
-        @apply overflow-x-auto my-6 text-sm! p-6 bg-primary/10 whitespace-pre border-primary!;
-        code {
-            @apply block bg-transparent! text-inherit text-sm! p-0 outline-0!;
-        }
+        overflow-x: auto;
+        padding: .75rem 1rem;
+        border: 0;
+        background: var(--ui-bg-inner);
+        overflow-wrap: normal;
     }
 
-    table {
-        @apply border-collapse mx-6 text-sm! my-3;
-        width: calc(100% - 48px);
-        th, td { @apply border px-3 py-2 text-left; }
-        th { @apply font-semibold; }
-    }
+    pre code { padding: 0; color: inherit; background: none; }
 
-    hr { @apply border-t my-8; }
+    table { display: block; overflow-x: auto; border-collapse: collapse; }
+    th, td { padding: .25rem 2ch .25rem 0; border: 0; text-align: left; }
+    th { color: var(--ui-json-key); }
 
-    img {
-        @apply my-4 border;
-        max-width: 50dvh !important;
-    }
+    hr { border-color: var(--ui-border); }
+    img { max-width: 100%; }
+    :is(span.emoji, img.emoji) { display: inline; height: 1.1em; }
 
-    sup { @apply text-xs! align-super; }
-
-    :is(span.emoji, img.emoji) {
-        @apply align-middle;
-        height: 1.1em;
-    }
-
-    h2[id], h3[id] { @apply scroll-mt-24; }
-
-    a {
-        @apply border-none!;
-        font-size: unset !important;
-    }
+    input[type="checkbox"] { margin-right: .5rem; accent-color: var(--ui-primary); }
 }

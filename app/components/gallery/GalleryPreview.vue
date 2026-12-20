@@ -6,12 +6,11 @@
     }>()
     const index = defineModel<number>('index', { required: true })
 
-    const { t } = useI18n()
-
     const state = ref<{ open?: boolean, pushed?: boolean }>({})
 
     const methods = {
-        open(): void {
+        open(value?: number): void {
+            if (value !== undefined) index.value = value
             state.value.open = true
             if (state.value.pushed) return
             history.pushState({ fullscreen: true }, '')
@@ -36,9 +35,7 @@
 
 <template>
     <div>
-        <button type="button" class="block w-full cursor-zoom-in!" :aria-label="`${t('labels.view_screenshots', { count: props.images.length })} — ${props.label}`" @click="methods.open">
-            <slot />
-        </button>
+        <slot :open="methods.open"/>
         <LazyGallery v-if="state.open" :id="props.id" v-model:index="index" :open="state.open" :images="props.images" :label="props.label" @update:open="(value) => value ? methods.open() : methods.close()"/>
     </div>
 </template>

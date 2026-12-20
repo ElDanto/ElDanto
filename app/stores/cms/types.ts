@@ -20,12 +20,12 @@ export interface CmsSummary { title?: string, description?: string }
 
 export type CmsProfile = Pick<IndexQuery, 'summary' | 'links'> & {
     skills: Skill[]
-    experience: { name: string, positions: { duration: { from: string, to?: string } }[] }[]
+    experience: { name: string, positions: { name: string, duration: { from: string, to?: string } }[] }[]
 }
 
 export type CmsCompany = IndexQuery['experience'][number]
 
-export interface CmsFooter { legal?: string, links: { label: string, to: string }[] }
+export interface CmsFooter { legal?: string, links: { id: string, label: string, to: string }[] }
 
 export type CmsProject = Pick<Project, 'id' | 'tags' | 'repo'> & {
     author?: string

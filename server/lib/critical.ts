@@ -17,7 +17,7 @@ export function criticalStyles(html: string, css: string): string {
         if (first && !classes.has(first.replace(/\\(.)/g, '$1'))) rule.remove()
     })
     root.walkAtRules('font-face', rule => {
-        if (!rule.toString().includes('cascadia-code-')) rule.remove()
+        if (!rule.toString().includes('jetbrains-mono-')) rule.remove()
     })
     const critical = root.toString().replaceAll('url(./', 'url(/_nuxt/').replaceAll('url(../', 'url(/')
     return html.replace(entry, tag => {

@@ -5,7 +5,6 @@ import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsProfile, 
 export const useCmsStore = defineStore('cms', () => {
     const clarity = useClarity()
     const context = import.meta.server ? useRequestEvent()?.context : undefined
-    const image = useImage()
     const theme = useColorMode()
     const { t, locale } = useI18n()
 
@@ -59,10 +58,12 @@ export const useCmsStore = defineStore('cms', () => {
                 "hh": *[_type == "link" && id == "hh"][0] { "label": label[$locale], to },
                 "github": *[_type == "link" && id == "github"][0] { "label": label[$locale], to },
                 "linkedin": *[_type == "link" && id == "linkedin"][0] { "label": label[$locale], to },
+                "telegram": *[_type == "link" && id == "telegram"][0] { "label": label[$locale], to },
+                "email": *[_type == "link" && id == "email"][0] { "label": label[$locale], to },
             },
             "experience": *[_type == "experience"]{
                 "name": name[$locale],
-                "positions": positions[]{ duration } | order(duration.from desc),
+                "positions": positions[]{ "name": name[$locale], duration } | order(duration.from desc),
             } | order(positions[0].duration.from desc),
         }`),
         experience: (): CmsQueryResult<CmsCompany[]> => query<CmsCompany[]>(groq`*[_type == "experience"]{
@@ -118,73 +119,46 @@ export const useCmsStore = defineStore('cms', () => {
         }`, () => ({ id: toValue(id) })),
         footer: (): CmsQueryResult<CmsFooter> => query<CmsFooter>(groq`{
             "legal": *[_type == "summary"][0].legal[$locale],
-            "links": *[_type == "link"] { "label": short[$locale], to },
+            "links": *[_type == "link"] { id, "label": short[$locale], to },
         }`),
-        colors: (logos: MaybeRefOrGetter<(ThemedImage | string | undefined)[]>): CmsQueryResult<Record<string, string | undefined>> => useAsyncData<Record<string, string | undefined> | undefined>(
-            () => `cms:colors:${toValue(logos).map((logo) => typeof logo === 'string' ? logo : `${logo?.dark}|${logo?.light}`).join(',')}`,
-            async () => {
-                const sources = [...new Set(toValue(logos).flatMap((logo) => typeof logo === 'string' ? [logo] : [logo?.dark, logo?.light]).filter((src): src is string => !!src?.endsWith('.svg')))]
-                const entries = await Promise.all(sources.map(async (src) => {
-                    const svg = await fetch(image(src)).then((response) => response.ok ? response.text() : '').catch(() => '')
-                    return [src, methods.dominant(svg)] as const
-                }))
-                return Object.fromEntries(entries)
-            },
-            { server: false },
-        ) as CmsQueryResult<Record<string, string | undefined>>,
         invalidate,
 
-        dominant(svg: string): string | undefined {
-            const counts = new Map<string, number>()
-            for (const [, hex] of svg.matchAll(/(?:fill|stroke|stop-color)\s*[=:]\s*["']?(#[0-9a-f]{6}|#[0-9a-f]{3})\b/gi)) {
-                const key = hex!.toLowerCase()
-                counts.set(key, (counts.get(key) ?? 0) + 1)
-            }
-            let best: { hex: string, score: number } | undefined
-            for (const [hex, count] of counts) {
-                const value = hex.length === 4 ? hex.slice(1).split('').map((char) => char + char).join('') : hex.slice(1)
-                const [r, g, b] = [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16) / 255) as [number, number, number]
-                const max = Math.max(r, g, b)
-                const min = Math.min(r, g, b)
-                const lightness = (max + min) / 2
-                const saturation = max === min ? 0 : (max - min) / (1 - Math.abs(2 * lightness - 1))
-                if (saturation < 0.3 || lightness < 0.15 || lightness > 0.9) continue
-                const score = saturation * Math.sqrt(count)
-                if (!best || score > best.score) best = { hex, score }
-            }
-            return best?.hex
+        length(total: number): string {
+            const years = Math.floor(total / 12)
+            const months = total % 12
+            return [
+                years > 0 && plural(years, t('years.one'), t('years.two'), t('years.more')),
+                (months > 0 || !years) && plural(months, t('months.one'), t('months.two'), t('months.more')),
+            ].filter(Boolean).join(' ')
         },
-
-        span(from: string | Date, to?: string | Date): { duration: () => string, range: () => string, period: () => string } {
+        span(from: string | Date, to?: string | Date): { duration: () => string, range: () => string, period: () => string, short: () => string } {
             const start = new Date(from)
             const end = to ? new Date(to) : new Date()
             const total = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth())
-            const years = Math.floor(total / 12)
-            const months = total % 12
-            const duration = (): string => `${years > 0 ? `${plural(years, t('years.one'), t('years.two'), t('years.more'))} ` : ''}${plural(months, t('months.one'), t('months.two'), t('months.more'))}`
+            const duration = (): string => methods.length(total)
             const range = (): string => {
                 const formatter = new Intl.DateTimeFormat(locale.value, { month: 'long' })
                 return `${formatter.format(start)} ${start.getFullYear()} — ${to ? `${formatter.format(end)} ${end.getFullYear()}` : t('present')}`
             }
-            return { duration, range, period: () => `${range()} / ${duration()}` }
+            const month = (date: Date): string => `${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`
+            return { duration, range, period: () => `${range()} / ${duration()}`, short: () => `${month(start)} – ${to ? month(end) : t('now')}` }
         },
-        fetch(profile?: CmsProfile): { user?: string, role?: string, host?: string, uptime?: string } {
-            const title = profile?.summary.title ?? ''
-            const identity = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(title)
+        fetch(profile?: CmsProfile): { user?: string, role?: string, uptime?: string, deployed?: { company: string, type?: string, since: string } } {
+            const { title, type } = job(profile?.summary.title)
             const experience = profile?.experience
             const from = experience?.at(-1)?.positions.at(-1)?.duration.from
-            const host = (experience ?? []).filter((company) => company.positions.some((position) => !position.duration.to)).map((company) => company.name).join(', ')
+            const company = experience?.find((item) => item.positions.some((position) => !position.duration.to))
+            const position = company?.positions.find((item) => !item.duration.to)
             return {
-                user: identity?.[2],
-                role: identity ? identity[1] : title || undefined,
-                host: host || undefined,
+                user: type,
+                role: title || undefined,
                 uptime: from ? methods.span(from, experience?.at(0)?.positions.at(0)?.duration.to).duration() : undefined,
+                deployed: company && position ? {
+                    company: company.name,
+                    type: job(position.name).type,
+                    since: methods.span(position.duration.from).range().split(' — ')[0]!,
+                } : undefined,
             }
-        },
-        group<T extends { type: string }>(skills?: T[]): { type: string, items: T[] }[] {
-            const categories = new Map<string, T[]>()
-            for (const skill of skills ?? []) categories.set(skill.type, [...categories.get(skill.type) ?? [], skill])
-            return Array.from(categories, ([type, items]) => ({ type, items }))
         },
         notes(text?: string): string[] {
             return (text ?? '').split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line.replace(/<[^>]*>/g, '')))

@@ -16,7 +16,7 @@
 </script>
 
 <template>
-    <AssistantShell :command="`\0obat \0sstack.tsv`" :loading="props.loading || pending" :status="props.status">
-        <CommonTSV v-if="data?.groups?.length" :label="t('labels.stack')" :rows="data.groups" compact class="animate-rise motion-reduce:animate-none border"/>
+    <AssistantShell :loading="props.loading || pending" :status="props.status" path="/stack">
+        <CommonJson v-if="data?.groups?.length" :data="stackFields(data.groups)" :label="t('labels.stack')" data-cut="br"/>
     </AssistantShell>
 </template>
