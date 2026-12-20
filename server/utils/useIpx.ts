@@ -36,6 +36,18 @@ export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
         const id = src.startsWith(cdn) ? origin + src.slice(cdn.length) : src
         if (!modifiers || !id) throw createError({ statusCode: 400, statusMessage: 'IPX_BAD_PATH' })
 
+        // Avoid decoding every frame of a full-size animation just to re-encode the same GIF.
+        if (modifiers === 'f_gif' && src.startsWith(cdn) && id.endsWith('.gif')) {
+            const original = await source(id)
+            if (original) {
+                const gif = Buffer.from(original)
+                if (gif.subarray(0, 3).toString() === 'GIF') {
+                    setHeader(event, 'content-type', 'image/gif')
+                    return gif
+                }
+            }
+        }
+
         const options = modifiers === '_'
             ? {}
             : Object.fromEntries(modifiers.split('&').map((pair) => {
