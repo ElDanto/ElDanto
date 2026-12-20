@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { imagePaths } from '../server/lib/images'
+import { allowedOptions, imagePaths, pictureWidth } from '../server/lib/images'
 
 const domains = ['cdn.example']
 const base = 'https://cdn.example/assets/'
@@ -42,4 +42,17 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     }
     expect([...paths].filter(path => path.includes('fit_cover'))).toEqual([`/_ipx/f_webp&q_55&fit_cover&s_128x88/${gif}`])
     expect([...paths].every(path => path.includes(base))).toBe(true)
+})
+
+it('accepts only the modifiers the site uses, within a sane size', () => {
+    expect(allowedOptions({})).toBe(true)
+    expect(allowedOptions({ f: 'webp', q: '82', fit: 'cover', s: '660x820' })).toBe(true)
+    expect(allowedOptions({ w: '2048', f: 'webp' })).toBe(true)
+    for (const options of [{ w: '16000' }, { s: '9000x10' }, { w: 'x' }, { w: '0' }, { enlarge: 'true' }, { blur: '100' }]) {
+        expect(allowedOptions(options as unknown as Record<string, string>)).toBe(false)
+    }
+})
+
+it('rounds the width of a picture up to a known one', () => {
+    expect([undefined, '', 'x', '1', '600', '601', '99999'].map(pictureWidth)).toEqual([2000, 2000, 2000, 600, 600, 1200, 2000])
 })

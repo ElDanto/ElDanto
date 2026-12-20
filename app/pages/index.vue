@@ -20,8 +20,8 @@
                         '@type': 'Person',
                         name: config.schema.person.fullname,
                         jobTitle: config.schema.person.position,
-                        description: data.value?.summary.description,
-                        image: data.value?.summary.image ? new URL(image(data.value.summary.image, { width: 400, height: 400 }), config.site.url).href : undefined,
+                        description: data.value?.summary?.description,
+                        image: data.value?.summary?.image ? new URL(image(data.value.summary.image, { width: 400, height: 400 }), config.site.url).href : undefined,
                         sameAs: Object.values(data.value?.links ?? {}).map(link => link?.to).filter(to => to?.startsWith('http')),
                         knowsAbout: data.value?.skills?.map(skill => skill.name),
                     },
@@ -39,7 +39,7 @@
         }],
     }))
 
-    if (data.value) {
+    if (data.value?.summary) {
         const info = cmsStore.fetch(data.value)
         defineOgImage('OgIndex.takumi', {
             site: config.site.url.replace(/^https?:\/\//, ''),
@@ -55,8 +55,8 @@
     useSeoMeta({
         title: t('pages.index'),
         ogTitle: () => `${person(data.value?.summary)} — ${t('pages.index')}`,
-        description: () => data.value?.summary.description ?? '',
-        ogDescription: () => data.value?.summary.description ?? '',
+        description: () => data.value?.summary?.description ?? '',
+        ogDescription: () => data.value?.summary?.description ?? '',
     })
 </script>
 

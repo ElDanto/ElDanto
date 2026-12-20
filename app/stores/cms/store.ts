@@ -1,5 +1,5 @@
 import { invalidate, key as cmsKey, normalize, request } from './cache'
-import { CMS_AUTO_PARAMS } from './const'
+import { CMS_AUTO_PARAMS, CMS_TIMEOUT_MS } from './const'
 import type { CmsAbout, CmsCompany, CmsFooter, CmsLegal, CmsParams, CmsProfile, CmsProject, CmsQueryOptions, CmsQueryResult, CmsReadme, CmsScreenshots, CmsSummary } from './types'
 
 export const useCmsStore = defineStore('cms', () => {
@@ -23,7 +23,7 @@ export const useCmsStore = defineStore('cms', () => {
         return useAsyncData<T | undefined>(id, async () => {
             const finish = context?.pageTiming?.begin('cms')
             try {
-                return await request<T>((query, params) => clarity.fetch(query, params), query, variables.value, context?.renderingPage ? { cache: false } : options)
+                return await request<T>((query, params) => clarity.fetch(query, params, { signal: AbortSignal.timeout(CMS_TIMEOUT_MS) }), query, variables.value, context?.renderingPage ? { cache: false } : options)
             } catch (error) {
                 if (context?.renderingPage) context.renderingPage.cmsFailed = true
                 throw error
@@ -152,8 +152,8 @@ export const useCmsStore = defineStore('cms', () => {
             const company = experience?.find((item) => item.positions.some((position) => !position.duration.to))
             const position = company?.positions.find((item) => !item.duration.to)
             return {
-                user: profile?.summary.name,
-                role: profile?.summary.position,
+                user: profile?.summary?.name,
+                role: profile?.summary?.position,
                 uptime: from ? methods.span(from, experience?.at(0)?.positions.at(0)?.duration.to).duration() : undefined,
                 deployed: company && position ? {
                     company: company.name,

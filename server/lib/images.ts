@@ -9,6 +9,23 @@ export interface ImageCatalog {
     projects: { logo?: Themes, banner?: Themes, images?: string[] }[]
 }
 
+const MODIFIERS = new Set(['w', 'h', 's', 'f', 'q', 'fit'])
+const MAX_SIDE = 4096
+
+/** The address of an image is public: only what the site itself asks for, so nobody can order a picture that eats all the memory. */
+export function allowedOptions(options: Record<string, string>): boolean {
+    return Object.entries(options).every(([key, value]) => MODIFIERS.has(key)
+        && (!['w', 'h', 's'].includes(key) || value.split('x').every(side => /^\d+$/.test(side) && Number(side) > 0 && Number(side) <= MAX_SIDE)))
+}
+
+const WIDTHS = [600, 1200, 2000]
+
+/** Every width is a separate render in the cache, so there are only a few of them. */
+export function pictureWidth(value: unknown): number {
+    const wanted = Number.parseInt(String(value ?? ''))
+    return WIDTHS.find(width => width >= wanted) ?? WIDTHS.at(-1)!
+}
+
 function variants(themes?: Themes): string[] {
     return [...new Set([themes?.dark, themes?.light].filter((src): src is string => !!src))]
 }

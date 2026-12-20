@@ -7,3 +7,4 @@ export const CMS_BATCH_WINDOW_MS = 0
 export const CMS_BATCH_MAX_URL = 6_000
 
 export const CMS_AUTO_PARAMS = ['locale', 'theme'] as const
+export const CMS_TIMEOUT_MS = 5_000

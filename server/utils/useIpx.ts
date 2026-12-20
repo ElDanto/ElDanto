@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createIPX, ipxHttpStorage } from 'ipx'
+import { allowedOptions } from '../lib/images'
 import type { H3Event } from 'h3'
 import type { IPXStorage } from 'ipx'
 
@@ -9,7 +10,9 @@ import type { IPXStorage } from 'ipx'
  */
 export const useIpx = (): { getKey: (event: H3Event) => string, process: (event: H3Event) => Promise<Buffer> } => {
     const { domains, cdn, origin } = useRuntimeConfig().ipx
-    const http = ipxHttpStorage({ domains })
+    // ipx passes these to ofetch, which knows the timeout
+    const fetchOptions: RequestInit & { timeout: number } = { timeout: 15_000 }
+    const http = ipxHttpStorage({ domains, fetchOptions })
     const sources = useStorage('ipx')
     const pending = new Map<string, Promise<ArrayBuffer | undefined>>()
 
@@ -56,6 +59,7 @@ export const useIpx = (): { getKey: (event: H3Event) => string, process: (event:
                 return [key, decodeURIComponent(values.join('_'))]
             }))
 
+        if (!allowedOptions(options)) throw createError({ statusCode: 400, statusMessage: 'IPX_BAD_MODIFIERS' })
         const { data, format } = await ipx(id, options).process()
         setHeader(event, 'content-type', format ? `image/${format}` : 'application/octet-stream')
         return Buffer.from(data)

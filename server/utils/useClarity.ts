@@ -12,7 +12,9 @@ export const useClarity = (): Client => {
     const config = useRuntimeConfig()
     const client = createClient({
         ...(config.public.clarity as object),
-        token: (config.clarity as any)?.token
+        token: (config.clarity as any)?.token,
+        // A silent CMS must not hold requests forever.
+        fetch: (url, init) => fetch(url, { ...init, signal: init?.signal ?? AbortSignal.timeout(10_000) }),
     })
     ;(globalThis as any).__clarityClient = client
     return client

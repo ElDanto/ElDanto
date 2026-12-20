@@ -7,8 +7,8 @@ const fetchTag = defineCachedFunction(async (id: string) => {
 export default defineEventHandler(async (event) => {
     const metrics = useRuntimeConfig(event).public.metrics
     const query = String(getQuery(event).id ?? '')
-    const id = query.length ? query : metrics.gtag
-    if (!id) throw createError({ status: 404 })
+    const id = metrics.gtag
+    if (!id || (query.length && query !== id)) throw createError({ status: 404 })
     const body = await fetchTag(id)
 
     setHeader(event, 'Content-Type', 'application/javascript; charset=utf-8')

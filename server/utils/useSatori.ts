@@ -1,6 +1,7 @@
 import { renderAsync } from '@resvg/resvg-js'
 import satori from 'satori'
 import { html } from 'satori-html'
+import { pictureWidth } from '../lib/images'
 import type { H3Event } from 'h3'
 
 const sniffImageType = (buffer: Buffer) => {
@@ -20,7 +21,10 @@ export const fetchImage = (src: string): Promise<FetchedImage> => {
     const cached = images.get(src)
     if (cached) return cached
     const promise = (async () => {
-        const response = await fetch(src, { signal: AbortSignal.timeout(10_000) })
+        // A photo of any size arrives here already reduced; hosts unknown to IPX are asked directly.
+        // PNG and not WebP: resvg leaves an empty place instead of a WebP.
+        const small = await useNitroApp().localFetch(`/_ipx/w_800&f_png/${src}`).catch(() => undefined)
+        const response = small?.ok ? small : await fetch(src, { signal: AbortSignal.timeout(10_000) })
         if (!response.ok) throw createError({ status: 502, message: `Image fetch failed (${response.status}): ${src}` })
         const buffer = Buffer.from(await response.arrayBuffer())
         const type = sniffImageType(buffer) ?? response.headers.get('content-type') ?? 'application/octet-stream'
@@ -67,7 +71,7 @@ export const useSatori = (event: H3Event, timing = useTiming(event)): { render: 
 
     async function render(string: string): Promise<string | Buffer> {
         const query = getQuery(event)
-        const width = Math.min(parseInt(String(query.width ?? '')) || 2000, 2400)
+        const width = pictureWidth(query.width)
         const url = getRequestURL(event)
 
         const format = (url.pathname.split('.')?.[1] ?? 'png') as 'svg' | 'png'

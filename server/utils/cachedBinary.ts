@@ -6,12 +6,26 @@ interface Serialized { base64: string, contentType: string, expiresAt: number }
 
 // горячий кэш воркера + дедупликация параллельных промахов
 const memory = ((globalThis as any).__binaryCache ??= new Map<string, Entry>()) as Map<string, Entry>
+const MEMORY_BYTES = 64 * 1024 * 1024
 const inflight = ((globalThis as any).__binaryInflight ??= new Map<string, Promise<CachedPayload>>()) as Map<string, Promise<CachedPayload>>
 
 const toBase64 = async (body: any): Promise<string> => {
     if (typeof body === 'string') return Buffer.from(body, 'utf8').toString('base64')
     if (body instanceof Blob) return Buffer.from(await body.arrayBuffer()).toString('base64')
     return Buffer.from(body).toString('base64')
+}
+
+const weight = (body: unknown): number => typeof body === 'string' ? Buffer.byteLength(body) : body instanceof Blob ? body.size : (body as Uint8Array).byteLength
+
+/** Keeps the newest answers of this worker within MEMORY_BYTES */
+function trim(): void {
+    let total = 0
+    for (const entry of memory.values()) total += weight(entry.body)
+    for (const [key, entry] of memory) {
+        if (total <= MEMORY_BYTES) return
+        memory.delete(key)
+        total -= weight(entry.body)
+    }
 }
 
 /**
@@ -58,8 +72,8 @@ export const defineCachedBinaryHandler = (
         }
 
         memory.delete(key)
-        if (memory.size >= 500) memory.delete(memory.keys().next().value!)
         memory.set(key, entry)
+        trim()
         return entry
     }
 

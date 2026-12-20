@@ -39,7 +39,12 @@ export function pageCache(directory: string, fresh: number, stale: number, rende
             const refresh = pending.get(path) ?? update(path, file).finally(() => pending.delete(path))
             pending.set(path, refresh)
             if (page && age < fresh + stale) return { page, status: 'stale', refresh }
-            const result = await refresh
+            // While the CMS is down an old page is better than an error.
+            const result = await refresh.catch((error) => {
+                if (!page) throw error
+                console.error('[pages] serving an old page', error)
+                return page
+            })
             if (result) return { page: result, status: 'miss' }
         },
     }

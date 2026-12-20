@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 
 let queue: Promise<unknown> = Promise.resolve()
-const profile = path.join(os.tmpdir(), 'cv-libreoffice-profile')
+const profile = path.join(os.tmpdir(), `cv-libreoffice-${process.pid}`) // two workers cannot share a profile, the second one waits for its lock
 
 export const useLibreoffice = (): { convert: (docx: Buffer, format: 'pdf' | 'png') => Promise<Buffer> } => {
     const bin = useRuntimeConfig().libreoffice.bin
@@ -22,7 +22,7 @@ export const useLibreoffice = (): { convert: (docx: Buffer, format: 'pdf' | 'png
                     `-env:UserInstallation=file://${profile}`,
                     '--headless', '--norestore', '--nologo',
                     '--convert-to', format, '--outdir', work, input,
-                ], { timeout: 90_000 })
+                ], { timeout: 90_000, killSignal: 'SIGKILL' })
                 return await fs.readFile(path.join(work, `cv.${format}`))
             } catch (error: any) {
                 throw createError({ status: 500, message: `${format.toUpperCase()} conversion failed: ${[error?.stderr, error?.message].find(Boolean) ?? error}` })

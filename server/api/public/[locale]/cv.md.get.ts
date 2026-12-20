@@ -43,13 +43,14 @@ export default defineCachedEventHandler(async (event) => {
         }
     }`, { locale })
 
+    if (!(data.summary as unknown)) throw createError({ status: 503, message: 'The CMS has no summary' })
     setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
 
     return `
         # ${person(data.summary)}${data.summary.status ? ` (${data.summary.status})` : ''}
         _${data.summary.description}_
 
-        ${data.summary.content.replace(/^::.*\n?/gm, '\n').replaceAll('#', '##')}
+        ${(data.summary.content ?? '').replace(/^::.*\n?/gm, '\n').replaceAll('#', '##')}
 
         ## ${t[locale].sections.skills}
         ${Object.entries(Object.fromEntries(data.skills.map((group) => [

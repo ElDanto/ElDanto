@@ -17,7 +17,7 @@
         const links = Object.entries(data.value?.links ?? {}).filter(([, link]) => !!link?.to)
         return {
             position: info.value.role,
-            status: data.value?.summary.status,
+            status: data.value?.summary?.status,
             uptime: info.value.uptime,
             runtime: groups.value.find((group) => group.type === 'languages')?.items,
             deps: stackSize(groups.value) || undefined,
@@ -28,8 +28,8 @@
 
     // The name is already on the page, so a heading at the start of the text is skipped
     const bio = computed<string | undefined>(() => {
-        const content = data.value?.summary.content?.replace(/^\s*# +[^\n]+/, '').trim()
-        return content?.length ? content : data.value?.summary.description
+        const content = data.value?.summary?.content?.replace(/^\s*# +[^\n]+/, '').trim()
+        return content?.length ? content : data.value?.summary?.description
     })
 </script>
 

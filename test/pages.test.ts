@@ -52,3 +52,16 @@ it('serves stale HTML during revalidation and bounds its lifetime on failures', 
     html = 'recovered'
     expect((await cache.read('/ru'))?.page.html).toBe('recovered')
 })
+
+it('keeps serving an old page while rendering fails', async () => {
+    const render = vi.fn(async () => ({ html: 'old', created: Date.now() }))
+    const cache = pageCache(directory, 100, 500, render)
+    render.mockRejectedValueOnce(new Error('down'))
+    await expect(cache.read('/ru')).rejects.toThrow('down')
+    await cache.read('/ru')
+    vi.advanceTimersByTime(10_000)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    render.mockRejectedValue(new Error('down'))
+    expect((await cache.read('/ru'))?.page.html).toBe('old')
+    vi.mocked(console.error).mockRestore()
+})

@@ -18,7 +18,8 @@ export type CmsQueryResult<T> = AsyncData<T | undefined, NuxtError | undefined> 
 
 export interface CmsSummary { name?: string, position?: string, description?: string }
 
-export type CmsProfile = Pick<IndexQuery, 'summary' | 'links'> & {
+export type CmsProfile = Pick<IndexQuery, 'links'> & {
+    summary?: IndexQuery['summary']
     skills: Skill[]
     experience: { name: string, positions: { type?: string, duration: { from: string, to?: string } }[] }[]
 }

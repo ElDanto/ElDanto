@@ -15,7 +15,7 @@ import locales from '~~/i18n/locales'
  */
 
 interface CvData {
-    summary: { name?: string, position?: string, description: string, content: string, image: string, status: string }
+    summary?: { name?: string, position?: string, description: string, content: string, image: string, status: string }
     skills: { type: string, name: string, priority?: number }[]
     experience: {
         name: string
@@ -171,6 +171,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
     }`, { locale })
 
         const summary = data.summary
+        if (!summary) throw createError({ status: 503, message: 'The CMS has no summary' })
         const experience = data.experience ?? []
         const total = (from?: string, to?: string) => from ? useExperience(event, from, to) : null
         const month = (value: string) => `${String(new Date(value).getMonth() + 1).padStart(2, '0')}.${new Date(value).getFullYear()}`

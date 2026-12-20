@@ -23,6 +23,7 @@ COPY --from=builder /app/node_modules /app/node_modules
 COPY package.json ./
 
 ENV NODE_ENV=production
-ENV NODE_OPTIONS="--max-old-space-size=8192"
+# per process, there is one for every core
+ENV NODE_OPTIONS="--max-old-space-size=1024"
 EXPOSE 3000
 ENTRYPOINT ["node", ".output/server/index.mjs"]

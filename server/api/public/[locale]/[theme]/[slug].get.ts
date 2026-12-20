@@ -4,11 +4,12 @@ import type { Corner } from '~~/app/lib/cuts'
 import { lines, type JsonObject } from '~~/app/lib/json'
 import { chunks, notch, palettes, pattern, tint } from '~~/app/lib/og'
 import locales from '~~/i18n/locales/index'
+import { pictureWidth } from '~~/server/lib/images'
 
 // карточка для README на GitHub: ответ /health с фото, текст о себе и стек
 
 interface ProfileData {
-    summary: { position?: string, description: string, content: string, image: string, status: string }
+    summary?: { position?: string, description: string, content: string, image: string, status: string }
     skills: { type: string, name: string, priority?: number }[]
     experience: { name: string, positions: { type?: string, duration: { from: string, to?: string } }[] }[]
     telegram?: string
@@ -52,6 +53,8 @@ export default defineCachedBinaryHandler(async (event) => {
     if (!locale || !config.locales.includes(locale)) throw createError({ status: 400, message: 'Locale is undefined' })
     if (!theme || !config.themes.includes(theme)) throw createError({ status: 400, message: 'Theme is undefined' })
 
+    if (!/^image\.(svg|png)$/.test(getRouterParam(event, 'slug') ?? '')) throw createError({ status: 404, message: 'Unknown picture' })
+
     const timing = useTiming(event)
     const client = useClarity()
     // только то, что реально рисуется на картинке
@@ -74,6 +77,7 @@ export default defineCachedBinaryHandler(async (event) => {
     const t = locales[locale as keyof typeof locales]
     const c = palettes[theme as keyof typeof palettes]
     const summary = data.summary
+    if (!summary) throw createError({ status: 503, message: 'The CMS has no summary' })
     const experience = data.experience ?? []
 
     const groups = stack(data.skills ?? [])
@@ -148,7 +152,7 @@ export default defineCachedBinaryHandler(async (event) => {
             getRouterParam(event, 'locale') ?? 'unknown',
             getRouterParam(event, 'theme') ?? 'unknown',
             getRouterParam(event, 'slug') ?? 'unknown',
-            String(query.width ?? '')
+            String(pictureWidth(query.width))
         ].join(':')
     }
 })

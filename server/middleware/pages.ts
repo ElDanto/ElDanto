@@ -12,7 +12,8 @@ const pages = pageCache(join('.data', 'cv-pages', config.app.buildId), config.ca
         context: { _platform: { renderingPage: rendering } },
         headers: { host, 'x-forwarded-proto': 'https', accept: 'text/html' },
     })
-    if (rendering.cmsFailed || response.status !== 200 || !response.headers.get('content-type')?.startsWith('text/html')) return
+    if (rendering.cmsFailed) throw new Error('CMS is unavailable')
+    if (response.status !== 200 || !response.headers.get('content-type')?.startsWith('text/html')) return
     if (response.headers.getSetCookie().some(cookie => !cookie.startsWith('i18n_redirected='))) return
     let html = await response.text()
     if (!html.includes('id="__NUXT_DATA__"') || !html.includes('<h1')) return

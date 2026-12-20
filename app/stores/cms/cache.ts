@@ -111,7 +111,12 @@ async function send(fetcher: CmsFetcher, items: Pending[]): Promise<void> {
         const { query, params } = combine(items)
         const result = await fetcher<Record<string, unknown>>(query, params)
         items.forEach((item, index) => item.resolve(result?.[`q${index}`]))
-    } catch {
+    } catch (error) {
+        // A broken query fails alone, but a silent CMS will not answer one by one either.
+        if ((error as Error | undefined)?.name === 'TimeoutError') {
+            for (const item of items) item.reject(error)
+            return
+        }
         await Promise.all(items.map((item) => fetcher(item.query, item.params).then(item.resolve, item.reject)))
     }
 }
