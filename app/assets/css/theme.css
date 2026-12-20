@@ -61,6 +61,11 @@
     --ui-error: #f48067;
 }
 
+/* The ornament moves with the page, so the bounce at its edge would show an empty strip. Touch screens keep pull-to-refresh. */
+@media (pointer: fine) {
+    html { overscroll-behavior-y: none; }
+}
+
 body {
     min-height: 100dvh;
     background: var(--ui-bg) var(--ui-ornament);
