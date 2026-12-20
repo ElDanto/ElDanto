@@ -32,7 +32,8 @@ export const useIpx = (): { process: (event: H3Event) => Promise<Buffer> } => {
 
     async function process(event: H3Event): Promise<Buffer> {
         const [modifiers = '', ...segments] = (getRouterParam(event, '_') ?? '').split('/')
-        const src = decodeURIComponent(segments.join('/'))
+        // The reverse proxy can collapse the double slash in the embedded HTTPS URL.
+        const src = decodeURIComponent(segments.join('/')).replace(/^https:\/(?!\/)/, 'https://')
         const id = src.startsWith(cdn) ? origin + src.slice(cdn.length) : src
         if (!modifiers || !id) throw createError({ statusCode: 400, statusMessage: 'IPX_BAD_PATH' })
 
