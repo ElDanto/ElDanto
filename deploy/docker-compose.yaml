@@ -1,4 +1,4 @@
-name: cv-xlsft-com
+name: cv
 
 x-logging: &logging
   driver: json-file
@@ -8,11 +8,17 @@ x-logging: &logging
 
 services:
   app:
-    image: ghcr.io/xlsft/xlsft:${APP_TAG:-latest}
+    image: ghcr.io/eldanto/eldanto:${APP_TAG:-latest}
     pull_policy: always
     restart: unless-stopped
     logging: *logging
     environment:
+      NUXT_PUBLIC_SITE_URL: https://${SITE_HOST:?}
+      NUXT_PUBLIC_CLARITY_ENDPOINT: https://${SITE_HOST:?}/content
+      NUXT_PUBLIC_METRICS_YANDEX: ${NUXT_PUBLIC_METRICS_YANDEX:-0}
+      NUXT_PUBLIC_METRICS_GTAG: ${NUXT_PUBLIC_METRICS_GTAG:-}
+      NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-}
+      NUXT_PUBLIC_ASSISTANT: ${NUXT_PUBLIC_ASSISTANT:-false}
       NUXT_CLARITY_TOKEN: ${NUXT_CLARITY_TOKEN}
       NUXT_GITHUB_TOKEN: ${NUXT_GITHUB_TOKEN}
       NUXT_REQUESTS_EMAIL_HOST: ${NUXT_REQUESTS_EMAIL_HOST}
@@ -42,7 +48,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.cv.rule: Host(`cv.xlsft.com`)
+      traefik.http.routers.cv.rule: Host(`${SITE_HOST:?}`)
       traefik.http.routers.cv.middlewares: cv-compress
       traefik.http.middlewares.cv-compress.compress.encodings: "br,gzip,zstd"
       traefik.http.middlewares.cv-compress.compress.excludedcontenttypes: "text/event-stream,image/webp,image/png,image/jpeg,application/pdf"
@@ -59,17 +65,17 @@ services:
       NUXT_APP_BASE_URL: /content/
       NUXT_DATABASE_URL: postgresql://clarity:${POSTGRES_PASSWORD}@postgres:5432/clarity
       NUXT_PUBLIC_DATASET: cv
-      NUXT_PUBLIC_API_BASE_URL: https://cv.xlsft.com/content
+      NUXT_PUBLIC_API_BASE_URL: https://${SITE_HOST:?}/content
       NUXT_ROOT_USERNAME: admin
       NUXT_ROOT_PASSWORD: ${CLARITY_ROOT_PASSWORD}
       NUXT_SESSION_SECRET: ${CLARITY_SESSION_SECRET}
-      NUXT_CORS_ORIGINS: https://cv.xlsft.com
-      NUXT_S3_ENDPOINT: https://s3.ru1.storage.beget.cloud
-      NUXT_S3_REGION: ru1
-      NUXT_S3_BUCKET: 3f3deb6e7eb1-cv-xlsft-ru
+      NUXT_CORS_ORIGINS: https://${SITE_HOST:?}
+      NUXT_S3_ENDPOINT: ${STORAGE_ENDPOINT}
+      NUXT_S3_REGION: ${STORAGE_REGION}
+      NUXT_S3_BUCKET: ${STORAGE_BUCKET}
       NUXT_S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
       NUXT_S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
-      NUXT_S3_PUBLIC_URL: https://s3.ru1.storage.beget.cloud/3f3deb6e7eb1-cv-xlsft-ru
+      NUXT_S3_PUBLIC_URL: ${STORAGE_PUBLIC_URL}
     depends_on:
       postgres:
         condition: service_healthy
@@ -79,7 +85,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: traefik
-      traefik.http.routers.cv-content.rule: Host(`cv.xlsft.com`) && (Path(`/content`) || PathPrefix(`/content/`))
+      traefik.http.routers.cv-content.rule: Host(`${SITE_HOST:?}`) && (Path(`/content`) || PathPrefix(`/content/`))
       traefik.http.routers.cv-content.priority: "100"
       traefik.http.routers.cv-content.entrypoints: websecure
       traefik.http.routers.cv-content.tls.certresolver: letsencrypt

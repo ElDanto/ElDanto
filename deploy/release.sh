@@ -2,7 +2,7 @@
 # Run in the production Compose directory with the full Git revision.
 set -euo pipefail
 revision=${1:?Expected the image Git revision}
-image=$(docker compose config --images | grep '^ghcr.io/xlsft/xlsft:')
+image=$(docker compose config --images | grep '^ghcr.io/eldanto/eldanto:')
 previous=$(docker compose ps -q app)
 data=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app/.data"}}{{.Name}}{{end}}{{end}}' "$previous")
 test -n "$data"
@@ -26,7 +26,7 @@ while (!(await request('/api/health').catch(() => undefined))?.ok) {
 }
 const projects = await (await request('/api/sitemap')).json()
 const paths = ['/ru', '/en', ...projects.map(item => item.loc)]
-if (paths.length < 3) throw new Error('Missing projects')
+if (paths.length < 3) console.warn('No projects in the CMS yet')
 for (const path of paths) {
     if (!/^\/(ru|en)(\/projects\/[a-z0-9_-]+)?$/.test(path)) throw new Error('Unexpected sitemap path')
     if (Date.now() > deadline) throw new Error('Warmup timed out')

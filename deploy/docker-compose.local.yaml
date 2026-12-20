@@ -1,0 +1,64 @@
+# Local CMS for development: Clarity, its database and an S3 storage for media.
+# docker compose -f deploy/docker-compose.local.yaml up -d
+# The studio is on http://localhost:3001/content/. Ports listen on this machine only, so the passwords below are not secret.
+name: cv-local
+
+services:
+  clarity:
+    image: crumbleerp/clarity:40c71ad@sha256:dd4e211980ae420a9c82c5c6dc2795be46014caf9b2f14373d291c9b796198e2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      NUXT_APP_BASE_URL: /content/
+      NUXT_DATABASE_URL: postgresql://clarity:clarity-local@postgres:5432/clarity
+      NUXT_PUBLIC_DATASET: cv
+      NUXT_PUBLIC_API_BASE_URL: http://localhost:3001/content
+      NUXT_ROOT_USERNAME: admin
+      NUXT_ROOT_PASSWORD: clarity-local
+      NUXT_SESSION_SECRET: clarity-local-session-secret-0123456789
+      NUXT_CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      NUXT_S3_ENDPOINT: http://s3:9090
+      NUXT_S3_REGION: us-east-1
+      NUXT_S3_BUCKET: cv
+      NUXT_S3_ACCESS_KEY: clarity
+      NUXT_S3_SECRET_KEY: clarity-local
+      NUXT_S3_PUBLIC_URL: http://localhost:9000/cv
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_started
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: clarity
+      POSTGRES_PASSWORD: clarity-local
+      POSTGRES_DB: clarity
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clarity -d clarity"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  # S3 for development only: creates the bucket itself and serves files without a password.
+  s3:
+    image: adobe/s3mock:5.2.3
+    restart: unless-stopped
+    user: root
+    ports:
+      - "127.0.0.1:9000:9090"
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: cv
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    volumes:
+      - s3-data:/data
+
+volumes:
+  postgres-data:
+  s3-data:
