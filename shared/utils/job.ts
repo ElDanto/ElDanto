@@ -1,8 +1,5 @@
-/** "Backend-разработчик (проект)" keeps the kind of employment in brackets */
-export const job = (name?: string): { title: string, type?: string } => {
-    const match = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(name ?? '')
-    return match ? { title: match[1]!, type: match[2]! } : { title: name ?? '' }
-}
+/** Page titles and authorship: "Name, position" */
+export const person = (summary?: { name?: string, position?: string }): string => [summary?.name, summary?.position].filter(Boolean).join(', ')
 
 /** Paragraphs and list items of a description become separate tasks */
 export const tasks = (markdown?: string): string[] => (markdown ?? '')

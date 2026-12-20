@@ -28,6 +28,7 @@ export interface Link {
 
 export interface Position {
     name: I18nString
+    type?: I18nString
     skills: Skill[]
     description: I18nString
     duration: {
@@ -70,13 +71,14 @@ export interface Summary {
     content: I18nString
     image: string
     status: I18nString
-    title: I18nString
+    name: I18nString
+    position: I18nString
     description: I18nString
     legal: I18nString
 }
 
 export interface IndexQuery {
-    summary: Pick<Summary, 'title' | 'description' | 'content' | 'status'> & { image: string }
+    summary: Pick<Summary, 'name' | 'position' | 'description' | 'content' | 'status'> & { image: string }
     skills: {
         type: string
         items: Pick<Skill, 'name' | 'color' | 'priority'>[]

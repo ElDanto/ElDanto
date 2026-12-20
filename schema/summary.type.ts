@@ -22,8 +22,13 @@ export default defineType({
             type: 'string'
         }),
         defineI18nField({
-            name: 'title',
-            title: 'Title',
+            name: 'name',
+            title: 'Name',
+            type: 'string'
+        }),
+        defineI18nField({
+            name: 'position',
+            title: 'Position',
             type: 'string'
         }),
         defineI18nField({

@@ -6,7 +6,8 @@ export default defineCachedEventHandler(async (event) => {
     const client = useClarity()
     const data = await client.fetch<IndexQuery>(groq`{
         "summary": *[_type == "summary"][0]{
-            "title": title[$locale],
+            "name": name[$locale],
+            "position": position[$locale],
             "description": description[$locale],
             "content": content[$locale],
             "image": image.asset->url,
@@ -26,6 +27,7 @@ export default defineCachedEventHandler(async (event) => {
             "about": aboutShort[$locale],
             "positions": positions[]{
                 "name": name[$locale],
+                "type": type[$locale],
                 "description": descriptionShort[$locale],
                 "skills": skills[]->{
                     name, type, color, priority
@@ -44,7 +46,7 @@ export default defineCachedEventHandler(async (event) => {
     setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
 
     return `
-        # ${data.summary.title}${data.summary.status ? ` (${data.summary.status})` : ''}
+        # ${person(data.summary)}${data.summary.status ? ` (${data.summary.status})` : ''}
         _${data.summary.description}_
 
         ${data.summary.content.replace(/^::.*\n?/gm, '\n').replaceAll('#', '##')}
@@ -65,7 +67,7 @@ export default defineCachedEventHandler(async (event) => {
             ### ${experience.name}
             ${experience.about ?? ''}
             ${experience.positions.map((position) => `
-                #### ${position.name} (${useExperience(event, position.duration.from, position.duration.to).period()})
+                #### ${[position.name, position.type].filter(Boolean).join(', ')} (${useExperience(event, position.duration.from, position.duration.to).period()})
                 ${position.description ?? ''}
                 ${position.skills?.length ? `**${t[locale].labels.stack}:** ${position.skills.map((skill) => skill.name).join(', ')}` : ''}
             `).join('')}

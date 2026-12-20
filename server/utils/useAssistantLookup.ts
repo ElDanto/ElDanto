@@ -8,8 +8,8 @@ const capped = (value: unknown) => {
 
 /** Схема CMS для подсказки модели: типы, поля и локализованные поля (field[$locale]). */
 export const CMS_SCHEMA = [
-    'summary { title*, description*, status*, content* (markdown "about") }',
-    'experience { id, name*, about* (markdown), aboutShort*, link, logo, positions[] { name*, description* (markdown, full duties), descriptionShort*, duration { from, to }, skills[]->name, footer* } }',
+    'summary { name*, position*, description*, status*, content* (markdown "about") }',
+    'experience { id, name*, about* (markdown), aboutShort*, link, logo, positions[] { name*, type* (employment), description* (markdown, full duties), descriptionShort*, duration { from, to }, skills[]->name, footer* } }',
     'project { id, name*, description* (markdown), about* (markdown, full story), status*, repo, tags[], links[], stack[]->name, related[]->id, priority, copyright }',
     'skill { name, type (frontend/backend/devops/database/state/testing), priority }',
     'education { id, level*, name*, faculty*, specialization*, year, link }',

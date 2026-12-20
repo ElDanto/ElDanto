@@ -15,11 +15,11 @@ import locales from '~~/i18n/locales'
  */
 
 interface CvData {
-    summary: { title: string, description: string, content: string, image: string, status: string }
+    summary: { name?: string, position?: string, description: string, content: string, image: string, status: string }
     skills: { type: string, name: string, priority?: number }[]
     experience: {
         name: string
-        positions: { name: string, description?: string, duration: { from: string, to?: string }, skills?: { name: string }[] }[]
+        positions: { name: string, type?: string, description?: string, duration: { from: string, to?: string }, skills?: { name: string }[] }[]
     }[]
     links: Record<string, { label: string, to: string } | null>
 }
@@ -143,7 +143,8 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
 
         const data = await useClarity().fetch<CvData>(groq`{
         "summary": *[_type == "summary"][0]{
-            "title": title[$locale],
+            "name": name[$locale],
+            "position": position[$locale],
             "description": description[$locale],
             "content": content[$locale],
             "image": image.asset->url,
@@ -154,6 +155,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
             "name": name[$locale],
             "positions": positions[]{
                 "name": name[$locale],
+                "type": type[$locale],
                 "description": descriptionShort[$locale],
                 "skills": skills[]->{ name, priority } | order(coalesce(priority, 0) desc, name asc),
                 duration,
@@ -174,8 +176,6 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
         const month = (value: string) => `${String(new Date(value).getMonth() + 1).padStart(2, '0')}.${new Date(value).getFullYear()}`
         const range = (from: string, to?: string) => `${month(from)} – ${to ? month(to) : t.now}`
 
-        const titleMatch = (summary.title || '').match(/^(.*?)\s*\(([^()]+)\)\s*$/)
-        const identity = titleMatch ? { role: titleMatch[1]!, user: titleMatch[2]! } : { role: summary.title || '', user: config.schema.person.fullname }
         const groups = stack(data.skills ?? [])
         const uptime = total(experience.at(-1)?.positions?.at(-1)?.duration?.from, experience.at(0)?.positions?.at(0)?.duration?.to)?.duration() ?? ''
 
@@ -196,8 +196,8 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
         ]
         children.push(table([CONTENT - photoWidth, ...(photo ? [photoWidth] : [])], [[
             { underline: true, align: VerticalAlign.CENTER, margins: { bottom: 200, right: 200 }, children: [
-                para([strong(identity.user, SIZE.name)]),
-                para([run(identity.role, { color: ACCENT, size: 21 })], { before: 40 }),
+                para([strong(summary.name?.length ? summary.name : config.schema.person.fullname, SIZE.name)]),
+                para([run(summary.position ?? '', { color: ACCENT, size: 21 })], { before: 40 }),
                 ...(summary.status ? [para([run(summary.status, { color: color.dimmed })], { before: 30 })] : []),
                 para(contacts.flatMap((item, index) => [...(index ? [run('  ')] : []), link(bare(item.to), item.to)]), { before: 120, line: 280 }),
             ] },
@@ -235,7 +235,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
                         para([strong(company.name, SIZE.company)], {}),
                         ...company.positions.flatMap(position => [
                             para([
-                                run(position.name, { color: ACCENT }),
+                                run([position.name, position.type].filter(Boolean).join(', '), { color: ACCENT }),
                                 ...(single ? [] : [run(`   ${range(position.duration.from, position.duration.to)}`, { color: color.dimmed, size: SIZE.small })]),
                             ], { before: 30 }),
                             ...paragraphs(position.description ?? ''),
@@ -250,7 +250,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
 
         const document = new Document({
             creator: config.site.author,
-            title: summary.title,
+            title: person(summary),
             description: summary.description,
             // имена без пробелов — это имена файлов в word/fonts; семейства собираются в fontTable ниже
             fonts: ['CVMono-Regular', 'CVMono-Bold'].map((name, index) => ({

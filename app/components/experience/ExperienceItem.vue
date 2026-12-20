@@ -23,11 +23,10 @@
             return value ? { $prose: value } : undefined
         },
         position(position: Company['positions'][number]): JsonObject {
-            const { title, type } = job(position.name)
             const list = tasks(position.description).map(methods.prose)
             return {
-                position: title,
-                type,
+                position: position.name,
+                type: position.type,
                 period: cmsStore.span(position.duration.from, position.duration.to).period(),
                 tasks: list.length ? list : undefined,
                 stack: position.skills?.length ? position.skills.map((skill) => skill.name) : undefined,
@@ -38,7 +37,6 @@
         },
     }
 
-    const current = computed<ReturnType<typeof job>>(() => job(props.company.positions.at(0)?.name))
     const details = computed<boolean>(() => !!props.company.about || !!props.company.footer || props.company.positions.length > 1 || props.company.positions.some((position) => !!position.description || !!position.skills?.length))
     const answer = computed<JsonObject>(() => ({
         company: props.company.name,
@@ -57,8 +55,8 @@
         v-model:open="state.open"
         :name="id"
         :title="props.company.name"
-        :text="current.title"
-        :tag="current.type"
+        :text="props.company.positions.at(0)?.name"
+        :tag="props.company.positions.at(0)?.type"
         :detail="cmsStore.span(props.company.positions.at(-1)!.duration.from, props.company.positions.at(0)?.duration.to).short()"
         :expandable="details"
         :cut="corner(props.index ? props.index + 1 : 0)"

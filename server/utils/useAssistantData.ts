@@ -5,11 +5,11 @@ interface Themed { dark?: string, light?: string }
 export type AssistantData = Awaited<ReturnType<typeof fetchAssistantData>>
 
 const fetchAssistantData = async (locale: string) => dedupeSkills(await useClarity().fetch<{
-    summary: { title: string, description: string, status: string, content: string }
+    summary: { name?: string, position?: string, description: string, status: string, content: string }
     skills: { type: string, items: { name: string, priority?: number }[] }[]
     experience: {
         id: string, link?: string, name: string, logo?: Themed, about?: string
-        positions: { name: string, description?: string, from: string, to?: string, skills: string[] }[]
+        positions: { name: string, type?: string, description?: string, from: string, to?: string, skills: string[] }[]
     }[]
     projects: {
         id: string, name: string, description?: string, logo?: Themed, images?: string[], bg?: string, repo?: string,
@@ -18,7 +18,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
     links: { id: string, label: string, to: string }[]
 }>(groq`{
     "summary": *[_type == "summary"][0]{
-        "title": title[$locale], "description": description[$locale],
+        "name": name[$locale], "position": position[$locale], "description": description[$locale],
         "status": status[$locale], "content": content[$locale]
     },
     "skills": array::unique(*[_type == "skill"] | order(type asc) { "type": type })[]{
@@ -32,6 +32,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
         "about": about[$locale],
         "positions": positions[]{
             "name": name[$locale],
+            "type": type[$locale],
             "description": descriptionShort[$locale],
             "from": duration.from,
             "to": duration.to,
@@ -58,7 +59,7 @@ function dedupeSkills<T extends { skills: { type: string, items: unknown[] }[] }
 
 const cached = defineCachedFunction(fetchAssistantData, {
     maxAge: 600, swr: true, staleMaxAge: 86400,
-    group: 'chat', name: 'assistant-v3',
+    group: 'chat', name: 'assistant-v4',
     getKey: (locale: string) => locale
 })
 

@@ -16,11 +16,11 @@ export type CmsQueryOptions<T> = Omit<AsyncDataOptions<T>, 'watch'> & {
 
 export type CmsQueryResult<T> = AsyncData<T | undefined, NuxtError | undefined> & Promise<AsyncData<T | undefined, NuxtError | undefined>>
 
-export interface CmsSummary { title?: string, description?: string }
+export interface CmsSummary { name?: string, position?: string, description?: string }
 
 export type CmsProfile = Pick<IndexQuery, 'summary' | 'links'> & {
     skills: Skill[]
-    experience: { name: string, positions: { name: string, duration: { from: string, to?: string } }[] }[]
+    experience: { name: string, positions: { type?: string, duration: { from: string, to?: string } }[] }[]
 }
 
 export type CmsCompany = IndexQuery['experience'][number]

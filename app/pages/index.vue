@@ -54,7 +54,7 @@
 
     useSeoMeta({
         title: t('pages.index'),
-        ogTitle: () => `${data.value?.summary.title ?? ''} — ${t('pages.index')}`,
+        ogTitle: () => `${person(data.value?.summary)} — ${t('pages.index')}`,
         description: () => data.value?.summary.description ?? '',
         ogDescription: () => data.value?.summary.description ?? '',
     })

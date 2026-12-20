@@ -92,7 +92,7 @@ const documents = (data: AssistantData): Doc[] => [
         if (last && last.length + sentence.length < 400) chunks[chunks.length - 1] = `${last} ${sentence}`
         else chunks.push(sentence)
         return chunks
-    }, []).map((text, i) => ({ ref: `about:${i}`, title: data.summary.title || 'About', text })) : []),
+    }, []).map((text, i) => ({ ref: `about:${i}`, title: person(data.summary), text })) : []),
     ...data.experience.flatMap(company => [
         ...(company.about ? [{ ref: `experience:${company.id}`, title: company.name, text: plain(company.about) }] : []),
         ...company.positions.map(position => ({

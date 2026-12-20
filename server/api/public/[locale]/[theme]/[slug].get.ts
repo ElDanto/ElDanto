@@ -8,9 +8,9 @@ import locales from '~~/i18n/locales/index'
 // карточка для README на GitHub: ответ /health с фото, текст о себе и стек
 
 interface ProfileData {
-    summary: { title: string, description: string, content: string, image: string, status: string }
+    summary: { position?: string, description: string, content: string, image: string, status: string }
     skills: { type: string, name: string, priority?: number }[]
-    experience: { name: string, positions: { name: string, duration: { from: string, to?: string } }[] }[]
+    experience: { name: string, positions: { type?: string, duration: { from: string, to?: string } }[] }[]
     telegram?: string
 }
 
@@ -57,7 +57,7 @@ export default defineCachedBinaryHandler(async (event) => {
     // только то, что реально рисуется на картинке
     const data = await timing('cms', () => client.fetch<ProfileData>(groq`{
         "summary": *[_type == "summary"][0]{
-            "title": title[$locale],
+            "position": position[$locale],
             "description": description[$locale],
             "content": content[$locale],
             "image": image.asset->url,
@@ -66,7 +66,7 @@ export default defineCachedBinaryHandler(async (event) => {
         "skills": *[_type == "skill"] | order(type asc, name asc) { type, name, priority },
         "experience": *[_type == "experience"]{
             "name": name[$locale],
-            "positions": positions[]{ "name": name[$locale], duration } | order(duration.from desc),
+            "positions": positions[]{ "type": type[$locale], duration } | order(duration.from desc),
         } | order(positions[0].duration.from desc),
         "telegram": *[_type == "link" && id == "telegram"][0].to,
     }`, { locale }))
@@ -82,12 +82,12 @@ export default defineCachedBinaryHandler(async (event) => {
     const from = experience.at(-1)?.positions.at(-1)?.duration.from
 
     const health: JsonObject = {
-        position: job(summary.title).title || undefined,
+        position: summary.position?.length ? summary.position : undefined,
         status: summary.status || undefined,
         uptime: from ? useExperience(event, from, experience.at(0)?.positions.at(0)?.duration.to).duration() : undefined,
         runtime: groups.find(group => group.type === 'languages')?.items,
         deps: stackSize(groups) || undefined,
-        deployed: company && position ? { company: company.name, type: job(position.name).type, since: useExperience(event, position.duration.from).period().split(' — ')[0] } : undefined,
+        deployed: company && position ? { company: company.name, type: position.type, since: useExperience(event, position.duration.from).period().split(' — ')[0] } : undefined,
         web: bare(config.site.url),
         telegram: data.telegram ? `@${data.telegram.split('/').at(-1)}` : undefined,
     }

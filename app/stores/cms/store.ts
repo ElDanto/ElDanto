@@ -42,12 +42,14 @@ export const useCmsStore = defineStore('cms', () => {
 
     const methods = {
         summary: (): CmsQueryResult<CmsSummary> => query<CmsSummary>(groq`*[_type == "summary"][0]{
-            "title": title[$locale],
+            "name": name[$locale],
+            "position": position[$locale],
             "description": description[$locale],
         }`),
         profile: (): CmsQueryResult<CmsProfile> => query<CmsProfile>(groq`{
             "summary": *[_type == "summary"][0]{
-                "title": title[$locale],
+                "name": name[$locale],
+                "position": position[$locale],
                 "description": description[$locale],
                 "content": content[$locale],
                 "image": image.asset->url,
@@ -63,7 +65,7 @@ export const useCmsStore = defineStore('cms', () => {
             },
             "experience": *[_type == "experience"]{
                 "name": name[$locale],
-                "positions": positions[]{ "name": name[$locale], duration } | order(duration.from desc),
+                "positions": positions[]{ "type": type[$locale], duration } | order(duration.from desc),
             } | order(positions[0].duration.from desc),
         }`),
         experience: (): CmsQueryResult<CmsCompany[]> => query<CmsCompany[]>(groq`*[_type == "experience"]{
@@ -73,6 +75,7 @@ export const useCmsStore = defineStore('cms', () => {
             "about": about[$locale],
             "positions": positions[]{
                 "name": name[$locale],
+                "type": type[$locale],
                 "description": description[$locale],
                 "skills": skills[]->{ name, type, color, priority } | order(coalesce(priority, 0) desc, name asc),
                 duration,
@@ -90,7 +93,7 @@ export const useCmsStore = defineStore('cms', () => {
         } | order(priority desc)`),
         project: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsProject> => query<CmsProject>(groq`*[_type == "project" && id == $id][0] {
             id, tags, repo,
-            "author": *[_type == "summary"][0].title[$locale],
+            "author": *[_type == "summary"][0].name[$locale],
             "name": name[$locale],
             "description": description[$locale],
             "thumbnail": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
@@ -112,7 +115,7 @@ export const useCmsStore = defineStore('cms', () => {
             "images": images[].asset->url,
         }`, () => ({ id: toValue(id) })),
         legal: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsLegal> => query<CmsLegal>(groq`*[_type == "legal" && id == $id][0] {
-            "author": *[_type == "summary"][0].title[$locale],
+            "author": *[_type == "summary"][0].name[$locale],
             "title": title[$locale],
             "description": description[$locale],
             "content": content[$locale],
@@ -144,18 +147,17 @@ export const useCmsStore = defineStore('cms', () => {
             return { duration, range, period: () => `${range()} / ${duration()}`, short: () => `${month(start)} – ${to ? month(end) : t('now')}` }
         },
         fetch(profile?: CmsProfile): { user?: string, role?: string, uptime?: string, deployed?: { company: string, type?: string, since: string } } {
-            const { title, type } = job(profile?.summary.title)
             const experience = profile?.experience
             const from = experience?.at(-1)?.positions.at(-1)?.duration.from
             const company = experience?.find((item) => item.positions.some((position) => !position.duration.to))
             const position = company?.positions.find((item) => !item.duration.to)
             return {
-                user: type,
-                role: title || undefined,
+                user: profile?.summary.name,
+                role: profile?.summary.position,
                 uptime: from ? methods.span(from, experience?.at(0)?.positions.at(0)?.duration.to).duration() : undefined,
                 deployed: company && position ? {
                     company: company.name,
-                    type: job(position.name).type,
+                    type: position.type,
                     since: methods.span(position.duration.from).range().split(' — ')[0]!,
                 } : undefined,
             }

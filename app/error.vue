@@ -15,10 +15,10 @@
     useRobotsRule({ noindex: true })
 
     useSeoMeta({
-        titleTemplate: (chunk) => `${seo.value?.title ?? ''}${chunk ? ` — ${chunk}` : ''}`,
+        titleTemplate: (chunk) => `${person(seo.value)}${chunk ? ` — ${chunk}` : ''}`,
         title: `[${props.error?.status}] ${props.error?.message}`,
         description: seo.value?.description,
-        ogTitle: `${seo.value?.title ?? ''} — [${props.error?.status}] ${props.error?.message}`,
+        ogTitle: `${person(seo.value)} — [${props.error?.status}] ${props.error?.message}`,
         ogDescription: seo.value?.description,
     })
 </script>

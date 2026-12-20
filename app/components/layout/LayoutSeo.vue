@@ -10,7 +10,7 @@
     const { data } = await cmsStore.summary()
 
     useSeoMeta({
-        titleTemplate: chunk => [data.value?.title, chunk].filter(Boolean).join(' — '),
+        titleTemplate: chunk => [person(data.value), chunk].filter(Boolean).join(' — '),
         themeColor: () => config.theme.background[theme.value as 'dark' | 'light'],
     })
 

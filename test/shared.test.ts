@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { plural } from '../shared/utils/case'
-import { job, tasks } from '../shared/utils/job'
+import { person, tasks } from '../shared/utils/job'
 import { byPriority } from '../shared/utils/priority'
 import { stack, stackFields, stackSize } from '../shared/utils/stack'
 import { bare } from '../shared/utils/url'
@@ -58,11 +58,11 @@ describe('stack', () => {
     })
 })
 
-describe('job', () => {
-    it('separates the kind of employment from the title', () => {
-        expect(job('Backend-разработчик (проект)')).toEqual({ title: 'Backend-разработчик', type: 'проект' })
-        expect(job('Backend-разработчик')).toEqual({ title: 'Backend-разработчик' })
-        expect(job(undefined)).toEqual({ title: '' })
+describe('person', () => {
+    it('joins the filled parts', () => {
+        expect(person({ name: 'Имя', position: 'Engineer (Backend)' })).toBe('Имя, Engineer (Backend)')
+        expect(person({ position: 'Engineer' })).toBe('Engineer')
+        expect(person()).toBe('')
     })
 })
 

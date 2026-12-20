@@ -52,6 +52,11 @@ export default defineType({
                             title: 'Position name',
                             type: 'string'
                         }),
+                        defineI18nField({
+                            name: 'type',
+                            title: 'Employment type',
+                            type: 'string'
+                        }),
                         defineField({
                             name: 'skills',
                             title: 'Skills used',

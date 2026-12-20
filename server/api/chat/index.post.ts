@@ -65,7 +65,7 @@ export default defineEventHandler(async (event) => {
         candidate: { name: person.fullname, position: person.position, summary: data.summary?.description, status: data.summary?.status },
         about: data.summary?.content?.replace(/^::.*$/gm, '').replace(/\s+/g, ' ').slice(0, 900),
         skills: data.skills.map(group => `${group.type}: ${group.items.slice(0, 12).map(item => item.name).join(', ')}`),
-        experience: data.experience.map(c => `${c.id}: ${c.name} — ${c.positions.map(p => `${p.name} (${p.from?.slice(0, 7)}–${p.to?.slice(0, 7) ?? 'now'})`).join('; ')}`),
+        experience: data.experience.map(c => `${c.id}: ${c.name} — ${c.positions.map(p => `${[p.name, p.type].filter(Boolean).join(', ')} (${p.from?.slice(0, 7)}–${p.to?.slice(0, 7) ?? 'now'})`).join('; ')}`),
         projects: data.projects.map(p => `${p.id}: ${p.name}${p.tags?.length ? ` [${p.tags.join(', ')}]` : ''}`),
     }
 
