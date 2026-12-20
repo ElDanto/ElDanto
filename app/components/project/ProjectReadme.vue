@@ -87,7 +87,7 @@
 <template>
     <LayoutSection v-if="data" name="readme" :contact="false" :title="`\0d{/${locale}#projects}~/projects/${data.id} \0p$ \0ocat \0sreadme.md`" class="border-t-0!">
 
-        <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="bg-grid relative border-b border-default">
+        <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="relative border-b border-default">
             <CommonImage
                 :src="data.thumbnail"
                 :alt="data.name"
