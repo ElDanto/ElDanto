@@ -6,7 +6,7 @@ const satoriRequire = createRequire(createRequire(import.meta.url).resolve('sato
 
 // CMS media: the public address from STORAGE_PUBLIC_URL and the bucket behind it.
 const media = {
-    cdn: 'https://cdn.cv.eldanto.ru/',
+    cdn: 'https://glederibeefedask.begetcdn.cloud/',
     origin: 'https://s3.ru1.storage.beget.cloud/6643cc6cfe13-cv/',
 }
 const imageDomains = Object.values(media).map((url) => new URL(url).host)
