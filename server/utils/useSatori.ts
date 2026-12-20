@@ -37,10 +37,17 @@ const loadImage = async (src: string) => {
     return `data:${type};base64,${buffer.toString('base64')}`
 }
 
-const inlineImages = async (markup: string) => {
-    const sources = [...new Set([...markup.matchAll(/<img[^>]*?\ssrc="(https?:\/\/[^"]+)"/g)].map(match => match[1]!))]
-    const inlined = await Promise.all(sources.map(async src => [src, await loadImage(src)] as const))
-    return inlined.reduce((acc, [src, data]) => acc.replaceAll(`src="${src}"`, `src="${data}"`), markup)
+interface Node { type?: string, props?: { src?: string, children?: unknown } }
+
+// The photo goes into the parsed tree: as a part of the markup a file of a megabyte hangs the html parser for good.
+const inlineImages = async (value: unknown): Promise<void> => {
+    if (Array.isArray(value)) {
+        await Promise.all(value.map(inlineImages))
+        return
+    }
+    const { type, props } = (value && typeof value === 'object' ? value : {}) as Node
+    if (type === 'img' && props?.src?.startsWith('http')) props.src = await loadImage(props.src)
+    await (props?.children ? inlineImages(props.children) : undefined)
 }
 
 export const useTiming = (event: H3Event): <T>(name: string, run: () => Promise<T> | T) => Promise<T> => {
@@ -66,11 +73,12 @@ export const useSatori = (event: H3Event, timing = useTiming(event)): { render: 
         const format = (url.pathname.split('.')?.[1] ?? 'png') as 'svg' | 'png'
         if (!['png', 'svg'].includes(format)) throw createError({ status: 404 })
 
-        const [loaded, markup] = await Promise.all([
+        const tree = html(string.trim().replace(/<\/?strong>/g, ''))
+        const [loaded] = await Promise.all([
             timing('fonts', fonts.load),
-            timing('images', () => inlineImages(string.trim().replace(/<\/?strong>/g, '')))
+            timing('images', () => inlineImages(tree))
         ])
-        const svg = await timing('satori', () => satori(html(markup) as any, { width: 1200, fonts: loaded }))
+        const svg = await timing('satori', () => satori(tree as any, { width: 1200, fonts: loaded }))
         if (format === 'svg') {
             setHeader(event, 'Content-Type', 'image/svg+xml')
             return svg
