@@ -6,13 +6,3 @@
         </picture>
     </a>
 </div>
-
-Сайт-резюме в виде API: запрос и ответ в JSON. Nuxt 4, Nuxt UI, Tailwind v4, CMS Clarity.
-
-```bash
-pnpm install
-cp .env.example .env
-pnpm dev
-```
-
-Форк [xlsft/xlsft](https://github.com/xlsft/xlsft).
