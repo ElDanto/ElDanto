@@ -99,6 +99,7 @@ export const useCmsStore = defineStore('cms', () => {
             "name": name[$locale],
             "description": description[$locale],
             "thumbnail": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
+            "thumbnailRatio": { "dark": thumbnail.dark.asset->metadata.dimensions.aspectRatio, "light": thumbnail.light.asset->metadata.dimensions.aspectRatio },
             "stack": count(stack),
         }`, () => ({ id: toValue(id) })),
         about: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsAbout> => query<CmsAbout>(groq`*[_type == "project" && id == $id][0] {

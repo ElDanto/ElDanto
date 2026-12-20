@@ -38,6 +38,7 @@ export type CmsReadme = Pick<Project, 'id' | 'links' | 'tags' | 'repo' | 'licens
     name: string
     description?: string
     thumbnail?: ThemedImage
+    thumbnailRatio?: { dark?: number, light?: number }
     stack?: number
 }
 

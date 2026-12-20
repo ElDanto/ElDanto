@@ -7,6 +7,8 @@
     const { locale } = useI18n()
     const cmsStore = useCmsStore()
     const image = useImage()
+    const colorMode = useColorMode()
+    const nuxtApp = useNuxtApp()
 
     const { data } = await cmsStore.readme(() => props.id)
 
@@ -18,15 +20,29 @@
         return { sizes: '400px sm:640px md:768px lg:1000px', format: 'webp', quality: 82 }
     })
 
-    // Preload the same responsive candidate as the img, only for theme-independent covers.
-    if (import.meta.server) {
-        const thumbnail = data.value?.thumbnail
-        const src = thumbnail?.dark ?? thumbnail?.light
-        if (src && (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light)) {
-            const { sizes, densities, format, quality } = cover.value
-            // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
-            const candidate = image.getSizes(src, { sizes, densities, modifiers: { width: undefined, format, quality } })
-            useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })
+    const theme = computed<'dark' | 'light'>(() => colorMode.value === 'light' ? 'light' : 'dark')
+    const ratio = computed<number | undefined>(() => {
+        const ratios = data.value?.thumbnailRatio
+        return ratios?.[theme.value] ?? ratios?.dark ?? ratios?.light
+    })
+
+    const thumbnail = data.value?.thumbnail
+    const src = thumbnail?.[theme.value] ?? thumbnail?.dark ?? thumbnail?.light
+    if (src && (import.meta.server || !nuxtApp.isHydrating)) {
+        const { sizes, densities, format, quality } = cover.value
+        // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
+        const candidate = image.getSizes(src, { sizes, densities, modifiers: { width: undefined, format, quality } })
+        if (import.meta.server) {
+            if (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light) {
+                useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })
+            }
+        } else {
+            const banner = new Image()
+            banner.fetchPriority = 'high'
+            if (candidate.sizes) banner.sizes = candidate.sizes
+            banner.srcset = candidate.srcset
+            // Keep navigation responsive when the image host stalls.
+            await Promise.race([banner.decode().catch(() => undefined), new Promise<void>(resolve => setTimeout(resolve, 1200))])
         }
     }
 
@@ -92,6 +108,7 @@
                 :src="data.thumbnail"
                 :alt="data.name"
                 v-bind="cover"
+                :style="{ aspectRatio: ratio ? `auto ${ratio}` : undefined }"
                 fetchpriority="high"
                 skeleton="absolute! inset-0"
                 class="block h-auto w-full bg-default"
