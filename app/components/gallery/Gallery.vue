@@ -43,7 +43,7 @@
         },
         zoom: {
             clamp(): void {
-                const element = image.value?.$el as HTMLImageElement | undefined
+                const element = image.value?.$el as HTMLElement | undefined
                 if (!element) return
                 const zoom = state.value.zoom
                 const x = Math.max(0, (element.offsetWidth * zoom.scale - element.offsetWidth) / 2)
@@ -52,7 +52,7 @@
                 zoom.y = Math.min(y, Math.max(-y, zoom.y))
             },
             at(scale: number, x: number, y: number): void {
-                const element = image.value?.$el as HTMLImageElement | undefined
+                const element = image.value?.$el as HTMLElement | undefined
                 if (!element) return
                 const zoom = state.value.zoom
                 const next = Math.min(MAX, Math.max(1, scale))
@@ -180,7 +180,7 @@
         </template>
 
         <div
-            class="relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden p-4 select-none sm:p-8 lg:px-24"
+            class="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-1 touch-none overflow-hidden p-4 select-none sm:p-8 lg:px-24"
             @pointerdown="methods.pointer.down"
             @pointermove="methods.pointer.move"
             @pointerup="methods.pointer.up"
@@ -190,7 +190,6 @@
         >
             <div aria-hidden="true" class="bg-lines absolute inset-0 opacity-20"/>
             <Transition
-                mode="out-in"
                 enter-active-class="duration-200 ease-out"
                 leave-active-class="duration-150 ease-in"
                 :enter-from-class="state.direction > 0 ? 'opacity-0 translate-x-6' : 'opacity-0 -translate-x-6'"
@@ -201,12 +200,10 @@
                     ref="image"
                     :key="current"
                     :src="current"
-                    :steps="[128, 1920]"
-                    :quality="75"
                     :style="transform"
                     :alt="`${props.label} · ${index + 1} / ${props.images.length}`"
                     draggable="false"
-                    class="relative max-h-full max-w-full object-contain transition-all duration-200 ease-out select-none"
+                    class="relative col-start-1 row-start-1 transition-all duration-200 ease-out select-none"
                 />
             </Transition>
 
