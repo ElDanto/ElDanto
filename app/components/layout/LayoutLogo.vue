@@ -13,6 +13,7 @@
 
     const sequence = [3, 4, 5, 0, 1, 2] as const
     let frame = 0
+    let observer: IntersectionObserver | undefined
     const state = ref<{ shapes: Shape[], text?: Glyphs }>({ shapes: [] })
 
     const methods = {
@@ -67,9 +68,19 @@
             } else methods.draw(props.variant, t)
             frame = requestAnimationFrame(tick)
         }
-        frame = requestAnimationFrame(tick)
+        observer = new IntersectionObserver(([entry]) => {
+            cancelAnimationFrame(frame)
+            if (entry?.isIntersecting) {
+                last = performance.now()
+                frame = requestAnimationFrame(tick)
+            }
+        })
+        if (root.value) observer.observe(root.value)
     })
-    onBeforeUnmount(() => cancelAnimationFrame(frame))
+    onBeforeUnmount(() => {
+        observer?.disconnect()
+        cancelAnimationFrame(frame)
+    })
 </script>
 
 <template>
