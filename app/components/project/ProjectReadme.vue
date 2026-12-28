@@ -14,6 +14,7 @@
     const { data } = await cmsStore.readme(() => props.id)
 
     const cover = computed<{ format: string, sizes?: string, quality?: number, densities?: string }>(() => {
+        if (data.value?.thumbnailVideo) return videoPoster.props
         const thumbnail = data.value?.thumbnail
         if ([thumbnail?.dark, thumbnail?.light].some(src => src?.endsWith('.gif'))) {
             return { format: 'gif', densities: '1x' }
@@ -30,9 +31,7 @@
     const thumbnail = data.value?.thumbnail
     const poster = computed<string | undefined>(() => data.value?.thumbnail?.[theme.value] ?? data.value?.thumbnail?.dark ?? data.value?.thumbnail?.light)
     const src = poster.value
-    if (src && data.value?.thumbnailVideo) {
-        useHead({ link: [{ rel: 'preload', as: 'image', href: src, fetchpriority: 'high' }] })
-    } else if (src && (import.meta.server || !nuxtApp.isHydrating)) {
+    if (src && (import.meta.server || !nuxtApp.isHydrating)) {
         const { sizes, densities, format, quality } = cover.value
         // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
         const candidate = image.getSizes(src, { sizes, densities, modifiers: { width: undefined, format, quality } })
@@ -65,9 +64,10 @@
                 v-if="data.thumbnailVideo && poster"
                 :video="data.thumbnailVideo"
                 :poster="poster"
+                priority
                 :alt="data.name"
                 :style="{ aspectRatio: ratio }"
-                class="block h-auto w-full bg-default"
+                class="relative h-auto w-full bg-default"
             />
             <CommonImage
                 v-else

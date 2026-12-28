@@ -8,6 +8,7 @@ function responsive(widths: [number, number, number, number], quality: number) {
 }
 
 export const bannerImage = responsive([400, 640, 768, 1000], 82)
+export const videoPoster = responsive([400, 640, 768, 1000], 75)
 const preview = { width: 1024, height: 480, format: 'webp', quality: 80, fit: 'inside' }
 export const screenshotImage = {
     props: { ...preview, densities: '1x 2x' },

@@ -1,5 +1,5 @@
 import { operationsGenerator } from '@nuxt/image/runtime/providers/ipx'
-import { bannerImage, galleryLayers, screenshotImage, thumbnailImage } from '../../shared/utils/images'
+import { bannerImage, galleryLayers, screenshotImage, thumbnailImage, videoPoster } from '../../shared/utils/images'
 
 interface Themes { dark?: string, light?: string }
 
@@ -34,10 +34,12 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
             add(src)
             add(src, { format, fit: 'inside', resize: '480x160' })
         }
-        const banners = project.thumbnailVideo ? [] : variants(project.banner)
+        const banners = variants(project.banner)
         const animated = banners.some(src => src.endsWith('.gif'))
         for (const src of banners) {
-            if (animated) add(src, { format: 'gif' })
+            if (project.thumbnailVideo) {
+                for (const options of videoPoster.variants) add(src, options)
+            } else if (animated) add(src, { format: 'gif' })
             else for (const options of bannerImage.variants) add(src, options)
         }
         for (const { src } of project.images?.slice(0, 3) ?? []) {
@@ -48,8 +50,10 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
     for (const project of catalog.projects) {
         for (const { src, video } of project.images ?? []) {
             if (!src) continue
-            if (video) add(src, thumbnailImage)
-            else {
+            if (video) {
+                add(src, thumbnailImage)
+                for (const options of videoPoster.variants) add(src, options)
+            } else {
                 for (const options of galleryLayers(src)) add(src, options)
                 for (const options of screenshotImage.variants) add(src, options)
             }

@@ -29,7 +29,7 @@
 </script>
 
 <template>
-    <CommonVideo v-if="props.video" :video="props.video" :poster="props.src" :alt="props.alt" class="size-full object-contain"/>
+    <CommonVideo v-if="props.video" :video="props.video" :poster="props.src" :alt="props.alt" :loading="props.loading" class="size-full"/>
     <span v-else role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
         <img
             v-for="(src, step) in sources"

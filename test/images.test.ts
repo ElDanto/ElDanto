@@ -50,6 +50,11 @@ it('warms only still previews for CMS videos', () => {
         companies: [],
         projects: [{ banner: { dark: banner }, thumbnailVideo: `${base}cover.mp4`, images: [{ src: shot, video: `${base}shot.mp4` }] }],
     }, domains)
-    expect([...paths].some(path => path.includes(banner) || path.includes('.mp4') || path.includes('s_1024x480'))).toBe(false)
+    expect([...paths].some(path => path.includes('.mp4') || path.includes('s_1024x480'))).toBe(false)
+    for (const src of [banner, shot]) {
+        for (const width of [400, 640, 768, 800, 1000, 1280, 1536, 2000]) {
+            expect(paths.has(`/_ipx/w_${width}&f_webp&q_75/${src}`)).toBe(true)
+        }
+    }
     expect(paths.has(`/_ipx/w_160&f_webp&q_55/${shot}`)).toBe(true)
 })
