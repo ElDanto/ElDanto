@@ -12,9 +12,11 @@
 </script>
 
 <template>
-    <div class="flex flex-wrap justify-center gap-x-3 tabular-nums text-comment" :title="t('labels.vitals')">
+    <div class="flex flex-wrap justify-center gap-x-2 max-sm:gap-x-1 tabular-nums text-comment" :title="t('labels.vitals')">
         <span>LCP {{ state.lcp === undefined ? '—' : `${(state.lcp / 1000).toFixed(2)} s` }}</span>
+        <span aria-hidden="true">/</span>
         <span>INP {{ state.inp === undefined ? '—' : `${Math.round(state.inp)} ms` }}</span>
+        <span aria-hidden="true">/</span>
         <span>CLS {{ state.cls === undefined ? '—' : state.cls.toFixed(3) }}</span>
     </div>
 </template>
