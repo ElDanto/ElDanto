@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_USER: cv
       POSTGRES_DB: cv
-      POSTGRES_PASSWORD: ${CV_DEV_PASSWORD:?Set CV_DEV_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a password in NUXT_DATABASE_URL}
     ports:
       - "127.0.0.1:55432:5432"
     volumes:

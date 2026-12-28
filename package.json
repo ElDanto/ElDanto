@@ -5,7 +5,7 @@
     "type": "module",
     "packageManager": "pnpm@11.8.0",
     "scripts": {
-        "db:up": "docker compose --env-file .env -f deploy/compose.dev.yaml up -d --wait",
+        "db:up": "POSTGRES_PASSWORD=$(node --env-file=.env -p 'decodeURIComponent(new URL(process.env.NUXT_DATABASE_URL).password)') docker compose --env-file .env -f deploy/compose.dev.yaml up -d --wait",
         "db:generate": "drizzle-kit generate",
         "build": "nuxt build",
         "dev": "nuxt dev",
