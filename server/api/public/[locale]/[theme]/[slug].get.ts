@@ -1,6 +1,6 @@
 import { groq } from '@crumbleerp/clarity'
-import removeMarkdown from 'remove-markdown'
 import locales from '~~/i18n/locales/index'
+import { profileWords } from '~~/server/lib/profile'
 import { icons } from '~~/server/static/icons'
 
 // тот же вывод, что Profile на главной: команда, fastfetch с фото, readme и stack.tsv
@@ -30,27 +30,15 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 const css = (style: Record<string, string | number>) => Object.entries(style)
     .map(([key, value]) => `${key.replace(/[A-Z]/g, char => `-${char.toLowerCase()}`)}:${value}`).join(';')
 
-/**
- * Абзац с жирными фрагментами. Satori не переносит строку внутри смешанного inline-текста,
- * поэтому раскладываем по словам во flex-wrap; слово может состоять из нескольких кусков
- * разного начертания («decisions**,**» → жирное слово + обычная запятая без пробела).
- */
-const paragraph = (source: string, regular: string, bold: string, gap: string) => {
-    const words: { text: string, bold: boolean }[][] = [[]]
-    source.split(/\*\*(.+?)\*\*/).forEach((run, index) => {
-        const isBold = index % 2 === 1
-        const text = removeMarkdown(run, { stripListLeaders: false, gfm: true })
-        text.split(/(\s+)/).forEach((piece) => {
-            if (!piece) return
-            if (/^\s+$/.test(piece)) { if (words.at(-1)!.length) words.push([]); return }
-            words.at(-1)!.push({ text: piece, bold: isBold })
-        })
-    })
-    return `<div style="${css({ display: 'flex', flexWrap: 'wrap', columnGap: gap })}">${words.filter(word => word.length).map(word =>
+const paragraph = (source: string, regular: string, bold: string, gap: string) =>
+    `<div style="${css({ display: 'flex', flexWrap: 'wrap', columnGap: gap })}">${profileWords(source).map(word =>
         `<div style="display:flex">${word.map(part =>
-            `<span style="${css(part.bold ? { color: bold, fontWeight: 700 } : { color: regular })}">${esc(part.text)}</span>`).join('')}</div>`
+            `<span style="${css({
+                color: part.bold ? bold : regular,
+                fontWeight: part.bold ? 700 : 400,
+                fontStyle: part.italic ? 'italic' : 'normal'
+            })}">${esc(part.text)}</span>`).join('')}</div>`
     ).join('')}</div>`
-}
 
 const icon = (body: string, color: string, size: number) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${body.replaceAll('currentColor', color)}</svg>`
@@ -241,7 +229,7 @@ export default defineCachedBinaryHandler(async (event) => {
     getKey: (event) => {
         const query = getQuery(event)
         return [
-            'og:v2',
+            'og:v3',
             getRouterParam(event, 'locale') ?? 'unknown',
             getRouterParam(event, 'theme') ?? 'unknown',
             getRouterParam(event, 'slug') ?? 'unknown',

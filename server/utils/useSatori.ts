@@ -70,6 +70,10 @@ export const useSatori = (event: H3Event, timing = useTiming(event)): { render: 
             timing('fonts', () => Promise.all([
                 fonts.load('Cascadia Code', 400),
                 fonts.load('Cascadia Code', 700),
+                ...string.includes('font-style:italic') ? [
+                    fonts.load('Cascadia Code', 400, 'italic'),
+                    fonts.load('Cascadia Code', 700, 'italic'),
+                ] : [],
             ])),
             timing('images', () => inlineImages(string.trim().replace(/<\/?strong>/g, '')))
         ])
