@@ -258,4 +258,4 @@ const current = (t: number, ry: number, rx: number, dark: boolean): Shape[] => {
     return shapes
 }
 
-export const logo = { size: SIZE, view: VIEW, pose, slices, solid, particles, ascii, current }
+export const logo = { outline: OUTLINE, size: SIZE, view: VIEW, pose, slices, solid, particles, ascii, current }

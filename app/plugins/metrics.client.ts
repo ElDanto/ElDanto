@@ -4,7 +4,7 @@ type Metrika = ((id: number, method: string, ...args: unknown[]) => void) & {
 }
 
 export default defineNuxtPlugin((nuxtApp) => {
-    if (import.meta.dev) return
+    if (import.meta.dev || useRoute().path.startsWith('/admin')) return
 
     const { yandex } = useRuntimeConfig().public.metrics
     const { initialize } = useGtag()

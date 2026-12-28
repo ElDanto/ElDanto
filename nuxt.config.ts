@@ -23,6 +23,9 @@ const metrics = {
 export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
     devtools: { enabled: true },
+    icon: {
+        clientBundle: { icons: ['mingcute:user-3-line', 'mingcute:lock-line', 'mingcute:enter-door-line', 'mingcute:folder-open-line', 'mingcute:mail-line', 'mingcute:exit-line', 'mingcute:refresh-2-line'] },
+    },
     css: ['~/assets/css/main.css'],
     vite: { plugins: [tailwindcss() as any] },
     site: { url: site.url },
@@ -39,6 +42,7 @@ export default defineNuxtConfig({
         }
     },
     routeRules: {
+        '/admin/**': { ssr: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
         '/api/admin/**': { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
         // Page middleware caches the complete HTML so hydration does not depend on _payload.json.
         '/**': {
@@ -229,6 +233,7 @@ export default defineNuxtConfig({
     },
     schemaOrg: { enabled: false },
     sitemap: {
+        exclude: ['/admin', '/admin/**', '/content/**'],
         sources: [
             '/api/sitemap',
         ]

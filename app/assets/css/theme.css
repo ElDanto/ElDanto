@@ -314,3 +314,72 @@ button {
     @keyframes fade { from { opacity: 0; } }
     @keyframes skeleton { 50% { opacity: .45; } }
 }
+
+@utility admin-panel {
+    --ui-border: #d8d8d8;
+    --ui-bg-elevated: #f8f8f8;
+    --ui-bg-muted: #f3f3f3;
+
+    &:where(.dark *) {
+        --ui-border: #292929;
+        --ui-bg-elevated: #080808;
+        --ui-bg-muted: #111;
+    }
+}
+
+@utility admin-actions {
+    & :is(a, button, select), & :is(a, button) * {
+        cursor: pointer !important;
+    }
+
+    & button:disabled, & button:disabled * {
+        cursor: not-allowed !important;
+    }
+
+    & input { cursor: text !important; }
+
+    & :is(a, button, label:has(select), label:has(input)) {
+        transition: background-color .12s, border-color .12s, color .12s, transform .12s;
+    }
+
+    & :is(a, button:enabled):hover { opacity: 1 !important; }
+
+    & :is(a, button:enabled, label:has(select)):hover {
+        background-color: color-mix(in srgb, var(--ui-primary) 16%, transparent);
+        border-color: var(--ui-primary);
+        color: var(--ui-primary) !important;
+    }
+
+    & :is(a, label:has(select)):hover span { color: var(--ui-primary); }
+
+    & :is(a, button:enabled):focus-visible, & label:has(select:focus-visible) {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: 2px;
+    }
+
+    & label:has(input):hover { border-color: var(--ui-primary); }
+
+    & :is(a, button:enabled):active, & label:has(select):active {
+        background-color: var(--ui-primary);
+        color: white !important;
+        transform: translateY(1px);
+        transition-duration: 0s;
+    }
+
+    & :is(a, button:enabled, label:has(select)):active span { color: white; }
+
+    & form button[type="submit"]:hover { background-color: color-mix(in srgb, var(--ui-primary) 85%, white); color: black !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+        & :is(a, button, label) { transition: none; transform: none !important; }
+    }
+}
+
+@utility admin-row {
+    transition: background-color .12s, box-shadow .12s;
+
+    &:hover, &:focus-within {
+        background-color: color-mix(in srgb, var(--ui-primary) 8%, transparent);
+        box-shadow: inset 2px 0 var(--ui-primary);
+    }
+}
