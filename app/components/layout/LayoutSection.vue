@@ -3,8 +3,9 @@
         name: string
         title?: string
         heading?: string
+        headingTag?: 'h1' | 'h2'
         contact?: boolean
-    }>(), { contact: true })
+    }>(), { contact: true, headingTag: 'h2' })
 </script>
 
 <template>
@@ -12,7 +13,7 @@
         <header class="flex items-center justify-between gap-4 border-b border-default px-6 py-4 sm:p-4 lg:px-8 lg:py-6">
             <div class="flex min-w-0 flex-1 flex-col gap-1 sm:gap-3">
                 <div class="flex min-w-0 items-center gap-3 text-base">
-                    <h2 v-if="props.heading" class="text-xl! font-bold sm:text-base! sm:font-normal! sm:text-dimmed">{{ props.heading }}</h2>
+                    <component :is="props.headingTag" v-if="props.heading" class="text-xl! font-bold sm:text-base! sm:font-normal! sm:text-dimmed">{{ props.heading }}</component>
                     <slot name="title">
                         <CommonHighlight v-if="props.title" :text="props.title" class="text-base/relaxed max-sm:text-compact" :class="props.heading && 'max-sm:hidden'"/>
                     </slot>

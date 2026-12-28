@@ -25,10 +25,12 @@ while (!(await request('/api/health').catch(() => undefined))?.ok) {
     await delay(500)
 }
 const projects = await (await request('/api/sitemap')).json()
-const paths = ['/ru', '/en', ...projects.map(item => item.loc)]
-if (paths.length < 3) throw new Error('Missing projects')
+const locales = ['/ru', '/en']
+const legal = locales.flatMap(locale => ['privacy', 'processing'].map(id => `${locale}/legal/${id}`))
+const paths = [...locales, ...legal, ...projects.map(item => item.loc)]
+if (!projects.length) throw new Error('Missing projects')
 for (const path of paths) {
-    if (!/^\/(ru|en)(\/projects\/[a-z0-9_-]+)?$/.test(path)) throw new Error('Unexpected sitemap path')
+    if (!/^\/(ru|en)(\/projects\/[a-z0-9_-]+|\/legal\/(privacy|processing))?$/.test(path)) throw new Error('Unexpected sitemap path')
     if (Date.now() > deadline) throw new Error('Warmup timed out')
     const response = await request(path)
     const html = await response.text()

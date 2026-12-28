@@ -30,7 +30,7 @@
 </script>
 
 <template>
-    <LayoutSection v-if="data" name="legal" :heading="data.title" :contact="false" class="border-t-0!">
+    <LayoutSection v-if="data" name="legal" heading-tag="h1" :heading="data.title" :contact="false" class="border-t-0!">
         <div class="p-8 max-lg:p-4 flex flex-col gap-4">
             <p class="text-sm! text-default/50">{{ data.description }}</p>
             <MDC :value="data.content ?? ''" class="md *:mt-0!"/>
