@@ -33,6 +33,7 @@
         @apply overflow-x-auto my-6 text-sm! p-6 bg-primary/10 whitespace-pre border-primary!;
         code {
             @apply block bg-transparent! text-inherit text-sm! p-0 outline-0!;
+            span { @apply not-italic!; }
         }
     }
 
