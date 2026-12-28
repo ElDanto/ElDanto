@@ -37,12 +37,12 @@
             </div>
         </template>
         <template #right>
-            <div class="flex flex-col items-end self-stretch gap-2 text-xs/5 max-lg:items-center">
+            <div class="@container flex w-full flex-col items-end self-stretch gap-2 text-xs/5 max-lg:items-center">
                 <button type="button" aria-label="xlsft" class="cursor-pointer" @click="state.logo = (state.logo + 1) % 6"><LayoutLogo :variant="state.logo as 0 | 1 | 2 | 3 | 4 | 5"/></button>
                 <span class="text-xs text-comment"># {{ config.site.author }} @ {{ new Date().getFullYear() }}</span>
-                <div class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 lg:mt-auto max-lg:flex-col">
+                <div class="flex flex-col items-center gap-x-2 gap-y-1 lg:mt-auto lg:items-end @xl:flex-row @xl:items-center">
                     <LayoutVitals/>
-                    <span aria-hidden="true" class="text-comment max-lg:hidden">/</span>
+                    <span aria-hidden="true" class="hidden text-comment @xl:inline">/</span>
                     <a
                         :href="`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(config.site.url + route.path)}`"
                         target="_blank"

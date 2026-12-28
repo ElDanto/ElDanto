@@ -47,7 +47,7 @@ export default {
         web: 'Web',
     },
     labels: {
-        vitals: 'Background loads may have no LCP. Reload the active tab to measure it. INP needs a click, tap or key press. Some browsers do not support CLS.',
+        vitals: 'TTFB measures time to the first response byte. FCP measures time to the first visible text or image. Background loads may have no LCP. Reload the active tab to measure it. INP needs a click, tap or key press. Some browsers do not support CLS.',
         measuring: 'Waiting for measurement',
         download_cv: 'Download CV',
         inn: 'INN', ogrn: 'OGRNIP',
