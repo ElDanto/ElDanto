@@ -26,7 +26,7 @@
                 <div class="h-80 w-full border border-default bg-default sm:h-120 relative overflow-hidden">
                     <NuxtImg
                         loading="lazy"
-                        v-bind="screenshotImage.props"
+                        v-bind="thumbnailImage" densities="1x"
                         :src="current"
                         alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"

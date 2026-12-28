@@ -35,7 +35,7 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${gif}`)).toBe(false)
     expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${shot}`)).toBe(true)
     for (const src of [gif, shot]) {
-        for (const key of ['w_160&f_webp&q_55', 'w_640&f_webp&q_75', 'w_2048&f_webp&q_80', 'h_224&f_webp']) {
+        for (const key of ['w_160&f_webp&q_55', 'w_640&f_webp&q_75', 'f_webp&q_80&fit_inside&s_1024x480', 'f_webp&q_80&fit_inside&s_2048x960', 'h_224&f_webp']) {
             expect(paths.has(`/_ipx/${key}/${src}`)).toBe(true)
         }
     }

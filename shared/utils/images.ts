@@ -8,7 +8,14 @@ function responsive(widths: [number, number, number, number], quality: number) {
 }
 
 export const bannerImage = responsive([400, 640, 768, 1000], 82)
-export const screenshotImage = responsive([480, 640, 768, 1024], 80)
+const preview = { width: 1024, height: 480, format: 'webp', quality: 80, fit: 'inside' }
+export const screenshotImage = {
+    props: { ...preview, densities: '1x 2x' },
+    variants: [1, 2].map(scale => ({
+        format: preview.format, quality: preview.quality, fit: preview.fit,
+        resize: `${preview.width * scale}x${preview.height * scale}`,
+    })),
+}
 export const thumbnailImage = { width: 160, format: 'webp', quality: 55 }
 
 export const galleryLayers = (src: string): { width?: number, format: string, quality?: number }[] => {
