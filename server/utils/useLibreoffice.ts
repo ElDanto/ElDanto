@@ -7,7 +7,7 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 
 let queue: Promise<unknown> = Promise.resolve()
-const profile = path.join(os.tmpdir(), 'cv-libreoffice-profile')
+const profile = path.join(os.tmpdir(), `cv-libreoffice-profile-${process.pid}`)
 
 export const useLibreoffice = (): { convert: (docx: Buffer, format: 'pdf' | 'png') => Promise<Buffer> } => {
     const bin = useRuntimeConfig().libreoffice.bin
