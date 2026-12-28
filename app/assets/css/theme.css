@@ -273,6 +273,7 @@ button {
 }
 
 @theme {
+    --aspect-a4: 210 / 297;
     --text-terminal: 15px;
     --text-terminal--line-height: 26px;
     --text-compact: 13px;

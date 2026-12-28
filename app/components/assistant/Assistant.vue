@@ -113,7 +113,7 @@
                 :messages="methods.feed()" :status="status" class="p-4"
                 :auto-scroll="{ color: 'neutral', variant: 'outline', class: 'rounded-none' }"
                 :ui="{ autoScroll: 'rounded-none', indicator: '*:rounded-none' }"
-                :assistant="{ ui: { container: 'gap-4' }, avatar: { icon: 'mage:stars-c-fill', size: 'xs', ui: { root: 'bg-primary rounded-none *:text-white!' } } }"
+                :assistant="{ ui: { container: 'gap-4', content: 'flex-1' }, avatar: { icon: 'mage:stars-c-fill', size: 'xs', ui: { root: 'bg-primary rounded-none *:text-white!' } } }"
                 :user="{ ui: { container: 'flex-row-reverse justify-start! gap-4' }, avatar: { icon: 'mingcute:user-2-fill', size: 'xs', ui: { root: 'bg-border/50 rounded-none' } } }"
             >
                 <template #indicator>

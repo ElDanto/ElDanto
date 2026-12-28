@@ -4,6 +4,7 @@ export const useAssistantStore = defineStore('assistant', () => {
     const { t, locale } = useI18n()
     const theme = useColorMode()
 
+    const downloads = ref<Record<string, boolean>>({})
     const open = ref<boolean>()
     const pending = ref<string | undefined>()
 
@@ -60,5 +61,5 @@ export const useAssistantStore = defineStore('assistant', () => {
         },
     }
 
-    return { open, pending, ...methods }
+    return { open, pending, downloads, ...methods }
 })

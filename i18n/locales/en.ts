@@ -161,7 +161,9 @@ export default {
         blocks: {
             now: 'now',
             cv_title: 'CV',
-            cv_meta: 'A4, 1 page · PDF, DOCX, Markdown',
+            cv_error: 'Could not download {format}. Please try again.',
+            download: 'Download',
+            cv_download: 'Download CV as {format}',
             cv_open: 'Open the CV as PDF',
             open: 'Open',
             request: 'Request for the candidate',

@@ -160,7 +160,9 @@ export default {
         blocks: {
             now: 'сейчас',
             cv_title: 'Резюме',
-            cv_meta: 'A4, 1 страница · PDF, DOCX, Markdown',
+            cv_error: 'Не удалось скачать {format}. Попробуйте ещё раз.',
+            download: 'Скачать',
+            cv_download: 'Скачать резюме в формате {format}',
             cv_open: 'Открыть резюме в PDF',
             open: 'Открыть',
             request: 'Заявка для кандидата',
