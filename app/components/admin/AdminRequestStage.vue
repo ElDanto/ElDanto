@@ -36,7 +36,7 @@
 
 <template>
     <div class="flex flex-wrap items-center gap-2 pt-1 text-xs">
-        <span class="mr-2 inline-flex items-center gap-2" :class="{ 'text-muted': card.stage === 'queue', 'text-primary': card.stage === 'processing', 'text-success': card.stage === 'accepted', 'text-error': card.stage === 'rejected' }">
+        <span class="inline-flex items-center gap-2 max-sm:basis-full sm:mr-2" :class="{ 'text-muted': card.stage === 'queue', 'text-primary': card.stage === 'processing', 'text-success': card.stage === 'accepted', 'text-error': card.stage === 'rejected' }">
             <span class="size-1.5 bg-current"/>
             {{ labels[card.stage] }}
         </span>
