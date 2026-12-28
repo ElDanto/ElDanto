@@ -2,6 +2,7 @@
     import { useCmsStore } from '~/stores/cms'
 
     const config = useRuntimeConfig().public
+    const route = useRoute()
     const cmsStore = useCmsStore()
 
     const key = 'relative col-start-1 text-dimmed after:absolute after:left-ch-9 after:text-line after:content-[\'=\']'
@@ -15,7 +16,7 @@
 </script>
 
 <template>
-    <NuxtFooter :ui="{ container: 'lg:items-start!', right: 'lg:h-full! grow!', left: 'items-start! justify-start!s' }">
+    <NuxtFooter :ui="{ container: 'lg:items-start!', right: 'lg:self-stretch grow!', left: 'items-start! justify-start!s' }">
         <template #left>
             <div class="legal flex flex-col gap-3 text-xs/5 max-w-160 w-full">
                 <CommonHighlight aria-hidden="true" :text="`\0p$ \0ocat \0slegal.conf`"/>
@@ -36,9 +37,15 @@
             </div>
         </template>
         <template #right>
-            <div class="flex flex-col items-end h-full gap-2 max-lg:items-center">
+            <div class="flex flex-col items-end self-stretch gap-2 text-xs/5 max-lg:items-center">
                 <button type="button" aria-label="xlsft" class="cursor-pointer" @click="state.logo = (state.logo + 1) % 6"><LayoutLogo :variant="state.logo as 0 | 1 | 2 | 3 | 4 | 5"/></button>
                 <span class="text-xs text-comment"># {{ config.site.author }} @ {{ new Date().getFullYear() }}</span>
+                <a
+                    :href="`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(config.site.url + route.path)}`"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="terminal-link lg:mt-auto"
+                >Lighthouse ↗</a>
             </div>
         </template>
     </NuxtFooter>
