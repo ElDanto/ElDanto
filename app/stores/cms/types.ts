@@ -41,7 +41,7 @@ export type CmsReadme = Pick<Project, 'id' | 'links' | 'tags' | 'repo' | 'licens
     thumbnailRatio?: { dark?: number, light?: number }
 }
 
-export interface CmsAbout { about?: string, copyright?: string }
+export interface CmsAbout { about?: string, copyright?: string, stack?: Pick<Skill, 'name' | 'type'>[] }
 
 export interface CmsScreenshots { name: string, images?: string[] }
 
