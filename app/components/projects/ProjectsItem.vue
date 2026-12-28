@@ -42,7 +42,7 @@
         </div>
         <div class="flex flex-col border-t border-default bg-default px-6 py-4 transition-colors group-hover/tile:border-primary group-has-focus-visible/tile:border-primary">
             <div class="flex items-center justify-between gap-3">
-                <h3 class="text-sm! font-bold truncate"><NuxtLink :to="`/${locale}/projects/${props.project.id}`" :target="props.target" prefetch-on="interaction" class="after:absolute after:inset-0 after:z-10">{{ props.project.name }}</NuxtLink></h3>
+                <h3 class="text-sm! font-bold truncate"><NuxtLink :to="`/${locale}/projects/${props.project.id}`" :target="props.target" prefetch-on="interaction" class="terminal-link terminal-link-bright after:absolute after:inset-0 after:z-10">{{ props.project.name }}</NuxtLink></h3>
                 <span aria-hidden="true" class="text-dimmed transition-colors group-hover/tile:text-primary group-has-focus-visible/tile:text-primary">↗</span>
             </div>
             <div class="grid grid-rows-open lg:grid-rows-closed lg:group-hover/tile:grid-rows-open lg:group-has-focus-visible/tile:grid-rows-open transition-all duration-300">
