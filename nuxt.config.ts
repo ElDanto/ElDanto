@@ -30,6 +30,7 @@ export default defineNuxtConfig({
     css: ['~/assets/css/main.css'],
     vite: { plugins: [tailwindcss() as any] },
     site: { url: site.url },
+    robots: { disallow: ['/admin', '/content', '/api'] },
     nitro: {
         preset: 'node-cluster',
         compressPublicAssets: true,
