@@ -1,28 +1,32 @@
 <script setup lang="ts">
     import { logo, type Glyphs, type Shape } from '~/lib/logo'
 
+    type Variant = 0 | 1 | 2 | 3 | 4 | 5
+
     const props = defineProps<{
-        variant: 0 | 1 | 2 | 3 | 4 | 5
+        variant: Variant | 'auto'
     }>()
 
     const colorMode = useColorMode()
 
     const root = useTemplateRef<HTMLElement>('root')
 
-    const shapes = shallowRef<Shape[]>([])
-    const text = shallowRef<Glyphs>()
-    const loop: { frame: number } = { frame: 0 }
+    const sequence = [3, 4, 5, 0, 1, 2] as const
+    let frame = 0
+    const state = ref<{ shapes: Shape[], text?: Glyphs }>({ shapes: [] })
 
     const methods = {
-        draw(t: number): void {
-            const dark = colorMode.value === 'dark'
-            const [ry, rx] = logo.pose(props.variant, t)
-            text.value = props.variant === 4 ? logo.ascii(ry, rx, dark) : undefined
-            if (props.variant === 0) shapes.value = logo.slices(ry, rx, dark)
-            else if (props.variant < 3) shapes.value = logo.solid(ry, rx, props.variant === 1, dark)
-            else if (props.variant === 3) shapes.value = logo.particles(t, ry, rx, dark)
-            else if (props.variant === 5) shapes.value = logo.current(t, ry, rx, dark)
-            else shapes.value = []
+        draw(variant: Variant, t: number): void {
+            const dark = props.variant === 'auto' || colorMode.value === 'dark'
+            const [ry, rx] = logo.pose(variant, t)
+            state.value.text = variant === 4 ? markRaw(logo.ascii(ry, rx, dark)) : undefined
+            let shapes: Shape[]
+            if (variant === 0) shapes = logo.slices(ry, rx, dark)
+            else if (variant < 3) shapes = logo.solid(ry, rx, variant === 1, dark)
+            else if (variant === 3) shapes = logo.particles(t, ry, rx, dark)
+            else if (variant === 5) shapes = logo.current(t, ry, rx, dark)
+            else shapes = []
+            state.value.shapes = markRaw(shapes)
         },
         bounce(): void {
             root.value?.animate([
@@ -35,40 +39,50 @@
         },
     }
 
-    if (props.variant < 3) methods.draw(0)
+    if (props.variant !== 'auto' && props.variant < 3) methods.draw(props.variant, 0)
 
     watch(() => props.variant, methods.bounce)
     onMounted(() => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            const still = (): Promise<void> => nextTick(() => methods.draw(props.variant === 2 ? 0 : 0.6))
+            const still = (): Promise<void> => nextTick(() => methods.draw(props.variant === 'auto' ? sequence[0] : props.variant, props.variant === 2 ? 0 : 0.6))
             still()
             watch(() => props.variant, still)
             return
         }
+        let index = 0
         let t = 0
         let last = performance.now()
         const tick = (now: number): void => {
             t += Math.min(0.05, (now - last) / 1000)
             last = now
-            methods.draw(t)
-            loop.frame = requestAnimationFrame(tick)
+            if (props.variant === 'auto') {
+                // One burst for particles, four quarter turns for the stepped rotation.
+                const duration = sequence[index] === 3 ? 5 : sequence[index] === 2 ? 6.4 : 6
+                if (t >= duration) {
+                    t -= duration
+                    index = (index + 1) % sequence.length
+                    methods.bounce()
+                }
+                methods.draw(sequence[index]!, t)
+            } else methods.draw(props.variant, t)
+            frame = requestAnimationFrame(tick)
         }
-        loop.frame = requestAnimationFrame(tick)
+        frame = requestAnimationFrame(tick)
     })
-    onBeforeUnmount(() => cancelAnimationFrame(loop.frame))
+    onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
-    <span ref="root" class="block size-13.5 text-primary" aria-hidden="true">
-        <svg :viewBox="`${-logo.view / 2} ${-logo.view / 2} ${logo.view} ${logo.view}`" :width="logo.size" :height="logo.size" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path v-for="(shape, index) in shapes" :key="index" :d="shape.d" :style="shape.style"/>
+    <span ref="root" class="block text-primary" :class="props.variant === 'auto' ? 'size-full' : 'size-13.5'" aria-hidden="true">
+        <svg class="size-full" :viewBox="`${-logo.view / 2} ${-logo.view / 2} ${logo.view} ${logo.view}`" :width="logo.size" :height="logo.size" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path v-for="(shape, index) in state.shapes" :key="index" :d="shape.d" :style="shape.style"/>
             <text
-                v-for="(glyph, index) in text?.glyphs"
+                v-for="(glyph, index) in state.text?.glyphs"
                 :key="`glyph-${index}`"
                 :x="glyph.x"
                 :y="glyph.y"
-                :font-size="text?.size"
-                :font-weight="text?.weight"
+                :font-size="state.text?.size"
+                :font-weight="state.text?.weight"
                 :fill-opacity="glyph.opacity"
                 fill="currentColor"
                 dominant-baseline="hanging"
