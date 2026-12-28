@@ -26,7 +26,7 @@ export default defineCachedEventHandler(async (event) => {
             "about": aboutShort[$locale],
             "positions": positions[]{
                 "name": name[$locale],
-                "description": descriptionShort[$locale],
+                "description": coalesce(description[$locale], descriptionShort[$locale]),
                 "skills": skills[]->{
                     name, type, color, priority
                 } | order(coalesce(priority, 0) desc, name asc),
@@ -66,7 +66,9 @@ export default defineCachedEventHandler(async (event) => {
             ${experience.about}
             ${experience.positions.map((position) => `
                 #### ${position.name} (${useExperience(event, position.duration.from, position.duration.to).period()})
-                ${position.description}
+
+                ${position.description ?? ''}
+
                 **${t[locale].labels.stack}:** ${position.skills.map((skill) => skill.name).join(', ')}
             `).join('')}
             ${experience.footer ? `_${experience.footer}_`.replaceAll('\n', '') : ''}
