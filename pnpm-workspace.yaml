@@ -6,3 +6,5 @@ allowBuilds:
   vue-demi: true
 minimumReleaseAgeExclude:
   - '@crumbleerp/clarity'
+patchedDependencies:
+  '@nuxt/icon@2.6.2': patches/@nuxt__icon@2.6.2.patch
