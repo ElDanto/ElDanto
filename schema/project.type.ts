@@ -22,6 +22,11 @@ export default defineType({
             title: 'Thumbnail',
             type: 'image'
         }),
+        defineField({
+            name: 'thumbnailVideo',
+            title: 'Cover video (uses thumbnail as poster)',
+            type: 'file'
+        }),
         defineThemeField({
             name: 'logo',
             title: 'Project logo',
@@ -37,6 +42,20 @@ export default defineType({
             title: 'Screenshots / images',
             type: 'array',
             of: [{ type: 'image' }]
+        }),
+        defineField({
+            name: 'gallery',
+            title: 'Media gallery',
+            description: 'When populated, replaces the screenshots above.',
+            type: 'array',
+            of: [{
+                name: 'media',
+                type: 'object',
+                fields: [
+                    defineField({ name: 'poster', title: 'Image or video poster', type: 'image', validation: [{ type: 'required' }] }),
+                    defineField({ name: 'video', title: 'Video (optional)', type: 'file' })
+                ]
+            }]
         }),
         defineField({
             name: 'bg',
