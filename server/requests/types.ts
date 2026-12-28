@@ -6,6 +6,7 @@ export interface RequestFields {
     message?: string
 }
 
+export interface RequestRecord { fields: RequestFields, updates: number }
 export interface RequestData { id: string, fields: RequestFields }
 export interface RequestPatch extends RequestData { changed: (keyof RequestFields)[] }
 

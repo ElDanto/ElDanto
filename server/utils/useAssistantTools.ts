@@ -1,5 +1,6 @@
 import { tool, type ToolSet } from 'ai'
 import * as z from 'zod'
+import { requestFieldsSchema } from '../requests/schema'
 
 export interface AssistantToolContext { locale: 'ru' | 'en', session: string }
 

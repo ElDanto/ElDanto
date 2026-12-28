@@ -22,6 +22,7 @@ RUN apk add --no-cache libreoffice-writer ttf-dejavu fontconfig \
     && rm /tmp/cascadia.zip && fc-cache -f
 ENV NUXT_LIBREOFFICE_BIN=/usr/lib/libreoffice/program/soffice
 COPY --from=builder /app/.output /app/.output
+COPY --from=builder /app/server/db/migrations /app/server/db/migrations
 COPY --from=builder /app/node_modules /app/node_modules
 COPY package.json ./
 

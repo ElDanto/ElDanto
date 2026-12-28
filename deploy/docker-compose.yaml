@@ -13,6 +13,7 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
+      NUXT_DATABASE_URL: postgresql://clarity:${POSTGRES_PASSWORD}@postgres:5432/clarity
       NUXT_CLARITY_TOKEN: ${NUXT_CLARITY_TOKEN}
       NUXT_GITHUB_TOKEN: ${NUXT_GITHUB_TOKEN}
       NUXT_REQUESTS_EMAIL_HOST: ${NUXT_REQUESTS_EMAIL_HOST}
@@ -34,6 +35,8 @@ services:
       start_period: 30s
       retries: 3
     depends_on:
+      postgres:
+        condition: service_healthy
       searxng:
         condition: service_started
     networks:

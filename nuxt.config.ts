@@ -158,6 +158,7 @@ export default defineNuxtConfig({
         fallback: 'dark',
     },
     runtimeConfig: {
+        databaseUrl: '',
         github: { token: '' },
         requests: { email: { host: '', port: 465, user: '', password: '', from: '', to: [] as string[] } },
         hcaptcha: { secret: '' },
@@ -234,7 +235,7 @@ export default defineNuxtConfig({
         payloadExtraction: false,
     },
     typescript: {
-        tsConfig: { include: ['../test/**/*', '../vitest.config.ts'] },
+        tsConfig: { include: ['../test/**/*', '../vitest.config.ts', '../drizzle.config.ts'] },
     },
     ogImage: {
         componentDirs: ['og'],
