@@ -170,6 +170,7 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         databaseUrl: '',
+        flow: { endpoint: '', session: '' },
         adminCmsUrl: 'http://clarity:3000/content',
         github: { token: '' },
         requests: { email: { host: '', port: 465, user: '', password: '', from: '', to: [] as string[] } },

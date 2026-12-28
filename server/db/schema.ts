@@ -7,6 +7,7 @@ export const requests = cv.table('requests', {
     sessionId: uuid('session_id').primaryKey(),
     fields: jsonb('fields').$type<RequestFields>().notNull(),
     updates: integer('updates').notNull().default(0),
+    flowUpdates: integer('flow_updates'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
 })

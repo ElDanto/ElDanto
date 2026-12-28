@@ -1,0 +1,1 @@
+ALTER TABLE "cv"."requests" ADD COLUMN "flow_updates" integer;
