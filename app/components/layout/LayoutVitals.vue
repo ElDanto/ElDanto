@@ -9,6 +9,11 @@
         if (!types.includes('layout-shift') || !types.includes('paint')) state.value.CLS = '—'
         if (!types.includes('event') || !window.PerformanceEventTiming || !('interactionId' in PerformanceEventTiming.prototype)) state.value.INP = '—'
 
+        // A background load or a visit without input may never produce a sample.
+        window.setTimeout(() => {
+            for (const metric of metrics) state.value[metric] ??= '—'
+        }, 5000)
+
         const { onLCP, onINP, onCLS } = await import('web-vitals')
         const options = { reportAllChanges: true }
         onLCP(({ value }) => { state.value.LCP = `${(value / 1000).toFixed(2)} s` }, options)

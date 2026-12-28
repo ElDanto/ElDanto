@@ -47,7 +47,7 @@ export default {
         web: 'Web',
     },
     labels: {
-        vitals: 'Core Web Vitals since page load. INP needs a click, tap or key press. A dash means the browser does not support the measurement.',
+        vitals: 'Core Web Vitals since page load. INP needs a click, tap or key press. A dash means the measurement is pending or unsupported.',
         measuring: 'Waiting for measurement',
         download_cv: 'Download CV',
         inn: 'INN', ogrn: 'OGRNIP',
