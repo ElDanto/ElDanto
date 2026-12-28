@@ -2,7 +2,7 @@
     import type { ComponentPublicInstance } from 'vue'
 
     const props = defineProps<{
-        images: string[]
+        images: GalleryImage[]
         label: string
         id?: string
     }>()
@@ -30,7 +30,7 @@
 
     const methods = {
         pad: (value: number): string => String(value).padStart(2, '0'),
-        filename: (): string => `${methods.pad(index.value)}.${props.images[index.value]?.split(/[?#]/)[0]?.match(/\.(\w{2,5})$/)?.[1]?.toLowerCase() ?? 'png'}`,
+        filename: (): string => `${methods.pad(index.value)}.${(current.value?.video ?? current.value?.src)?.split(/[?#]/)[0]?.match(/\.(\w{2,5})$/)?.[1]?.toLowerCase() ?? 'png'}`,
         step(delta: 1 | -1): void {
             const count = props.images.length
             if (count < 2) return
@@ -146,7 +146,7 @@
         },
     }
 
-    const current = computed<string | undefined>(() => props.images[index.value])
+    const current = computed<GalleryImage | undefined>(() => props.images[index.value])
     const zoomed = computed<boolean>(() => state.value.zoom.scale > 1.01)
 
     const transform = computed<{ transform: string, transition?: string, cursor: string }>(() => ({
@@ -198,8 +198,8 @@
                 <CommonProgressive
                     v-if="current"
                     ref="image"
-                    :key="current"
-                    :src="current"
+                    :key="current.video ?? current.src"
+                    v-bind="current"
                     :style="transform"
                     :alt="`${props.label} · ${index + 1} / ${props.images.length}`"
                     draggable="false"

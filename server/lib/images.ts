@@ -1,5 +1,4 @@
 import { operationsGenerator } from '@nuxt/image/runtime/providers/ipx'
-import { animationFor } from '../../shared/utils/animation'
 import { bannerImage, galleryLayers, screenshotImage, thumbnailImage } from '../../shared/utils/images'
 
 interface Themes { dark?: string, light?: string }
@@ -7,7 +6,7 @@ interface Themes { dark?: string, light?: string }
 export interface ImageCatalog {
     profile?: string
     companies: Themes[]
-    projects: { logo?: Themes, banner?: Themes, images?: string[] }[]
+    projects: { logo?: Themes, banner?: Themes, thumbnailVideo?: string, images?: GalleryImage[] }[]
 }
 
 function variants(themes?: Themes): string[] {
@@ -35,22 +34,21 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
             add(src)
             add(src, { format, fit: 'inside', resize: '480x160' })
         }
-        const banners = variants(project.banner)
+        const banners = project.thumbnailVideo ? [] : variants(project.banner)
         const animated = banners.some(src => src.endsWith('.gif'))
         for (const src of banners) {
-            if (animationFor(src)) continue
             if (animated) add(src, { format: 'gif' })
             else for (const options of bannerImage.variants) add(src, options)
         }
-        for (const src of project.images?.slice(0, 3) ?? []) {
+        for (const { src } of project.images?.slice(0, 3) ?? []) {
             add(src, { format: 'webp', quality: 55, fit: 'cover', resize: '128x88' })
         }
     }
     // Prepare the heavier gallery variants after the home page and covers.
     for (const project of catalog.projects) {
-        for (const src of project.images ?? []) {
+        for (const { src, video } of project.images ?? []) {
             if (!src) continue
-            if (animationFor(src)) add(src, thumbnailImage)
+            if (video) add(src, thumbnailImage)
             else {
                 for (const options of galleryLayers(src)) add(src, options)
                 for (const options of screenshotImage.variants) add(src, options)

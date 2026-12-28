@@ -28,10 +28,10 @@
     })
 
     const thumbnail = data.value?.thumbnail
-    const src = thumbnail?.[theme.value] ?? thumbnail?.dark ?? thumbnail?.light
-    const animation = animationFor(src)
-    if (animation) {
-        useHead({ link: [{ rel: 'preload', as: 'image', href: animation.poster, fetchpriority: 'high' }] })
+    const poster = computed<string | undefined>(() => data.value?.thumbnail?.[theme.value] ?? data.value?.thumbnail?.dark ?? data.value?.thumbnail?.light)
+    const src = poster.value
+    if (src && data.value?.thumbnailVideo) {
+        useHead({ link: [{ rel: 'preload', as: 'image', href: src, fetchpriority: 'high' }] })
     } else if (src && (import.meta.server || !nuxtApp.isHydrating)) {
         const { sizes, densities, format, quality } = cover.value
         // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
@@ -62,8 +62,9 @@
 
         <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="relative border-b border-default">
             <CommonVideo
-                v-if="animation"
-                v-bind="animation"
+                v-if="data.thumbnailVideo && poster"
+                :video="data.thumbnailVideo"
+                :poster="poster"
                 :alt="data.name"
                 :style="{ aspectRatio: ratio }"
                 class="block h-auto w-full bg-default"

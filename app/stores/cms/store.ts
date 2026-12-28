@@ -83,7 +83,7 @@ export const useCmsStore = defineStore('cms', () => {
             "name": name[$locale],
             "logo": { "dark": logo.dark.asset->url, "light": logo.light.asset->url },
             "description": description[$locale],
-            "images": images[].asset->url,
+            "images": ${galleryProjection},
             "bg": bg.hex,
             "accent": accent.hex,
         } | order(priority desc)`),
@@ -99,6 +99,7 @@ export const useCmsStore = defineStore('cms', () => {
             "name": name[$locale],
             "description": description[$locale],
             "thumbnail": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
+            "thumbnailVideo": thumbnailVideo.asset->url,
             "thumbnailRatio": { "dark": thumbnail.dark.asset->metadata.dimensions.aspectRatio, "light": thumbnail.light.asset->metadata.dimensions.aspectRatio },
         }`, () => ({ id: toValue(id) })),
         about: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsAbout> => query<CmsAbout>(groq`*[_type == "project" && id == $id][0] {
@@ -108,7 +109,7 @@ export const useCmsStore = defineStore('cms', () => {
         }`, () => ({ id: toValue(id) })),
         screenshots: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsScreenshots> => query<CmsScreenshots>(groq`*[_type == "project" && id == $id][0] {
             "name": name[$locale],
-            "images": images[].asset->url,
+            "images": ${galleryProjection},
         }`, () => ({ id: toValue(id) })),
         legal: (id: MaybeRefOrGetter<string>): CmsQueryResult<CmsLegal> => query<CmsLegal>(groq`*[_type == "legal" && id == $id][0] {
             "author": *[_type == "summary"][0].title[$locale],

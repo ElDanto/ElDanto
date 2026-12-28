@@ -1,5 +1,7 @@
 export type I18nString = string
 
+export interface GalleryImage { src: string, video?: string }
+
 export interface ThemedImage { dark?: string, light?: string }
 
 export interface Education {
@@ -108,7 +110,7 @@ export type ProjectsQuery = (
         name: string
         logo: ThemedImage
         description: string
-        images?: string[]
+        images?: GalleryImage[]
         bg?: string
     }
 )[]
@@ -121,7 +123,7 @@ export interface Tile {
     bg?: string
     accent?: string
     logo?: ThemedImage
-    images?: string[]
+    images?: GalleryImage[]
 }
 
 export type Company = IndexQuery['experience'][number]

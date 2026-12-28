@@ -37,8 +37,9 @@ export default defineNitroPlugin((app) => {
             "companies": *[_type == "experience"]{ "dark": logo.dark.asset->url, "light": logo.light.asset->url },
             "projects": *[_type == "project"]{
                 "logo": { "dark": logo.dark.asset->url, "light": logo.light.asset->url },
+                "thumbnailVideo": thumbnailVideo.asset->url,
                 "banner": { "dark": thumbnail.dark.asset->url, "light": thumbnail.light.asset->url },
-                "images": images[].asset->url
+                "images": ${galleryProjection}
             }
         }`)
         const paths = imagePaths(catalog, ipx.domains)

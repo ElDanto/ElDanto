@@ -1,6 +1,6 @@
 <script setup lang="ts">
     const props = defineProps<{
-        images: string[]
+        images: GalleryImage[]
         name: string
         id?: string
         bg?: string
@@ -40,7 +40,7 @@
                 @keydown.enter.stop
             >
                 <span
-                    v-for="(src, index) in props.images.slice(0, 3)"
+                    v-for="({ src }, index) in props.images.slice(0, 3)"
                     :key="src"
                     :class="[
                         'absolute inset-0 origin-bottom-right overflow-hidden border border-default bg-default transition-transform duration-300 ease-out group-hover/tile:delay-150',

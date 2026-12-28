@@ -29,7 +29,7 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     const shot = `${base}shot.png`
     const paths = imagePaths({
         companies: [],
-        projects: [{ banner: { dark: gif }, images: [gif, gif, gif, shot, 'https://other.example/file'] }],
+        projects: [{ banner: { dark: gif }, images: [gif, gif, gif, shot, 'https://other.example/file'].map(src => ({ src })) }],
     }, domains)
     expect(paths.has(`/_ipx/f_gif/${gif}`)).toBe(true)
     expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${gif}`)).toBe(false)
@@ -43,13 +43,13 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     expect([...paths].every(path => path.includes(base))).toBe(true)
 })
 
-it('warms only still previews for GIFs with local video equivalents', () => {
-    const banner = `${base}1797728075608-tv0tr5b.gif`
-    const shot = `${base}1797728666276-2qz4zry.gif`
+it('warms only still previews for CMS videos', () => {
+    const banner = `${base}banner.webp`
+    const shot = `${base}shot.webp`
     const paths = imagePaths({
         companies: [],
-        projects: [{ banner: { dark: banner }, images: [shot] }],
+        projects: [{ banner: { dark: banner }, thumbnailVideo: `${base}cover.mp4`, images: [{ src: shot, video: `${base}shot.mp4` }] }],
     }, domains)
-    expect([...paths].some(path => path.includes(banner) || path.includes('/f_gif/'))).toBe(false)
+    expect([...paths].some(path => path.includes(banner) || path.includes('.mp4') || path.includes('s_1024x480'))).toBe(false)
     expect(paths.has(`/_ipx/w_160&f_webp&q_55/${shot}`)).toBe(true)
 })

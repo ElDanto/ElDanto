@@ -12,7 +12,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
         positions: { name: string, description?: string, from: string, to?: string, skills: string[] }[]
     }[]
     projects: {
-        id: string, name: string, description?: string, logo?: Themed, images?: string[], bg?: string, repo?: string,
+        id: string, name: string, description?: string, logo?: Themed, images?: GalleryImage[], bg?: string, repo?: string,
         tags?: string[], status?: string, links?: string[], priority: number, stack: string[]
     }[]
     links: { id: string, label: string, to: string }[]
@@ -44,7 +44,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
         "description": description[$locale],
         "status": status[$locale],
         "logo": { "dark": logo.dark.asset->url, "light": logo.light.asset->url },
-        "images": images[].asset->url,
+        "images": ${galleryProjection},
         "bg": bg.hex,
         "stack": stack[]->name
     } | order(priority desc),

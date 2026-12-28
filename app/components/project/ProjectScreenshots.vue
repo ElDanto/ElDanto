@@ -12,29 +12,29 @@
 
     const pad = (value: number): string => String(value).padStart(2, '0')
 
-    const gallery = computed<string[]>(() => (data.value?.images ?? []).filter(Boolean))
+    const gallery = computed<GalleryImage[]>(() => data.value?.images ?? [])
 
-    const current = computed<string | undefined>(() => gallery.value[state.value.index] ?? gallery.value[0])
+    const current = computed<GalleryImage | undefined>(() => gallery.value[state.value.index] ?? gallery.value[0])
 
     watch(gallery, () => { state.value.index = 0 })
 </script>
 
 <template>
-    <LayoutSection v-if="data && gallery.length" name="screenshots" :contact="false" :title="`\0d~/projects/${props.id} \0p$ \0ols \0sscreenshots/ \0c # ${pad(state.index)} / ${pad(gallery.length - 1)}`">
+    <LayoutSection v-if="data && current" name="screenshots" :contact="false" :title="`\0d~/projects/${props.id} \0p$ \0ols \0sscreenshots/ \0c # ${pad(state.index)} / ${pad(gallery.length - 1)}`">
         <div :aria-label="data.name" class="bg-grid flex flex-col gap-3 p-8 max-sm:p-4">
             <GalleryPreview :id="props.id" v-model:index="state.index" :images="gallery" :label="data.name" class="relative">
                 <div class="h-80 w-full border border-default bg-default sm:h-120 relative overflow-hidden">
                     <NuxtImg
                         loading="lazy"
                         v-bind="thumbnailImage" densities="1x"
-                        :src="current"
+                        :src="current.src"
                         alt=""
                         class="object-cover h-full w-full absolute blur-3xl scale-150 grayscale"
                     />
                     <CommonProgressive
-                        v-if="current?.endsWith('.gif')"
-                        :key="current"
-                        :src="current"
+                        v-if="current.video || current.src.endsWith('.gif')"
+                        :key="current.video ?? current.src"
+                        v-bind="current"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         loading="lazy"
                         class="absolute inset-0 z-2"
@@ -43,7 +43,7 @@
                         v-else
                         loading="lazy"
                         v-bind="screenshotImage.props"
-                        :src="current"
+                        :src="current.src"
                         :alt="`${data.name} · ${state.index + 1} / ${gallery.length}`"
                         class="object-contain h-full w-full absolute z-2"
                     />
