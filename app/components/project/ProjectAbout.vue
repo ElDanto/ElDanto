@@ -1,5 +1,6 @@
 <script setup lang="ts">
     import type { Highlighter } from '@nuxtjs/mdc'
+    import { highlight as highlightOptions, rehypePlugins } from '#mdc-imports'
     import { useCmsStore } from '~/stores/cms'
 
     const props = defineProps<{
@@ -15,6 +16,11 @@
         return highlight(...args)
     }
 
+    const parserOptions = {
+        rehype: { plugins: rehypePlugins },
+        highlight: { ...highlightOptions, highlighter },
+    }
+
     const groups = computed<{ type: string, items: Pick<Skill, 'name' | 'type'>[] }[]>(() => cmsStore.group(data.value?.stack?.map((item) => ({ ...item, type: item.type || 'other' }))))
     const title = computed<string>(() => [
         data.value?.about && '\0ocat \0sabout.md',
@@ -26,7 +32,7 @@
     <LayoutSection v-if="data?.about || groups.length" name="about" :title="`\0d~/projects/${props.id} \0p$ ${title}`" :contact="false">
         <div class="flex flex-col gap-px bg-border lg:flex-row">
             <article v-if="data?.about" class="flex min-w-0 flex-1 flex-col gap-4 bg-default p-8 max-sm:p-4">
-                <MDC :value="data.about" :parser-options="{ highlight: { highlighter } }" class="md md-project overflow-x-auto text-sm/5.5"/>
+                <MDC :value="data.about" :parser-options="parserOptions" class="md md-project overflow-x-auto text-sm/5.5"/>
                 <p v-if="data.copyright" class="text-sm text-comment"># {{ data.copyright }}</p>
             </article>
 
