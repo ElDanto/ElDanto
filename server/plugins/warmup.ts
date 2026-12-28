@@ -6,7 +6,7 @@ import { publicPage } from '../lib/pages'
 export default defineNitroPlugin((app) => {
     // Only one worker has to populate the container's shared cache.
     if (import.meta.dev || cluster.worker?.id !== 1) return
-    const { cache, ipx } = useRuntimeConfig()
+    const { cache, ipx, public: { locales } } = useRuntimeConfig()
 
     async function warm(path: string): Promise<void> {
         try {
@@ -57,7 +57,23 @@ export default defineNitroPlugin((app) => {
         process.stdout.write(`[warmup] images ready ${paths.size - failed} of ${paths.size}\n`)
     }
 
+    async function documents(): Promise<void> {
+        for (const locale of locales) {
+            for (const format of ['docx', 'png', 'pdf', 'md']) {
+                const path = `/api/public/${locale}/cv.${format}`
+                try {
+                    const response = await app.localFetch(path)
+                    await response.body?.cancel()
+                    if (!response.ok) throw new Error(`CV returned ${response.status}`)
+                } catch (error) {
+                    console.warn('[warmup] document failed', path, error)
+                }
+            }
+        }
+    }
+
     setImmediate(() => {
+        if (cache.cv) void documents()
         if (cache.pages) start().catch(error => console.warn('[warmup] sitemap unavailable', error))
         if (cache.ipx) images().catch(error => console.warn('[warmup] image catalog unavailable', error))
     })
