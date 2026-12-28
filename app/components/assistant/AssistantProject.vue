@@ -1,4 +1,5 @@
 <script setup lang="ts">
+    import { projectLink } from '~/lib/projectLink'
     import { useAssistantStore, type AssistantList, type AssistantProject, type AssistantQuery } from '~/stores/assistant'
 
     const props = defineProps<{
@@ -52,7 +53,7 @@
                 </div>
                 <div v-for="(link, index) in project.links ?? []" :key="link" :class="pair">
                     <dt class="text-dimmed">{{ index ? '' : 'links' }}</dt><span aria-hidden="true" class="text-line">{{ index ? '' : '=' }}</span>
-                    <dd class="m-0 min-w-0 truncate"><a :href="link" target="_blank" class="terminal-link">{{ assistantStore.host(link) }}</a></dd>
+                    <dd class="m-0 min-w-0 truncate"><a :href="link" target="_blank" class="terminal-link">{{ projectLink(project.name, link) }}</a></dd>
                 </div>
             </dl>
             <button type="button" class="terminal-link animate-rise stagger motion-reduce:animate-none w-fit p-0" :style="{ '--i': 4 }" @click="assistantStore.project(project.id)">
