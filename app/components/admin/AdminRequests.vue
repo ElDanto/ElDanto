@@ -1,74 +1,113 @@
 <script setup lang="ts">
-    import { refDebounced } from '@vueuse/core'
+    import { refDebounced, useIntervalFn } from '@vueuse/core'
+    import type { BoardCard, BoardItem, RequestStage } from '#shared/types/requests'
+    import type { Position } from '@crumbleerp/flow'
+    import { stages, transitions } from '#shared/types/requests'
 
-    const contacts = [
-        { key: 'email', label: 'email', icon: 'mingcute:mail-line' },
-        { key: 'phone', label: 'phone number', icon: 'mingcute:phone-line' },
-        { key: 'telegram', label: 'Telegram', icon: 'mingcute:send-plane-line' },
-    ] as const
-    const state = ref<{ page: number, query?: string }>({ page: 1 })
+    const toast = useToast()
+    const labels = { queue: 'Queue', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected' }
+    const colors = { queue: 'text-muted', processing: 'text-primary', accepted: 'text-success', rejected: 'text-error' }
+    const state = ref<{
+        query?: string
+        moving?: string
+        drag?: BoardCard
+        target?: { stage: RequestStage, anchor?: string, after?: boolean }
+    }>({})
     const search = refDebounced(computed<string | undefined>(() => {
-        const query = state.value.query?.trim()
-        return query?.length ? query : undefined
+        const value = state.value.query?.trim()
+        return value?.length ? value : undefined
     }), 300)
     const { data, pending, error, refresh } = await useFetch('/api/admin/requests', {
-        query: { page: toRef(state.value, 'page'), search }, retry: 0, cache: 'no-store',
+        query: { search }, retry: 0, cache: 'no-store',
     })
 
-    function changePage(delta: number) {
-        state.value.page += delta
+    const methods = {
+        async move(card: BoardCard, stage: RequestStage, position?: Position) {
+            if (state.value.moving) return
+            state.value.moving = card.id
+            try {
+                await $fetch('/api/admin/requests', {
+                    method: 'PATCH', body: { id: card.id, version: card.version, stage, position }, retry: 0,
+                })
+                toast.add({ title: card.stage === stage ? 'Order saved' : `Moved to ${labels[stage]}`, duration: 1600 })
+            } catch (err) {
+                const status = (err as { statusCode?: number }).statusCode
+                const title = status === 409 ? 'Request changed. Check the latest order.' : status === 403 ? 'Move not permitted' : 'Could not move request'
+                toast.add({ title, color: 'error' })
+            } finally {
+                await refresh()
+                state.value.moving = undefined
+            }
+        },
+        reorder(items: BoardItem[], index: number, delta: number) {
+            const anchor = items[index + delta]?.card.placement
+            const card = items[index]?.card
+            if (anchor && card) void methods.move(card, card.stage, delta > 0 ? { after: anchor } : { before: anchor })
+        },
+        allowed(stage: RequestStage) {
+            const from = state.value.drag?.stage
+            return !from || from === stage || transitions[from].includes(stage)
+        },
+        drag: {
+            start(event: DragEvent, card: BoardCard) {
+                if (!event.dataTransfer || state.value.moving) return
+                event.dataTransfer.effectAllowed = 'move'
+                event.dataTransfer.setData('text/plain', card.id)
+                state.value.drag = card
+            },
+            over(event: DragEvent, stage: RequestStage) {
+                const card = state.value.drag
+                if (!card || !methods.allowed(stage)) return
+                const element = (event.target as HTMLElement).closest<HTMLElement>('[data-placement]')
+                const anchor = element?.dataset.placement
+                if (anchor === card.placement) {
+                    state.value.target = undefined
+                    return
+                }
+                event.preventDefault()
+                const rect = element?.getBoundingClientRect()
+                const after = rect && event.clientY > rect.top + rect.height / 2
+                state.value.target = { stage, anchor, after: after ? true : undefined }
+            },
+            end() {
+                state.value.drag = undefined
+                state.value.target = undefined
+            },
+            drop(stage: RequestStage) {
+                const { drag, target } = state.value
+                methods.drag.end()
+                if (!drag || target?.stage !== stage) return
+                const anchor = target.anchor
+                void methods.move(drag, stage, !anchor ? { edge: 'last' } : target.after ? { after: anchor } : { before: anchor })
+            },
+        },
     }
+    const columns = computed<{ stage: RequestStage, items: BoardItem[] }[]>(() => stages.map(stage => ({
+        stage, items: data.value?.items.filter(item => item.card.stage === stage) ?? [],
+    })))
 
-    watch(data, (result, _, cleanup) => {
-        if (result?.workflow !== 'ready' || !result.items.some(item => !item.card)) return
-        const timer = setInterval(() => {
-            if (!pending.value && !document.hidden) void refresh()
-        }, 15000)
-        cleanup(() => clearInterval(timer))
-    }, { immediate: true })
-    watch(search, () => { state.value.page = 1 }, { flush: 'sync' })
+    useIntervalFn(() => {
+        if (!document.hidden && !state.value.drag && !state.value.moving && !pending.value) void refresh()
+    }, 30000)
 </script>
 
 <template>
-    <AdminList title="Requests" subtitle="Contact requests from the assistant" :count="data?.total" :pending="pending" :failed="error?.statusCode" :empty="!data?.items.length ? search ? 'No results found' : 'No requests yet' : undefined" @refresh="refresh()">
+    <AdminList board title="Requests" subtitle="Contact requests from the assistant" :count="data?.total" :pending="pending" :failed="error?.statusCode" :empty="!data && pending ? 'Loading…' : undefined" @refresh="refresh()">
         <template #toolbar>
             <AdminSearch v-model="state.query" placeholder="Search requests"/>
-            <div v-if="state.page > 1 || data?.hasMore" class="ml-auto flex items-center gap-1 xl:ml-0">
-                <NuxtButton :disabled="pending || state.page === 1" variant="ghost" icon="mingcute:left-line" aria-label="Previous page" @click="changePage(-1)"/>
-                <span class="text-xs tabular-nums">{{ state.page }}</span>
-                <NuxtButton :disabled="pending || !data?.hasMore" variant="ghost" icon="mingcute:right-line" aria-label="Next page" @click="changePage(1)"/>
-            </div>
         </template>
-        <template #reset>
-            <NuxtButton v-if="search" variant="outline" @click="state.query = undefined">Reset search</NuxtButton>
-        </template>
-        <p v-if="data?.workflow === 'offline'" role="status" class="border-b border-default p-3 text-xs text-muted">Flow is unavailable. Stage changes are paused.</p>
-        <div class="divide-y divide-default">
-            <article v-for="(item, index) in data?.items" :key="item.card?.id ?? index" class="admin-row flex items-start gap-2 p-3 wrap-anywhere sm:gap-4 sm:p-5">
-                <AdminAvatar :seed="item.fields.email || item.fields.telegram || item.fields.phone || item.fields.name || String(index)" class="max-sm:size-6"/>
-                <div class="min-w-0 flex-1 space-y-2">
-                    <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <strong class="font-semibold">{{ item.fields.name || 'Unnamed contact' }}</strong>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-                            <span v-if="item.updates">Updates · {{ item.updates }}</span>
-                            <time v-if="item.updatedAt" :datetime="item.updatedAt" class="tabular-nums">{{ new Date(item.updatedAt).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) }}</time>
-                            <span v-else>No date</span>
-                        </div>
-                    </header>
-                    <p v-if="item.fields.message" class="max-w-3xl leading-6 whitespace-pre-wrap text-default/85">{{ item.fields.message }}</p>
-                    <div class="flex flex-wrap gap-x-5">
-                        <template v-for="contact in contacts" :key="contact.key">
-                            <AdminCopy v-if="item.fields[contact.key]" :value="item.fields[contact.key]!" :label="`Copy ${contact.label}`" class="text-xs">
-                                <NuxtIcon :name="contact.icon" class="size-4 shrink-0 text-primary"/>
-                                <span class="text-left">{{ item.fields[contact.key] }}</span>
-                            </AdminCopy>
-                        </template>
-                        <span v-if="!contacts.some(contact => item.fields[contact.key])" class="text-xs text-muted">No contact details</span>
-                    </div>
-                    <AdminRequestStage v-if="item.card" :card="item.card" @refresh="refresh()"/>
-                    <p v-else-if="data?.workflow === 'ready'" class="text-xs text-muted">Syncing with Flow…</p>
+        <div class="flex h-full snap-x snap-mandatory gap-2 2xl:gap-3 overflow-x-auto">
+            <section v-for="{ stage, items } in columns" :key="stage" :aria-label="labels[stage]" class="flex min-w-60 flex-1 snap-start flex-col border bg-elevated transition-colors max-sm:min-w-11/12" :class="[state.target?.stage === stage ? 'border-primary bg-primary/5' : 'border-default', !methods.allowed(stage) && 'opacity-40']" @dragover="methods.drag.over($event, stage)" @drop.prevent="methods.drag.drop(stage)">
+                <header class="flex min-h-12 items-center gap-2.5 border-b border-default px-3">
+                    <span class="size-2 bg-current" :class="colors[stage]"/>
+                    <h2 class="text-sm! font-semibold">{{ labels[stage] }}</h2>
+                    <span class="ml-auto text-xs text-muted tabular-nums">{{ items.length }}</span>
+                </header>
+                <div class="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
+                    <AdminRequest v-for="(item, index) in items" :key="item.card.id" :item="item" :first="!index" :last="index === items.length - 1" :data-placement="item.card.placement" :busy="state.moving === item.card.id" :disabled="!!state.moving" :class="[state.drag?.id === item.card.id && 'opacity-40', state.target?.anchor === item.card.placement && (state.target.after ? 'border-b-2 border-b-primary' : 'border-t-2 border-t-primary')]" @move="methods.move(item.card, $event)" @reorder="methods.reorder(items, index, $event)" @dragstart="methods.drag.start($event, item.card)" @dragend="methods.drag.end"/>
+                    <p v-if="!items.length" class="border border-dashed border-default px-2 py-6 text-center text-xs text-muted">{{ state.drag && methods.allowed(stage) ? 'Drop here' : search ? 'No matches' : 'No requests' }}</p>
                 </div>
-            </article>
+            </section>
         </div>
     </AdminList>
 </template>

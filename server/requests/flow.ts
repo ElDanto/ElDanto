@@ -2,14 +2,11 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createClient } from '@crumbleerp/flow'
 import { z } from 'zod'
-import { stages } from '../../shared/types/requests'
-import type { RequestCard } from '../../shared/types/requests'
 import type { requests } from '../db/schema'
 import type { Client } from '@crumbleerp/flow'
 
 type Row = typeof requests.$inferSelect
 const session = z.object({ secret: z.string().min(1) })
-const card = z.object({ id: z.uuid(), version: z.number().int().positive(), stage: z.enum(stages) })
 const clients = new Map<string, { endpoint: string, secret: string, client: Client }>()
 
 export async function connectFlow(endpoint: string, path: string): Promise<Client> {
@@ -43,16 +40,4 @@ export async function syncCard(client: Client, row: Row): Promise<void> {
     } else if (Number(current.fields.updates) < row.updates) {
         await client.record(current.id, current.version).pipeline('requests').edit(fields)
     }
-}
-
-export async function readCards(client: Client, rows: Pick<Row, 'sessionId' | 'updates'>[]): Promise<Map<string, RequestCard>> {
-    const keys = new Map(rows.map(row => [source(row.sessionId), row]))
-    const cards = new Map<string, RequestCard>()
-    if (!keys.size) return cards
-    const items = await client.records('requests').where('source', 'in', [...keys.keys()]).get()
-    for (const item of items) {
-        const row = keys.get(String(item.fields.source))
-        if (row && row.updates === item.fields.updates) cards.set(row.sessionId, card.parse(item))
-    }
-    return cards
 }

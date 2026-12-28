@@ -65,3 +65,13 @@ To use this stack with Nuxt before cleanup, configure `NUXT_DATABASE_URL`,
 `NUXT_FLOW_ENDPOINT=http://127.0.0.1:58831/graphql` and `NUXT_FLOW_SESSION`
 with the full path of the copied file. Run `pnpm db:up` and `pnpm dev`.
 Copy the file again when the session expires.
+
+## Requests board
+
+The four columns show the records visible to the signed-in operator.
+Drag a card to Processing, then to Accepted or Rejected. Drop above or
+below another card to choose the position. The stage actions and up/down
+buttons support keyboard and touch. Flow checks the transition and record
+version on every move. A conflict refreshes the board without replaying
+the decision. The board refreshes every 30 seconds while visible and idle.
+Search covers names, contact details and messages across all stages.

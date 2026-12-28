@@ -1,7 +1,7 @@
 <script setup lang="ts">
     import { useAdminStore } from '~/stores/admin'
 
-    const props = defineProps<{ title: string, subtitle: string, pending: boolean, failed?: number, count?: number, empty?: string }>()
+    const props = defineProps<{ title: string, subtitle: string, pending: boolean, failed?: number, count?: number, empty?: string, board?: boolean }>()
     const emit = defineEmits<{ refresh: [] }>()
     const admin = useAdminStore()
 
@@ -26,7 +26,7 @@
 </script>
 
 <template>
-    <div class="mx-auto w-full max-w-screen-2xl px-4 pb-8 md:px-6 xl:px-10">
+    <div class="mx-auto w-full px-4 pb-8 md:px-6" :class="board ? 'flex min-h-0 flex-1 flex-col 2xl:px-10' : 'max-w-screen-2xl xl:px-10'">
         <header class="flex flex-col gap-5 py-5 sm:py-6 xl:flex-row xl:items-center xl:justify-between xl:py-8">
             <div class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-3">
@@ -43,13 +43,13 @@
                 </button>
             </div>
         </header>
-        <div class="border border-default" :aria-busy="pending">
+        <div :class="board ? 'min-h-0 flex-1 overflow-auto' : 'border border-default'" :aria-busy="pending">
             <div v-if="failed" role="alert" class="flex flex-col items-center gap-3 py-12 text-center">
                 <NuxtIcon name="mingcute:refresh-2-line" class="size-6 text-muted"/>
-                <p>{{ failed === 503 ? 'Request storage is unavailable' : 'Could not load data' }}</p>
+                <p>{{ board && failed === 403 ? 'Board access denied' : failed === 503 ? 'Request storage is unavailable' : 'Could not load data' }}</p>
                 <NuxtButton variant="outline" @click="refresh">Try again</NuxtButton>
             </div>
-            <div v-else-if="empty || (pending && !state.refreshing)" role="status" class="flex flex-col items-center gap-3 py-12 text-muted">
+            <div v-else-if="empty || (pending && !state.refreshing && !board)" role="status" class="flex flex-col items-center gap-3 py-12 text-muted">
                 <NuxtIcon v-if="!pending" name="mingcute:search-line" class="size-6"/>
                 <p>{{ pending ? 'Loading…' : empty }}</p>
                 <slot v-if="!pending" name="reset"/>
