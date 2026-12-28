@@ -24,8 +24,9 @@ export const useLibreoffice = (): { convert: (docx: Buffer, format: 'pdf' | 'png
                     '--convert-to', format, '--outdir', work, input,
                 ], { timeout: 90_000 })
                 return await fs.readFile(path.join(work, `cv.${format}`))
-            } catch (error: any) {
-                throw createError({ status: 500, message: `${format.toUpperCase()} conversion failed: ${[error?.stderr, error?.message].find(Boolean) ?? error}` })
+            } catch (error) {
+                const stderr = error instanceof Error && 'stderr' in error ? error.stderr : undefined
+                throw createError({ status: 500, message: `${format.toUpperCase()} conversion failed: ${stderr ?? (error instanceof Error ? error.message : error)}` })
             } finally {
                 await fs.rm(work, { recursive: true, force: true })
             }
