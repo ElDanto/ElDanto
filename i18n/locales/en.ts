@@ -47,6 +47,7 @@ export default {
         web: 'Web',
     },
     labels: {
+        vitals: 'Core Web Vitals since page load. A dash means the measurement is pending or unsupported.',
         download_cv: 'Download CV',
         inn: 'INN', ogrn: 'OGRNIP',
         this_project_on_github: 'this project on github',

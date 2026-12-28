@@ -48,6 +48,7 @@ export default {
         web: 'Web',
     },
     labels: {
+        vitals: 'Core Web Vitals с момента загрузки страницы. Прочерк означает, что замера пока нет или браузер его не поддерживает.',
         download_cv: 'Скачать резюме',
         inn: 'ИНН', ogrn: 'ОГРНИП',
         this_project_on_github: 'этот проект на github',
