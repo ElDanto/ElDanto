@@ -13,6 +13,7 @@
     const links = [
         { path: '/admin', label: 'Users', slug: 'users', icon: 'mingcute:group-line' },
         { path: '/admin/content', label: 'Content', slug: 'content', icon: 'mingcute:folder-open-line' },
+        { path: '/admin/requests', label: 'Requests', slug: 'requests', icon: 'mingcute:inbox-line' },
     ]
 
     const active = computed<(typeof links)[number]>(() => links.find(link => link.path === route.path) ?? links[0]!)
