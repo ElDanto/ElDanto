@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { DefaultHighlightLangs } from '@nuxtjs/mdc'
 import tailwindcss from '@tailwindcss/vite'
 const satoriRequire = createRequire(createRequire(import.meta.url).resolve('satori'))
 
@@ -154,6 +155,7 @@ export default defineNuxtConfig({
         domains: imageDomains,
     },
     mdc: {
+        highlight: { langs: [...DefaultHighlightLangs, 'graphql'] },
         headings: {
             anchorLinks: false
         }
