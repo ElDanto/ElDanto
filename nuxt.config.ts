@@ -39,6 +39,7 @@ export default defineNuxtConfig({
         }
     },
     routeRules: {
+        '/api/admin/**': { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
         // Page middleware caches the complete HTML so hydration does not depend on _payload.json.
         '/**': {
             headers: {
@@ -159,6 +160,7 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         databaseUrl: '',
+        adminCmsUrl: 'http://clarity:3000/content',
         github: { token: '' },
         requests: { email: { host: '', port: 465, user: '', password: '', from: '', to: [] as string[] } },
         hcaptcha: { secret: '' },
@@ -215,6 +217,7 @@ export default defineNuxtConfig({
     },
     $development: {
         runtimeConfig: {
+            adminCmsUrl: '',
             ai: { secret: 'dev-mcp-secret' },
             searxng: { url: 'http://127.0.0.1:8890' },
         },

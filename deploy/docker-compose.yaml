@@ -49,6 +49,11 @@ services:
       traefik.http.routers.cv.middlewares: cv-compress
       traefik.http.middlewares.cv-compress.compress.encodings: "br,gzip,zstd"
       traefik.http.middlewares.cv-compress.compress.excludedcontenttypes: "text/event-stream,image/webp,image/png,image/jpeg,application/pdf"
+      traefik.http.routers.cv-auth.rule: Host(`cv.xlsft.com`) && PathPrefix(`/content/api/auth/`)
+      traefik.http.routers.cv-auth.priority: "110"
+      traefik.http.routers.cv-auth.entrypoints: websecure
+      traefik.http.routers.cv-auth.tls.certresolver: letsencrypt
+      traefik.http.routers.cv-auth.service: cv
       traefik.http.routers.cv.priority: "10"
       traefik.http.routers.cv.entrypoints: websecure
       traefik.http.routers.cv.tls.certresolver: letsencrypt
