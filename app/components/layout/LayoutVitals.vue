@@ -28,10 +28,8 @@
             <span v-if="index" aria-hidden="true">/</span>
             <span class="inline-flex items-center gap-ch">
                 {{ metric }}
-                <span class="inline-flex min-w-11 justify-center">
-                    <span v-if="state[metric]">{{ state[metric] }}</span>
-                    <span v-else role="status" :aria-label="t('labels.measuring')" class="size-3 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"/>
-                </span>
+                <span v-if="state[metric]">{{ state[metric] }}</span>
+                <span v-else role="status" :aria-label="t('labels.measuring')" class="size-3 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"/>
             </span>
         </template>
     </div>
