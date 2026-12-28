@@ -9,7 +9,6 @@ interface ProfileData {
     summary: { title: string, description: string, content: string, image: string, status: string }
     skills: { type: string, name: string, priority?: number }[]
     experience: { name: string, positions: { duration: { from: string, to?: string } }[] }[]
-    links: Record<string, { label: string, to: string } | null>
 }
 
 // цвета тем из app/assets/css/theme.css (tailwind v4 палитра в hex)
@@ -70,11 +69,6 @@ export default defineCachedBinaryHandler(async (event) => {
             "name": name[$locale],
             "positions": positions[]{ duration } | order(duration.from desc),
         } | order(positions[0].duration.from desc),
-        "links": {
-            "hh": *[_type == "link" && id == "hh"][0] { "label": label[$locale], to },
-            "github": *[_type == "link" && id == "github"][0] { "label": label[$locale], to },
-            "linkedin": *[_type == "link" && id == "linkedin"][0] { "label": label[$locale], to },
-        },
     }`, { locale }))
 
     const t = locales[locale as keyof typeof locales]
@@ -97,8 +91,6 @@ export default defineCachedBinaryHandler(async (event) => {
     const host = experience.filter(company => company.positions?.some(position => !position.duration?.to)).map(company => company.name).join(', ')
     const from = experience.at(-1)?.positions?.at(-1)?.duration?.from
     const uptime = from ? useExperience(event, from, experience.at(0)?.positions?.at(0)?.duration?.to).duration() : ''
-
-    const links = Object.values(data.links ?? {}).filter(link => !!link?.to) as { label: string, to: string }[]
 
     const content = summary.content?.trim() || ''
     const heading = content.match(/^# +([^\n]+)(?:\n|$)/)
@@ -123,7 +115,6 @@ export default defineCachedBinaryHandler(async (event) => {
         shell && { key: t.profile.shell, value: esc(shell), icon: icons.shell },
         summary.status && { key: t.profile.status, value: esc(summary.status), icon: icons.status },
         config.site.url && { key: t.profile.web, value: esc(bareUrl(config.site.url)), icon: icons.web },
-        links.length && { key: t.profile.links, value: `<span style="color:${c.comment}">${links.map(link => esc(link.label.toLowerCase())).join(', ')}</span>`, icon: icons.links },
     ].filter(Boolean) as { key: string, value: string, icon: string }[]
     const keyWidth = Math.max(...rows.map(row => row.key.length)) * font.row * 0.586
 
@@ -229,7 +220,7 @@ export default defineCachedBinaryHandler(async (event) => {
     getKey: (event) => {
         const query = getQuery(event)
         return [
-            'og:v3',
+            'og:v4',
             getRouterParam(event, 'locale') ?? 'unknown',
             getRouterParam(event, 'theme') ?? 'unknown',
             getRouterParam(event, 'slug') ?? 'unknown',
