@@ -10,7 +10,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 
 COPY . .
 ENV NODE_OPTIONS="--max-old-space-size=8192"
-RUN pnpm run build
+RUN pnpm --config.verify-deps-before-run=false run build
 
 FROM node:24-alpine AS runtime
 
