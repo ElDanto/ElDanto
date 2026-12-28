@@ -18,10 +18,11 @@ export const useLibreoffice = (): { convert: (docx: Buffer, format: 'pdf' | 'png
             try {
                 const input = path.join(work, 'cv.docx')
                 await fs.writeFile(input, docx)
+                const filter = format === 'pdf' ? 'pdf:writer_pdf_Export:{"UseTaggedPDF":{"type":"boolean","value":"true"}}' : format
                 await run(bin, [
                     `-env:UserInstallation=file://${profile}`,
                     '--headless', '--norestore', '--nologo',
-                    '--convert-to', format, '--outdir', work, input,
+                    '--convert-to', filter, '--outdir', work, input,
                 ], { timeout: 90_000 })
                 return await fs.readFile(path.join(work, `cv.${format}`))
             } catch (error) {
