@@ -144,10 +144,6 @@
                         <dt :class="key">tags</dt>
                         <dd :class="value"><CommonHighlight :text="`\0c[${tags.map((tag) => `\0s${tag}`).join('\0c, ')}\0c]`"/></dd>
                     </div>
-                    <div v-if="data?.stack" :class="pair">
-                        <dt :class="key">stack</dt>
-                        <dd :class="value">{{ data?.stack }} <a href="#stack" class="terminal-link ml-ch">[+] stack.tsv</a></dd>
-                    </div>
                 </dl>
             </div>
         </div>
