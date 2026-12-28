@@ -47,7 +47,8 @@ export default {
         web: 'Web',
     },
     labels: {
-        vitals: 'Core Web Vitals since page load. An ellipsis means pending. INP needs a click, tap or key press. A dash means the browser does not support the measurement.',
+        vitals: 'Core Web Vitals since page load. INP needs a click, tap or key press. A dash means the browser does not support the measurement.',
+        measuring: 'Waiting for measurement',
         download_cv: 'Download CV',
         inn: 'INN', ogrn: 'OGRNIP',
         this_project_on_github: 'this project on github',
