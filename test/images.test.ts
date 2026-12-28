@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { imagePaths } from '../server/lib/images'
+import { videoPoster } from '../shared/utils/images'
 
 const domains = ['cdn.example']
 const base = 'https://cdn.example/assets/'
@@ -43,6 +44,10 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     expect([...paths].every(path => path.includes(base))).toBe(true)
 })
 
+it('sizes desktop video posters to cover the full project width', () => {
+    expect(videoPoster.props.sizes).toBe('400px sm:640px md:768px lg:1280px')
+})
+
 it('warms only still previews for CMS videos', () => {
     const banner = `${base}banner.webp`
     const shot = `${base}shot.webp`
@@ -52,7 +57,7 @@ it('warms only still previews for CMS videos', () => {
     }, domains)
     expect([...paths].some(path => path.includes('.mp4') || path.includes('s_1024x480'))).toBe(false)
     for (const src of [banner, shot]) {
-        for (const width of [400, 640, 768, 800, 1000, 1280, 1536, 2000]) {
+        for (const width of [400, 640, 768, 800, 1280, 1536, 2560]) {
             expect(paths.has(`/_ipx/w_${width}&f_webp&q_75/${src}`)).toBe(true)
         }
     }
