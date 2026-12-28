@@ -1,11 +1,18 @@
-/**
- * Резюме (md, docx, pdf) кэшируются на 3 дня, но после перезапуска контейнера должны собираться заново:
- * свежий деплой или правки в CMS подхватываются рестартом. In-memory кэш умирает вместе с процессом сам,
- * а `cache:binary` при REDIS_URL живёт в Redis — его ключи резюме чистим на старте.
- * Плагин идёт после redis-cache.ts (по алфавиту), поэтому Redis к этому моменту уже смонтирован.
- */
+import cluster from 'node:cluster'
+import fsDriver from 'unstorage/drivers/fs'
+
 export default defineNitroPlugin(async () => {
-    const storage = useStorage('cache:binary')
-    const keys = await storage.getKeys().catch(() => [] as string[])
-    await Promise.all(keys.filter(key => /^cv-(docx|pdf|png):/.test(key)).map(key => storage.removeItem(key).catch(() => undefined)))
+    const { redis } = useRuntimeConfig()
+    if (import.meta.dev && redis.url) return
+    if (!import.meta.dev && !redis.url) {
+        useStorage().mount('cache:binary:cv', fsDriver({ base: './.data/cv' }))
+    }
+    if (!import.meta.dev && cluster.worker?.id !== 1) return
+    const storage = useStorage('cache:binary:cv')
+    try {
+        const keys = await storage.getKeys()
+        await Promise.all(keys.map(key => storage.removeItem(key)))
+    } catch (error) {
+        console.warn('[warmup] CV cache reset failed', error)
+    }
 })

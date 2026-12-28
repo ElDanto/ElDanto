@@ -167,7 +167,7 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 
 // --- сборка ---
 
-export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
+export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cached: () => Promise<Buffer> } => {
     const fonts = useFonts()
 
     async function build(): Promise<Buffer> {
@@ -372,5 +372,13 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
         ])
     }
 
-    return { build }
+    async function cached(): Promise<Buffer> {
+        const locale = getRouterParam(event, 'locale')
+        if (!useRuntimeConfig().public.locales.includes(locale ?? '')) throw createError({ status: 400, message: 'Invalid locale' })
+        const response = await useNitroApp().localFetch(`/api/public/${locale}/cv.docx`)
+        if (!response.ok) throw createError({ status: response.status, message: 'DOCX generation failed' })
+        return Buffer.from(await response.arrayBuffer())
+    }
+
+    return { build, cached }
 }

@@ -1,8 +1,8 @@
 export default defineCachedBinaryHandler(async (event) => {
-    const png = await useLibreoffice().convert(await useCvDocx(event).build(), 'png')
+    const png = await useLibreoffice().convert(await useCvDocx(event).cached(), 'png')
     setHeader(event, 'Content-Type', 'image/png')
     return png
 }, {
     maxAge: useRuntimeConfig().cache.cv,
-    getKey: (event) => `cv-png:${getRouterParam(event, 'locale') ?? 'unknown'}`,
+    getKey: (event) => `cv:png:${getRouterParam(event, 'locale') ?? 'unknown'}`,
 })

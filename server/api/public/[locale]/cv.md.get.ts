@@ -1,7 +1,7 @@
 import { groq } from '@crumbleerp/clarity'
 import t from '~~/i18n/locales'
 
-export default defineCachedEventHandler(async (event) => {
+export default defineCachedBinaryHandler(async (event) => {
     const locale = getRouterParam(event, 'locale') as keyof typeof t
     const client = useClarity()
     const data = await client.fetch<IndexQuery>(groq`{
@@ -80,7 +80,5 @@ export default defineCachedEventHandler(async (event) => {
     `.trim().replaceAll('    ', '').replaceAll('\n\n\n', '\n\n').replaceAll('\n\n\n\n', '\n\n')
 }, {
     maxAge: useRuntimeConfig().cache.cv,
-    group: 'cv',
-    name: 'md',
-    getKey: (event) => getRouterParam(event, 'locale') ?? 'unknown'
+    getKey: (event) => `cv:md:${getRouterParam(event, 'locale') ?? 'unknown'}`,
 })
