@@ -42,3 +42,14 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     expect([...paths].filter(path => path.includes('fit_cover'))).toEqual([`/_ipx/f_webp&q_55&fit_cover&s_128x88/${gif}`])
     expect([...paths].every(path => path.includes(base))).toBe(true)
 })
+
+it('warms only still previews for GIFs with local video equivalents', () => {
+    const banner = `${base}1797728075608-tv0tr5b.gif`
+    const shot = `${base}1797728666276-2qz4zry.gif`
+    const paths = imagePaths({
+        companies: [],
+        projects: [{ banner: { dark: banner }, images: [shot] }],
+    }, domains)
+    expect([...paths].some(path => path.includes(banner) || path.includes('/f_gif/'))).toBe(false)
+    expect(paths.has(`/_ipx/w_160&f_webp&q_55/${shot}`)).toBe(true)
+})

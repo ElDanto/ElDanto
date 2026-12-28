@@ -17,6 +17,7 @@
         if (step > state.value.visible && !state.value.loaded.includes(step)) state.value.loaded.push(step)
     }
 
+    const animation = computed<ReturnType<typeof animationFor>>(() => animationFor(props.src))
     const sources = computed<string[]>(() => galleryLayers(props.src).map(layer => image(props.src, layer)))
 
     watch(() => props.src, () => { state.value = { loaded: [0], visible: 0 } })
@@ -28,7 +29,8 @@
 </script>
 
 <template>
-    <span role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
+    <CommonVideo v-if="animation" v-bind="animation" :alt="props.alt" class="size-full object-contain"/>
+    <span v-else role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
         <img
             v-for="(src, step) in sources"
             :key="src"

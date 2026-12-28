@@ -1,5 +1,6 @@
 import { operationsGenerator } from '@nuxt/image/runtime/providers/ipx'
-import { bannerImage, galleryLayers, screenshotImage } from '../../shared/utils/images'
+import { animationFor } from '../../shared/utils/animation'
+import { bannerImage, galleryLayers, screenshotImage, thumbnailImage } from '../../shared/utils/images'
 
 interface Themes { dark?: string, light?: string }
 
@@ -37,6 +38,7 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
         const banners = variants(project.banner)
         const animated = banners.some(src => src.endsWith('.gif'))
         for (const src of banners) {
+            if (animationFor(src)) continue
             if (animated) add(src, { format: 'gif' })
             else for (const options of bannerImage.variants) add(src, options)
         }
@@ -48,8 +50,11 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
     for (const project of catalog.projects) {
         for (const src of project.images ?? []) {
             if (!src) continue
-            for (const options of galleryLayers(src)) add(src, options)
-            for (const options of screenshotImage.variants) add(src, options)
+            if (animationFor(src)) add(src, thumbnailImage)
+            else {
+                for (const options of galleryLayers(src)) add(src, options)
+                for (const options of screenshotImage.variants) add(src, options)
+            }
             add(src, { height: 224, format: 'webp' })
         }
     }

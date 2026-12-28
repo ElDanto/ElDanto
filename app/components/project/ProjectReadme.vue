@@ -29,7 +29,10 @@
 
     const thumbnail = data.value?.thumbnail
     const src = thumbnail?.[theme.value] ?? thumbnail?.dark ?? thumbnail?.light
-    if (src && (import.meta.server || !nuxtApp.isHydrating)) {
+    const animation = animationFor(src)
+    if (animation) {
+        useHead({ link: [{ rel: 'preload', as: 'image', href: animation.poster, fetchpriority: 'high' }] })
+    } else if (src && (import.meta.server || !nuxtApp.isHydrating)) {
         const { sizes, densities, format, quality } = cover.value
         // IPX serializes modifiers in insertion order. Match NuxtImg's width-first URL.
         const candidate = image.getSizes(src, { sizes, densities, modifiers: { width: undefined, format, quality } })
@@ -58,7 +61,15 @@
     <LayoutSection v-if="data" name="readme" :contact="false" :title="`\0d{/${locale}#projects}~/projects/${data.id} \0p$ \0ocat \0sreadme.md`" class="border-t-0!">
 
         <div v-if="data.thumbnail?.dark || data.thumbnail?.light" class="relative border-b border-default">
+            <CommonVideo
+                v-if="animation"
+                v-bind="animation"
+                :alt="data.name"
+                :style="{ aspectRatio: ratio }"
+                class="block h-auto w-full bg-default"
+            />
             <CommonImage
+                v-else
                 :src="data.thumbnail"
                 :alt="data.name"
                 v-bind="cover"
