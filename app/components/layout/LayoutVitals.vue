@@ -1,7 +1,15 @@
 <script setup lang="ts">
-    const { t } = useI18n()
+    import { formatDuration, formatLayoutShift } from '~/lib/vitals'
+
+    const { t, locale } = useI18n()
     const metrics = ['LCP', 'INP', 'CLS'] as const
-    const state = useState<Partial<Record<typeof metrics[number], string>>>('web-vitals', () => ({}))
+    const state = useState<Partial<Record<typeof metrics[number], number | '—'>>>('web-vitals', () => ({}))
+
+    function display(metric: typeof metrics[number]): string | undefined {
+        const value = state.value[metric]
+        if (typeof value !== 'number') return value
+        return metric === 'CLS' ? formatLayoutShift(value, locale.value) : formatDuration(value, locale.value)
+    }
 
     onMounted(() => callOnce('observe-web-vitals', async () => {
         const types = window.PerformanceObserver?.supportedEntryTypes ?? []
@@ -16,9 +24,9 @@
 
         const { onLCP, onINP, onCLS } = await import('web-vitals')
         const options = { reportAllChanges: true }
-        onLCP(({ value }) => { state.value.LCP = `${(value / 1000).toFixed(2)} s` }, options)
-        onINP(({ value }) => { state.value.INP = `${Math.round(value)} ms` }, { ...options, durationThreshold: 16 })
-        onCLS(({ value }) => { state.value.CLS = value.toFixed(3) }, options)
+        onLCP(({ value }) => { state.value.LCP = value }, options)
+        onINP(({ value }) => { state.value.INP = value }, { ...options, durationThreshold: 16 })
+        onCLS(({ value }) => { state.value.CLS = value }, options)
     }))
 </script>
 
@@ -28,7 +36,7 @@
             <span v-if="index" aria-hidden="true">/</span>
             <span class="inline-flex items-center gap-ch">
                 {{ metric }}
-                <span v-if="state[metric]">{{ state[metric] }}</span>
+                <span v-if="state[metric] !== undefined">{{ display(metric) }}</span>
                 <span v-else role="status" :aria-label="t('labels.measuring')" class="size-3 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"/>
             </span>
         </template>
