@@ -19,6 +19,13 @@
         state.value.page += delta
     }
 
+    watch(data, (result, _, cleanup) => {
+        if (result?.workflow !== 'ready' || !result.items.some(item => !item.card)) return
+        const timer = setInterval(() => {
+            if (!pending.value && !document.hidden) void refresh()
+        }, 15000)
+        cleanup(() => clearInterval(timer))
+    }, { immediate: true })
     watch(search, () => { state.value.page = 1 }, { flush: 'sync' })
 </script>
 
@@ -35,8 +42,9 @@
         <template #reset>
             <NuxtButton v-if="search" variant="outline" @click="state.query = undefined">Reset search</NuxtButton>
         </template>
+        <p v-if="data?.workflow === 'offline'" role="status" class="border-b border-default p-3 text-xs text-muted">Flow is unavailable. Stage changes are paused.</p>
         <div class="divide-y divide-default">
-            <article v-for="(item, index) in data?.items" :key="index" class="admin-row flex items-start gap-2 p-3 wrap-anywhere sm:gap-4 sm:p-5">
+            <article v-for="(item, index) in data?.items" :key="item.card?.id ?? index" class="admin-row flex items-start gap-2 p-3 wrap-anywhere sm:gap-4 sm:p-5">
                 <AdminAvatar :seed="item.fields.email || item.fields.telegram || item.fields.phone || item.fields.name || String(index)" class="max-sm:size-6"/>
                 <div class="min-w-0 flex-1 space-y-2">
                     <header class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -57,6 +65,8 @@
                         </template>
                         <span v-if="!contacts.some(contact => item.fields[contact.key])" class="text-xs text-muted">No contact details</span>
                     </div>
+                    <AdminRequestStage v-if="item.card" :card="item.card" @refresh="refresh()"/>
+                    <p v-else-if="data?.workflow === 'ready'" class="text-xs text-muted">Syncing with Flow…</p>
                 </div>
             </article>
         </div>
