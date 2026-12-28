@@ -99,7 +99,9 @@ export default defineNuxtConfig({
             for (const [id, chunk] of Object.entries(manifest)) {
                 if (id.endsWith('assistant/Assistant.vue')) chunk.prefetch = false
                 // SSR includes icon CSS. Only fetch Iconify when a new icon is mounted.
-                if (id.endsWith('@nuxt/icon/dist/runtime/components/css-runtime.js')) chunk.prefetch = false
+                if (chunk.dynamicImports) {
+                    chunk.dynamicImports = chunk.dynamicImports.filter(dep => !dep.includes('@nuxt/icon/dist/runtime/components/'))
+                }
             }
         },
         ready(nuxt) {
