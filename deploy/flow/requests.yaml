@@ -36,8 +36,20 @@ boards:
 roles:
   inbox:
     boards:
-      requests: [view, create, edit, move]
+      requests: [view, create, edit]
     records:
       request:
         view: [source, name, email, phone, telegram, message, updates, received, revised]
         edit: [source, name, email, phone, telegram, message, updates, received, revised]
+  operator:
+    boards:
+      requests: [view, move]
+    records:
+      request:
+        view: [source, name, email, phone, telegram, message, updates, received, revised]
+
+services:
+  clarity:
+    roles: [operator]
+    default: operator
+    ttl: 15m

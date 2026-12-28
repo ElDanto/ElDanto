@@ -10,17 +10,22 @@ import type { Client } from '@crumbleerp/flow'
 type Row = typeof requests.$inferSelect
 const session = z.object({ secret: z.string().min(1) })
 const card = z.object({ id: z.uuid(), version: z.number().int().positive(), stage: z.enum(stages) })
-let cached: { endpoint: string, secret: string, client: Client } | undefined
+const clients = new Map<string, { endpoint: string, secret: string, client: Client }>()
 
 export async function connectFlow(endpoint: string, path: string): Promise<Client> {
     const { secret } = session.parse(JSON.parse(await readFile(path, 'utf8')))
+    const cached = clients.get(path)
     if (cached?.endpoint === endpoint && cached.secret === secret) return cached.client
-    const client = createClient({
+    const client = flowClient(endpoint, secret)
+    clients.set(path, { endpoint, secret, client })
+    return client
+}
+
+export function flowClient(endpoint: string, secret: string): Client {
+    return createClient({
         endpoint, token: secret,
         fetch: (url, options) => fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(5000) }),
     })
-    cached = { endpoint, secret, client }
-    return client
 }
 
 // A chat session ID grants access to the conversation. Only send its fingerprint to Flow.

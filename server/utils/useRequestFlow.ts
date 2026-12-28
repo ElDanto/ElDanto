@@ -1,19 +1,21 @@
 import { and, eq, isNull, lt, or } from 'drizzle-orm'
 import { requests } from '../db/schema'
 import { connectFlow, syncCard } from '../requests/flow'
+import { operator } from '../requests/identity'
+import type { AdminUser } from '../../shared/types/admin'
 import type { RequestProvider } from '../requests/types'
 import type { Client } from '@crumbleerp/flow'
 
 export function useRequestFlow(): {
     enabled: boolean
-    client: () => Promise<Client>
+    operator: (user: AdminUser) => Promise<Client>
     sync: (id?: string) => Promise<void>
     } {
     const { flow, databaseUrl } = useRuntimeConfig()
     const enabled = Boolean(databaseUrl && flow.endpoint && flow.session)
     const client = () => connectFlow(flow.endpoint, flow.session)
     return {
-        enabled, client,
+        enabled, operator: user => operator(flow.endpoint, flow.session, user),
         async sync(id) {
             if (!enabled) return
             const db = await useDatabase().open()

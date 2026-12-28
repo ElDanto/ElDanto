@@ -10,7 +10,7 @@ const query = z.object({
 })
 
 export default defineEventHandler(async event => {
-    await useAdmin(event).authorize()
+    const user = await useAdmin(event).authorize()
     const { page, search } = await getValidatedQuery(event, query.parse)
     const db = await useDatabase().open()
     const size = 30
@@ -26,9 +26,9 @@ export default defineEventHandler(async event => {
     let cards: Map<string, RequestCard> | undefined
     if (flow.enabled) {
         try {
-            cards = await readCards(await flow.client(), items)
+            cards = await readCards(await flow.operator(user), items)
         } catch {
-            console.warn('[requests] Flow board unavailable')
+            throw createError({ statusCode: 503 })
         }
     }
     return {

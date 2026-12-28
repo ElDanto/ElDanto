@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
 import { connectFlow, readCards, syncCard } from '../server/requests/flow'
+import { operator } from '../server/requests/identity'
 import type { Client } from '@crumbleerp/flow'
 
 const row = {
@@ -40,7 +41,15 @@ it.runIf(process.env.TEST_FLOW_SESSION)('preserves stage during chat updates and
     await Promise.allSettled([syncCard(api, row), syncCard(api, row)])
     const initial = (await readCards(api, [row])).get(row.sessionId)!
     expect(initial.stage).toBe('queue')
-    const card = api.record(initial.id, initial.version).pipeline('requests')
+    const user = { id: randomUUID(), username: 'Ada', role: 'admin' } as const
+    const login = (account: typeof user) => operator('http://127.0.0.1:58831/graphql', process.env.TEST_FLOW_SESSION!, account)
+    const admin = await login(user)
+    expect(await login(user)).toBe(admin)
+    const other = await login({ ...user, id: randomUUID() })
+    expect(other).not.toBe(admin)
+    await expect(api.record(initial.id, initial.version).pipeline('requests').move('processing')).rejects.toMatchObject({ code: 'UNAVAILABLE' })
+    await expect(admin.records('requests').create({ fields: {} })).rejects.toMatchObject({ code: 'UNAVAILABLE' })
+    const card = admin.record(initial.id, initial.version).pipeline('requests')
     await expect(card.move('accepted')).rejects.toMatchObject({ code: 'INVALID_TRANSITION' })
     await card.move('processing')
     await expect(card.move('processing')).rejects.toMatchObject({ code: 'CONFLICT' })
@@ -49,7 +58,7 @@ it.runIf(process.env.TEST_FLOW_SESSION)('preserves stage during chat updates and
     await syncCard(api, row)
     const active = (await readCards(api, [updated])).get(row.sessionId)!
     expect(active).toMatchObject({ stage: 'processing', id: initial.id })
-    const final = await api.record(active.id, active.version).pipeline('requests').move('accepted')
+    const final = await other.record(active.id, active.version).pipeline('requests').move('accepted')
     expect(final.fields.message).toBe('Follow up')
-    await expect(api.record(final.id, final.version).pipeline('requests').move('processing')).rejects.toMatchObject({ code: 'INVALID_TRANSITION' })
+    await expect(admin.record(final.id, final.version).pipeline('requests').move('processing')).rejects.toMatchObject({ code: 'INVALID_TRANSITION' })
 })

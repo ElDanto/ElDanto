@@ -21,8 +21,8 @@ importers:
         specifier: ^0.1.9
         version: 0.1.9(833f90b72729b254ebc660b278c58439)
       '@crumbleerp/flow':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.2
+        version: 0.1.2
       '@fontsource-variable/cascadia-code':
         specifier: ^5.3.1
         version: 5.3.1
@@ -495,8 +495,8 @@ packages:
       vue:
         optional: true
 
-  '@crumbleerp/flow@0.1.1':
-    resolution: {integrity: sha512-GMf1CApR+4SfV1A7Ej1JWmlAbE3zhgGf6WFFVeymc0zP038vXMgP7sGTRZBX2EOJwm3Y9pfFgKOwFVz7KWtrRQ==}
+  '@crumbleerp/flow@0.1.2':
+    resolution: {integrity: sha512-zGl7quWRvTeuAC4HAmaZ4mQ+gR35DnTRh6LOmnckW+HLE9b493icYrAlGD1TXSCDisuEWNCBv19KQ7bEhJDF2Q==}
 
   '@csstools/css-calc@3.4.3':
     resolution: {integrity: sha512-iex20d8CHVkyvg6B7UKV7uHnI2Bqo9g+EFfT9E0y+GvTvhZ/DwONJ+9aKb1dlqm0ZiGsL5RXjp0fCoJYnkeDjA==}
@@ -8256,7 +8256,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@crumbleerp/flow@0.1.1':
+  '@crumbleerp/flow@0.1.2':
     dependencies:
       graphql: 16.15.0
 
