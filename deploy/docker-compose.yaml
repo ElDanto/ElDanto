@@ -1,5 +1,8 @@
 name: cv-xlsft-com
 
+include:
+  - ./flow/compose.yaml
+
 x-logging: &logging
   driver: json-file
   options:
@@ -13,6 +16,8 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
+      NUXT_FLOW_ENDPOINT: http://flow:8080/graphql
+      NUXT_FLOW_SESSION: /run/flow/session.json
       NUXT_DATABASE_URL: postgresql://clarity:${POSTGRES_PASSWORD}@postgres:5432/clarity
       NUXT_CLARITY_TOKEN: ${NUXT_CLARITY_TOKEN}
       NUXT_GITHUB_TOKEN: ${NUXT_GITHUB_TOKEN}
@@ -28,6 +33,7 @@ services:
       NUXT_SEARXNG_URL: http://searxng:8080
     volumes:
       - app-data:/app/.data
+      - flow-session:/run/flow:ro
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 30s
