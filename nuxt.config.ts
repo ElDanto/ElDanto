@@ -53,7 +53,7 @@ export default defineNuxtConfig({
                 'x-frame-options': 'SAMEORIGIN',
                 'referrer-policy': 'strict-origin-when-cross-origin',
                 'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-                'content-security-policy': 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src \'self\' https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
+                'content-security-policy': 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; media-src \'self\' https://plebekellogufcor.begetcdn.cloud; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src \'self\' https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
             }
         },
         '/api/**': { cache: false },
