@@ -9,7 +9,8 @@ declare global {
 
 export const useFonts = (): { load: (name: Font['name'], weight?: Font['weight'], style?: Font['style']) => Promise<Font & { file: string }> } => {
     async function load(name: Font['name'], weight?: Font['weight'], style?: Font['style']): Promise<Font & { file: string }> {
-        const key = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:wght@${encodeURIComponent(weight ?? 400)}`
+        const axis = style === 'italic' ? 'ital,wght@1,' : 'wght@'
+        const key = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}:${axis}${encodeURIComponent(weight ?? 400)}`
         globalThis.__fonts ||= {}
         if (!globalThis.__fonts[key]) {
             const url = (await fetch(key).then(r => r.text())).match(/src: url\((.*?)\)/)?.[1]
@@ -17,7 +18,7 @@ export const useFonts = (): { load: (name: Font['name'], weight?: Font['weight']
             const data = await fetch(url).then(r => r.arrayBuffer())
             const extension = path.extname(url).split('?')[0]
             const ext = extension?.length ? extension : '.woff2'
-            const file = path.join(os.tmpdir(), `${name.replace(/\s+/g, '_')}-${weight ?? 400}${ext}`)
+            const file = path.join(os.tmpdir(), `${name.replace(/\s+/g, '_')}-${weight ?? 400}-${style ?? 'normal'}${ext}`)
             await fs.writeFile(file, Buffer.from(data))
 
             const font: Font & { file: string } = {
