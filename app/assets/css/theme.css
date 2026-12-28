@@ -200,6 +200,18 @@ button {
     & p + p { margin-top: .5rem; }
 }
 
+@utility md-project {
+    @apply gap-3;
+
+    & > *, & pre { @apply my-0!; }
+    & > :is(h2, h3, h4):not(:first-child) { @apply mt-3!; }
+    & > h2 { @apply text-2xl! pb-0!; }
+    & > h3 { @apply text-xl!; }
+    & > h4 { @apply text-lg!; }
+    & pre { @apply p-4!; }
+    & :not(pre) > code { @apply inline px-1! py-0.5!; }
+}
+
 @utility md-compact {
     & > * { margin-block: 0 !important; }
     & p + p { margin-top: .5rem !important; }
