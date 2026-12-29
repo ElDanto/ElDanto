@@ -1,4 +1,4 @@
-import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from 'ai'
+import { convertToModelMessages, smoothStream, stepCountIs, streamText, type UIMessage } from 'ai'
 import * as z from 'zod'
 
 const limit = useRateLimit('chat', 12, 60_000)
@@ -113,9 +113,12 @@ ${JSON.stringify(compact)}`
         const system = systemFor(provider.toolMode)
         const result = streamText({
             model: provider.createModel(id, { system }),
-            // нативные провайдеры получают промпт и инструменты здесь, opencode — через настройки сессии и MCP
-            ...(native ? { instructions: system, tools: tools.build(), stopWhen: stepCountIs(6), maxOutputTokens: 1000, temperature: 0.7 } : {}),
+            // нативные провайдеры получают промпт и инструменты здесь, opencode — через настройки сессии и MCP;
+            // размышления выключены: ответ приходит сразу, а не после них, и не делит с ними лимит токенов
+            ...(native ? { instructions: system, tools: tools.build(), stopWhen: stepCountIs(6), maxOutputTokens: 1000, temperature: 0.7, providerOptions: { deepseek: { thinking: { type: 'disabled' } } } } : {}),
             messages,
+            // the model answers in uneven bursts, the visitor sees an even flow of words
+            experimental_transform: smoothStream({ delayInMs: 18 }),
             abortSignal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
             onError: ({ error }) => ai.failure(provider.id, id, error),
             onFinish: ({ finishReason, providerMetadata }) => {

@@ -38,7 +38,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
             "to": duration.to,
             "skills": skills[defined(@->name)]->name
         } | order(from desc)
-    } | order(positions[0].duration.from desc),
+    } | order(positions[0].from desc),
     "projects": *[_type == "project"]{
         id, repo, tags, priority, links,
         "name": name[$locale],
@@ -59,7 +59,7 @@ function dedupeSkills<T extends { skills: { type: string, items: unknown[] }[] }
 
 const cached = defineCachedFunction(fetchAssistantData, {
     maxAge: 600, swr: true, staleMaxAge: 86400,
-    group: 'chat', name: 'assistant-v4',
+    group: 'chat', name: 'assistant-v5',
     getKey: (locale: string) => locale
 })
 
