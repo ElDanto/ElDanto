@@ -63,6 +63,6 @@
 <template>
     <Profile/>
     <Skills/>
-    <LazyExperience hydrate-on-visible/>
+    <LazyExperience :hydrate-on-visible="{ rootMargin: '300px' }"/>
     <LazyProjects :hydrate-on-visible="{ rootMargin: '300px' }"/>
 </template>

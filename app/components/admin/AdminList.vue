@@ -36,7 +36,7 @@
         <header class="cut flex shrink-0 flex-wrap items-center gap-2.5 bg-panel p-2.5 pl-5.5 max-sm:pl-4" data-cut="tr">
             <div class="mr-auto">
                 <h1 class="text-lg">{{ props.title }} <span v-if="props.count !== undefined" class="text-number tabular-nums">{{ props.count }}</span></h1>
-                <p class="text-xs text-dimmed">{{ props.subtitle }}</p>
+                <p class="text-xs text-dimmed max-sm:hidden">{{ props.subtitle }}</p>
             </div>
             <slot name="toolbar"/>
             <NuxtButton square color="neutral" variant="soft" :disabled="props.pending" aria-label="Refresh" title="Refresh" @click="refresh">

@@ -160,7 +160,7 @@ export default {
             retry: 'Retry',
         },
         tooltip: 'Ask about the candidate or get in touch',
-        placeholder: 'Ask a question or leave a message',
+        placeholder: 'Type a message',
         reset: 'New chat',
         send: 'Send',
         stop: 'Stop',

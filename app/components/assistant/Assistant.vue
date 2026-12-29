@@ -158,7 +158,7 @@
                                 maxlength="1000"
                                 :placeholder="t('ai.placeholder')"
                                 :aria-label="t('ai.placeholder')"
-                                class="field-sizing max-h-32 min-w-0 grow resize-none py-2 outline-none placeholder:text-dimmed max-sm:text-base"
+                                class="field-sizing max-h-32 min-w-0 grow resize-none py-2 outline-none placeholder:text-dimmed"
                                 @keydown.enter.exact.prevent="methods.submit"
                             />
                             <NuxtButton v-if="status === 'streaming' || status === 'submitted'" class="corner-icon" @click="stop()">{{ t('ai.stop') }}</NuxtButton>

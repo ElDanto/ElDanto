@@ -71,6 +71,11 @@ body {
     background: var(--ui-bg) var(--ui-ornament);
 }
 
+/* iPhone zooms the page in when a field with smaller text gets focus. Outside the layers, so it wins over the size classes. */
+@media (pointer: coarse) {
+    input, textarea, select { font-size: 1rem; }
+}
+
 @layer base {
     * {
         border-color: var(--ui-border);
@@ -206,6 +211,11 @@ body {
     transition: color .15s;
 
     &:hover { color: var(--ui-json-key); }
+
+    /* a finger needs more than the height of the text, the lines stay where they are */
+    @media (pointer: coarse) {
+        & { padding-block: 5px; }
+    }
 }
 
 /* place of a project in the bento grid, see ProjectsGrid */
