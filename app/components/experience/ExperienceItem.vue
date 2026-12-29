@@ -29,6 +29,7 @@
         },
     }
 
+    const latest = computed<Company['positions'][number] | undefined>(() => props.company.positions.at(0))
     const collapsed = computed<boolean>(() => !!props.collapsible && !state.value.open)
 
     const period = computed<string>(() => cmsStore.span(props.company.positions.at(-1)!.duration.from, props.company.positions.at(0)?.duration.to).range())
@@ -55,7 +56,15 @@
                 </div>
 
                 <div class="min-w-0 self-baseline text-sm col-start-1 row-start-2 max-lg:col-span-2">
-                    <span v-if="collapsed" class="text-default">{{ props.company.positions.at(0)?.name }}</span>
+                    <template v-if="collapsed">
+                        <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-default">
+                            <span v-for="(position, index) in props.company.positions.toReversed()" :key="position.duration.from" class="inline-flex items-center gap-2">
+                                <NuxtIcon v-if="index" name="mingcute:arrow-right-line" class="size-4 shrink-0 text-muted" aria-hidden="true"/>
+                                {{ position.name }}
+                            </span>
+                        </span>
+                        <MDC v-if="latest?.descriptionShort" :value="latest.descriptionShort" class="mt-1 text-muted print:hidden *:my-0! *:leading-5!"/>
+                    </template>
                     <span v-else class="flex flex-wrap gap-x-4 gap-y-1">
                         <NuxtLink v-if="props.company.link" :to="props.company.link" target="_blank" class="text-default/50 hover:text-default transition-colors" @click.stop>{{ props.company.name }}</NuxtLink>
                         <span class="text-comment text-nowrap"># {{ methods.total() }}</span>

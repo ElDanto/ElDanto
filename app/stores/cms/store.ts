@@ -75,6 +75,7 @@ export const useCmsStore = defineStore('cms', () => {
             "positions": positions[]{
                 "name": name[$locale],
                 "description": description[$locale],
+                "descriptionShort": descriptionShort[$locale],
                 "skills": skills[]->{ name, type, color, priority } | order(coalesce(priority, 0) desc, name asc),
                 duration,
             } | order(duration.from desc),

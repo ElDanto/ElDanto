@@ -32,6 +32,7 @@ export interface Position {
     name: I18nString
     skills: Skill[]
     description: I18nString
+    descriptionShort?: I18nString
     duration: {
         from: string
         to?: string
