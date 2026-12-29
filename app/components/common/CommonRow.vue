@@ -17,7 +17,7 @@
 </script>
 
 <template>
-    <div :id="props.name" class="min-w-0 print:break-inside-avoid">
+    <div :id="props.name" class="min-w-0 scroll-mt-5 print:break-inside-avoid">
         <component :is="props.heading ?? 'h3'" class="font-normal">
             <component
                 :is="props.expandable ? 'button' : 'span'"
@@ -40,12 +40,13 @@
         <div
             v-if="props.expandable"
             :id="`${props.name}-details`"
-            class="grid transition-all duration-400 ease-out print:visible print:grid-rows-open print:opacity-100"
-            :class="open ? 'grid-rows-open' : 'invisible grid-rows-closed opacity-0'"
+            class="grid transition-all ease-out print:visible print:grid-rows-open"
+            :class="open ? 'grid-rows-open duration-400' : 'invisible grid-rows-closed duration-300'"
             :inert="!open"
         >
             <div class="min-h-0 overflow-hidden">
-                <div class="pt-1.5"><slot/></div>
+                <!-- the text comes in once there is room for it and leaves before the row closes -->
+                <div class="pt-1.5 transition-opacity ease-out print:opacity-100" :class="open ? 'delay-100 duration-300' : 'opacity-0 duration-150'"><slot/></div>
             </div>
         </div>
     </div>

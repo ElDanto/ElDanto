@@ -8,8 +8,9 @@
             const root = document.documentElement
             const change = (): void => { theme.preference = theme.value === 'dark' ? 'light' : 'dark' }
             if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
-            root.classList.add('theme-switching')
             await document.startViewTransition(async () => {
+                // together with the theme, so the styles of the page are counted once
+                root.classList.add('theme-switching')
                 change()
                 await nextTick()
             }).finished.catch(() => undefined)

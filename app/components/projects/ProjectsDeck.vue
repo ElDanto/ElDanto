@@ -14,10 +14,11 @@
         'z-10 group-hover/deck:-translate-x-6 group-hover/deck:-rotate-12 group-focus-visible/deck:-translate-x-6 group-focus-visible/deck:-rotate-12',
     ]
 
-    const state = ref<{ open?: boolean, index: number }>({ index: 0 })
+    const state = ref<{ open?: boolean, used?: boolean, index: number }>({ index: 0 })
 
     function open(): void {
-        state.value = { open: true, index: 0 }
+        // used keeps the gallery mounted, otherwise closing has nothing to animate
+        state.value = { open: true, used: true, index: 0 }
     }
 </script>
 
@@ -41,6 +42,6 @@
                 <NuxtImg :src="src" width="128" height="88" densities="1x" fit="cover" format="webp" quality="55" loading="lazy" decoding="async" fetchpriority="low" alt="" class="size-full object-cover"/>
             </span>
         </button>
-        <LazyGallery v-if="state.open" :id="props.id" v-model:open="state.open" v-model:index="state.index" :images="props.images" :label="props.name"/>
+        <LazyGallery v-if="state.used" :id="props.id" v-model:open="state.open" v-model:index="state.index" :images="props.images" :label="props.name"/>
     </div>
 </template>

@@ -6,12 +6,14 @@
     }>()
     const index = defineModel<number>('index', { required: true })
 
-    const state = ref<{ open?: boolean, pushed?: boolean }>({})
+    const state = ref<{ open?: boolean, used?: boolean, pushed?: boolean }>({})
 
     const methods = {
         open(value?: number): void {
             if (value !== undefined) index.value = value
             state.value.open = true
+            // stays mounted from now on, otherwise closing has nothing to animate
+            state.value.used = true
             if (state.value.pushed) return
             history.pushState({ fullscreen: true }, '')
             state.value.pushed = true
@@ -36,6 +38,6 @@
 <template>
     <div>
         <slot :open="methods.open"/>
-        <LazyGallery v-if="state.open" :id="props.id" v-model:index="index" :open="state.open" :images="props.images" :label="props.label" @update:open="(value) => value ? methods.open() : methods.close()"/>
+        <LazyGallery v-if="state.used" :id="props.id" v-model:index="index" :open="state.open" :images="props.images" :label="props.label" @update:open="(value) => value ? methods.open() : methods.close()"/>
     </div>
 </template>

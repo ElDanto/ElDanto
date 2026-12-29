@@ -29,7 +29,7 @@
 <template>
     <LayoutSeo/>
     <template v-if="assistantStore.enabled">
-        <LazyAssistant v-if="assistantStore.open"/>
+        <LazyAssistant v-if="assistantStore.used"/>
         <AssistantButton/>
     </template>
     <div ref="page" class="mx-auto grid max-w-page grid-cols-1 gap-2.5 px-5 py-5.5 max-sm:gap-2 max-sm:p-3">

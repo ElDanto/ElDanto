@@ -50,7 +50,7 @@ export default defineAppConfig({
         },
         button: {
             slots: {
-                base: 'corner rounded-none text-nowrap'
+                base: 'corner rounded-none text-nowrap active:scale-97'
             },
             compoundVariants: [
                 { color: 'primary' as const, variant: 'solid' as const, class: 'bg-primary px-5.5 py-2 text-sm font-bold text-white hover:bg-primary hover:brightness-115 active:bg-primary' },

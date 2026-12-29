@@ -5,7 +5,7 @@ export const useSkillsStore = defineStore('skills', () => {
     function reveal(): void {
         open.value = true
         const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-        document.getElementById('skills')?.scrollIntoView({ block: 'center', behavior })
+        document.getElementById('skills')?.scrollIntoView({ block: 'start', behavior })
     }
 
     return { open, reveal }

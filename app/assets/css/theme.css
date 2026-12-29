@@ -118,7 +118,7 @@ body {
     --corner-bl: 0px;
 
     clip-path: polygon(var(--corner-tl) 0, calc(100% - var(--corner-tr)) 0, 100% var(--corner-tr), 100% calc(100% - var(--corner-br)), calc(100% - var(--corner-br)) 100%, var(--corner-bl) 100%, 0 calc(100% - var(--corner-bl)), 0 var(--corner-tl));
-    transition: clip-path .4s var(--ui-ease), color .2s, background-color .2s, filter .2s;
+    transition: clip-path .4s var(--ui-ease), color .2s, background-color .2s, filter .2s, scale .15s var(--ui-ease);
 
     [data-cut="tl"] & { --corner-tl: var(--corner); }
     [data-cut="tr"] & { --corner-tr: var(--corner); }
@@ -272,8 +272,21 @@ body {
     --animate-preview: fade .25s cubic-bezier(.2, 0, 0, 1) .075s both;
     --animate-detail: fade .3s cubic-bezier(.2, 0, 0, 1) .2s both;
 
+    /* windows come in on the curve of the site and leave faster than they came */
+    --animate-overlay-in: fade .3s cubic-bezier(.2, 0, 0, 1) both;
+    --animate-overlay-out: vanish .22s cubic-bezier(.2, 0, 0, 1) both;
+    --animate-drawer-in: drawer .38s cubic-bezier(.2, 0, 0, 1) both;
+    --animate-drawer-out: drawer-out .24s cubic-bezier(.4, 0, 1, 1) both;
+    --animate-dialog-in: dialog .3s cubic-bezier(.2, 0, 0, 1) both;
+    --animate-dialog-out: dialog-out .2s cubic-bezier(.4, 0, 1, 1) both;
+
     @keyframes fade { from { opacity: 0; } }
+    @keyframes vanish { to { opacity: 0; } }
     @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes drawer { from { transform: translateX(100%); } }
+    @keyframes drawer-out { to { transform: translateX(100%); } }
+    @keyframes dialog { from { opacity: 0; transform: scale(.985); } }
+    @keyframes dialog-out { to { opacity: 0; transform: scale(.985); } }
 }
 
 /* the theme and the pages change with one crossfade, nothing animates on its own under it */

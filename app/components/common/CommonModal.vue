@@ -9,7 +9,7 @@
 </script>
 
 <template>
-    <NuxtModal v-model:open="open" fullscreen :title="props.title" :description="props.description">
+    <NuxtModal v-model:open="open" fullscreen :transition="false" :title="props.title" :description="props.description" :ui="{ overlay: 'data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in', content: 'data-[state=closed]:animate-dialog-out data-[state=open]:animate-dialog-in' }">
         <template #content>
             <div class="flex h-full min-h-0 flex-col gap-2.5 bg-page bg-ornament p-5 max-sm:gap-2 max-sm:p-3" @keydown="emit('keydown', $event)">
                 <header class="cut flex shrink-0 items-center gap-2.5 bg-panel p-2.5 pl-5.5 max-sm:pl-4" data-cut="tl">

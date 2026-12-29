@@ -7,12 +7,19 @@ export const useAssistantStore = defineStore('assistant', () => {
 
     const downloads = ref<Record<string, boolean>>({})
     const open = ref<boolean>()
+    // the chat stays mounted after the first opening, otherwise closing has nothing to animate
+    const used = ref<boolean>()
     const pending = ref<string | undefined>()
 
     const methods = {
         ask(text?: string): void {
             pending.value = text?.length ? text : undefined
+            used.value = true
             open.value = true
+        },
+        // the chat is a large chunk of its own: starts loading when a visitor reaches for the button
+        prepare(): void {
+            void import('~/components/assistant/Assistant.vue')
         },
         parse<T>(value: unknown): T | undefined {
             if (typeof value === 'string') {
@@ -49,5 +56,5 @@ export const useAssistantStore = defineStore('assistant', () => {
         },
     }
 
-    return { enabled, open, pending, downloads, ...methods }
+    return { enabled, open, used, pending, downloads, ...methods }
 })

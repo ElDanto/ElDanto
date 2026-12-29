@@ -28,6 +28,7 @@
 
     const { messages: history, status, error, sendMessage, regenerate, stop } = useChat<UIMessage>({
         messages: stored.value,
+        throttle: 50,
         transport: new DefaultChatTransport({
             api: '/api/chat',
             prepareSendMessagesRequest: ({ messages }) => ({
@@ -40,6 +41,8 @@
     const chips = ['ai.chips.about', 'ai.chips.experience', 'ai.chips.projects', 'ai.chips.contact']
 
     const state = ref<{ input?: string }>({})
+    // messages from the last visit are already in place, only new ones rise
+    const known = new Set<string>(['greeting', ...stored.value.map((message) => message.id)])
 
     const methods = {
         tool(part: Parameters<typeof getToolName>[0]): AssistantTool | undefined {
@@ -70,28 +73,28 @@
             const text = /unavailable|503/i.test(message) ? t('ai.errors.unavailable') : /too many|429/i.test(message) ? t('ai.errors.rate_limit') : t('ai.errors.generic')
             return [greeting, ...history.value, { id: 'error', role: 'assistant', parts: [{ type: 'text', text }] }]
         },
+        start(): void {
+            const text = assistantStore.pending
+            assistantStore.pending = undefined
+            if (!text) return
+            const last = [...history.value].reverse().find((message) => message.role === 'user')?.parts.find(isTextUIPart)?.text
+            if (last !== text || history.value.at(-1)?.role === 'user') methods.send(text)
+        },
         visible(message: UIMessage): boolean {
             return message.parts.some((part) => (isTextUIPart(part) && !!part.text) || (isToolUIPart(part) && !!methods.tool(part)))
         },
     }
-
 
     watch(() => [status.value, history.value.length] as const, ([value]) => {
         if (value === 'streaming' || value === 'submitted') return
         stored.value = history.value.slice(-ASSISTANT_STORE_LIMIT)
     }, { flush: 'post' })
 
-    onMounted(() => {
-        const text = assistantStore.pending
-        assistantStore.pending = undefined
-        if (!text) return
-        const last = [...history.value].reverse().find((message) => message.role === 'user')?.parts.find(isTextUIPart)?.text
-        if (last !== text || history.value.at(-1)?.role === 'user') methods.send(text)
-    })
+    watch(() => assistantStore.open, (open) => { if (open) methods.start() }, { immediate: true })
 </script>
 
 <template>
-    <NuxtSlideover v-model:open="assistantStore.open" :title="t('ai.title')" :description="t('ai.title')" :ui="{ content: 'max-w-xl' }">
+    <NuxtSlideover v-model:open="assistantStore.open" :title="t('ai.title')" :description="t('ai.title')" :transition="false" :ui="{ overlay: 'data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in', content: 'max-w-xl data-[state=closed]:animate-drawer-out data-[state=open]:animate-drawer-in' }">
         <template #content>
             <div class="flex h-full min-h-0 flex-col gap-2 bg-ornament p-3">
                 <header class="cut cut-row flex shrink-0 items-center gap-2.5 bg-panel p-2 pl-4.5" data-cut="tl">
@@ -125,7 +128,7 @@
                                 <div
                                     v-else-if="isTextUIPart(part) && part.text"
                                     class="cut cut-small w-fit max-w-full px-4.5 py-2.5"
-                                    :class="[message.role === 'user' ? 'bg-accent text-white' : 'bg-panel', message.id === 'error' && 'text-number']"
+                                    :class="[message.role === 'user' ? 'bg-accent text-white' : 'bg-panel', message.id === 'error' && 'text-number', !known.has(message.id) && 'animate-rise']"
                                     :data-cut="message.role === 'user' ? 'bl' : 'br'"
                                 >
                                     <MDC :value="part.text" :cache-key="`${message.id}-${index}`" class="md"/>
@@ -137,7 +140,7 @@
                                 <AssistantContacts :output="{ block: 'contacts', shown: true, locale }" :status="t('ai.tools.show_contacts')"/>
                             </div>
                             <div v-if="message.id === 'greeting' && !history.length" data-cut="br" class="mt-2.5 flex flex-wrap gap-2">
-                                <button v-for="chip in chips" :key="chip" type="button" class="corner bg-panel px-4 py-1 hover:text-key" @click="methods.send(t(chip))">{{ t(chip) }}</button>
+                                <button v-for="chip in chips" :key="chip" type="button" class="corner bg-panel px-4 py-1 hover:text-key active:scale-97" @click="methods.send(t(chip))">{{ t(chip) }}</button>
                             </div>
                         </template>
                     </NuxtChatMessages>
