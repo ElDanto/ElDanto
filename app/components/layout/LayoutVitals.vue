@@ -1,20 +1,22 @@
 <script setup lang="ts">
-    import type { JsonObject } from '~/lib/json'
     import { formatDuration, formatLayoutShift } from '~/lib/vitals'
 
     const { t, locale } = useI18n()
     const metrics = ['TTFB', 'FCP', 'LCP', 'INP', 'CLS'] as const
     const state = useState<Partial<Record<typeof metrics[number], number | '—'>>>('web-vitals', () => ({}))
 
-    // a metric the browser could not measure is left out of the answer
+    // a metric the browser could not measure is left out
     function display(metric: typeof metrics[number]): string | undefined {
         const value = state.value[metric]
         if (value === '—') return undefined
-        if (value === undefined) return t('labels.measuring')
+        if (value === undefined) return '…'
         return metric === 'CLS' ? formatLayoutShift(value, locale.value) : formatDuration(value, locale.value)
     }
 
-    const answer = computed<JsonObject>(() => Object.fromEntries(metrics.map((metric) => [metric.toLowerCase(), display(metric)])))
+    const shown = computed<{ name: string, value: string }[]>(() => metrics.flatMap((metric) => {
+        const value = display(metric)
+        return value ? [{ name: metric.toLowerCase(), value }] : []
+    }))
 
     onMounted(() => callOnce('observe-web-vitals', async () => {
         const types = window.PerformanceObserver?.supportedEntryTypes ?? []
@@ -40,7 +42,13 @@
 </script>
 
 <template>
-    <CommonAnswer path="/vitals" cut="tr" class="print:hidden">
-        <CommonJson :data="answer" :label="t('labels.vitals')" :title="t('labels.vitals')" data-cut="bl"/>
-    </CommonAnswer>
+    <div class="cut cut-row flex items-center justify-between gap-x-6 gap-y-2 bg-panel p-2 pr-4.5 max-sm:flex-col max-sm:items-start print:hidden" data-cut="tr">
+        <CommonMethod path="/vitals"/>
+        <dl class="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:gap-x-4 max-sm:px-1 max-sm:text-xs" :aria-label="t('labels.vitals')" :title="t('labels.vitals')">
+            <div v-for="item in shown" :key="item.name" class="flex gap-1.5">
+                <dt class="text-dimmed">{{ item.name }}</dt>
+                <dd class="text-number">{{ item.value }}</dd>
+            </div>
+        </dl>
+    </div>
 </template>

@@ -82,7 +82,6 @@ export default {
         zoom_in: 'Увеличить',
         zoom_out: 'Уменьшить',
         vitals: 'Скорость загрузки этой страницы',
-        measuring: 'измеряется',
         download_cv: 'Скачать резюме',
         switch_locale: 'Switch to English',
         repo: 'Репозиторий',
