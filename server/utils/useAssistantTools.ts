@@ -116,7 +116,7 @@ export const tools: ToolSpec[] = [
     },
     {
         name: 'tech_experience',
-        usage: 'Exact years of commercial experience with one technology, computed from position dates, plus projects using it. Shows nothing to the visitor. ALWAYS use it for "how many years / how long with X" instead of estimating.',
+        usage: 'Exact years of commercial experience with one technology, computed from position dates, plus projects using it. Shows nothing to the visitor. ALWAYS use it for "how many years / how long with X" instead of estimating, quote "duration" exactly as returned and follow "note" if there is one.',
         description: 'How long the candidate has worked with a technology: years from positions where it is listed, those positions and project ids that use it. Not visible to the visitor.',
         input: { tech: z.string().min(1).max(64).describe('Technology name, e.g. "Vue", "PostgreSQL"') },
         needsLocale: true,

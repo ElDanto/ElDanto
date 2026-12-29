@@ -1,3 +1,4 @@
+import { inWords, monthRange } from '../lib/months'
 import type { AssistantData } from './useAssistantData'
 
 const clip = (value: string, length: number) => value.length > length ? `${value.slice(0, length).trimEnd()}…` : value
@@ -35,9 +36,6 @@ const knownTechs = (data: AssistantData) => {
     return names
 }
 
-const monthIndex = (value: string) => { const [year, month] = value.split('-').map(Number); return year! * 12 + (month ?? 1) - 1 }
-const nowMonth = () => { const now = new Date(); return now.getFullYear() * 12 + now.getMonth() }
-
 /** Сумма месяцев по объединению интервалов (параллельные позиции не считаются дважды). */
 const unionMonths = (ranges: [number, number][]) => {
     const sorted = [...ranges].sort((a, b) => a[0] - b[0])
@@ -53,6 +51,8 @@ const unionMonths = (ranges: [number, number][]) => {
 export interface TechExperience {
     tech: string
     known: boolean
+    duration?: string
+    note?: string
     years: number
     inSkills: boolean
     positions: { company: string, position: string, from: string, to: string | null }[]
@@ -67,13 +67,17 @@ const techExperience = (data: AssistantData, tech: string): TechExperience => {
     const positions = data.experience.flatMap(company => company.positions
         .filter(position => has(position.skills) && position.from)
         .map(position => ({ company: company.name, position: position.name, from: position.from.slice(0, 7), to: position.to?.slice(0, 7) ?? null })))
-    const months = unionMonths(positions.map(p => [monthIndex(p.from), p.to ? monthIndex(p.to) + 1 : nowMonth() + 1]))
+    const months = unionMonths(positions.map(p => monthRange(p.from, p.to)))
+    // у части мест работы стек в CMS не заполнен: подсчёт по остальным — это минимум, а не ответ
+    const unlisted = data.experience.filter(company => company.positions.every(position => !position.skills?.length)).map(company => company.name)
     const projects = data.projects.filter(project => has(project.stack) || project.tags?.some(tag => normalizeTech(tag) === key)).map(project => project.id)
     const inSkills = data.skills.some(group => has(group.items.map(item => item.name)))
 
     return {
         tech: known.get(key) ?? tech,
         known: known.has(key) || projects.length > 0,
+        duration: inWords(months) || undefined,
+        note: unlisted.length ? `The site does not list a stack for: ${unlisted.join(', ')}. The duration covers only the listed positions, so never give it as the total: name those positions and rely on the summary for the overall experience.` : undefined,
         years: Math.round(months / 12 * 10) / 10,
         inSkills,
         positions,
