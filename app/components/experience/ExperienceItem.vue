@@ -13,7 +13,6 @@
     const cmsStore = useCmsStore()
 
     const pair = 'grid grid-cols-conf items-start py-0.75 mobile-screen:flex mobile-screen:flex-col mobile-screen:gap-0.5 mobile-screen:p-0'
-    const key = 'relative text-dimmed after:absolute after:left-24 after:text-line after:content-[\'=\'] mobile-screen:text-xs mobile-screen:leading-4 mobile-screen:after:static mobile-screen:after:text-dimmed mobile-screen:after:content-[\'_=\']'
     const value = 'col-start-3 min-w-0 text-default/78'
 
     const state = ref<{ open?: boolean }>({ open: props.defaultOpen || props.company.positions.some((position) => !position.duration.to) || undefined })
@@ -87,8 +86,8 @@
                     <div aria-hidden="true"></div>
                     <MDC v-if="props.company.about" :value="props.company.about" class="*:my-0! *:leading-4 *:text-xs! *:text-default/50"/>
 
-                    <div class="flex flex-col gap-6 mt-2">
-                        <div class="flex flex-col gap-0.5 relative break-inside-avoid text-terminal/6.5 max-lg:text-sm/5.5 max-lg:gap-2.5 print:gap-0.5" :key="position.name" v-for="position in props.company.positions"
+                    <div class="flex flex-col mt-2 text-terminal/6.5 max-lg:text-sm/5.5">
+                        <div class="flex flex-col gap-0.5 relative mt-6 first:mt-0 break-inside-avoid max-lg:gap-2.5 print:gap-0.5" :key="position.name" v-for="position in props.company.positions"
                              :class="[props.company.positions.length > 1 && 'max-lg:pl-3.5 max-lg:border-l']"
                              :style="props.company.positions.length > 1 && !position.duration.to ? { borderColor: 'var(--ui-primary)' } : undefined"
                         >
@@ -97,26 +96,28 @@
                             <CommonHighlight :text="position.duration.to ? `\0d[[position]]` : `\0p[[position]] \0c# ${t('labels.current_position')}`"/>
 
                             <div :class="pair">
-                                <span :class="key">role</span>
+                                <span class="conf-key">role</span>
                                 <h3 :class="value" class="text-lg! leading-6.5 font-bold text-default! max-lg:text-base!">{{ position.name }}</h3>
                             </div>
 
                             <div :class="pair">
-                                <span :class="key">period</span>
+                                <span class="conf-key">period</span>
                                 <span :class="value">{{ cmsStore.span(position.duration.from, position.duration.to).range() }} <span class="text-comment"># {{ cmsStore.span(position.duration.from, position.duration.to).duration() }}</span></span>
                             </div>
 
                             <div v-if="position.description" class="conf-md"><MDC :value="position.description" class="md *:my-0!"/></div>
 
                             <div v-if="position.skills?.length" :class="pair">
-                                <span :class="key">stack</span>
+                                <span class="conf-key">stack</span>
                                 <span :class="value"><span class="text-comment">[</span><template v-for="(item, index) in position.skills" :key="item.name"><span>{{ item.name }}</span><span v-if="index < position.skills.length - 1" class="text-comment">, </span></template><span class="text-comment">]</span></span>
                             </div>
                         </div>
 
+                        <div v-if="props.company.footer" :class="pair" class="mt-0.5 break-inside-avoid mobile-screen:mt-2.5">
+                            <span class="conf-key">extra</span>
+                            <MDC :value="props.company.footer" :class="value" class="md md-extra"/>
+                        </div>
                     </div>
-
-                    <MDC v-if="props.company.footer" :value="props.company.footer" class="md *:my-0! *:text-sm *:text-default/50"/>
                 </div>
             </div>
         </div>

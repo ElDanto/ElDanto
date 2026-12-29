@@ -248,6 +248,33 @@ button {
     }
 }
 
+@utility conf-key {
+    @apply relative text-dimmed;
+
+    &::after {
+        @apply absolute left-24 text-line;
+        content: "=";
+    }
+
+    @media screen and (max-width: 1023.98px) {
+        @apply text-xs leading-4;
+
+        &::after {
+            @apply static text-dimmed;
+            content: " =";
+        }
+    }
+}
+
+@utility md-extra {
+    & > * { margin: 0 !important; line-height: inherit !important; }
+    & a {
+        font: inherit !important;
+        color: inherit !important;
+        text-wrap: wrap;
+    }
+}
+
 @utility conf-md {
     --conf-key: 96px;
     --conf-gap: 24px;
