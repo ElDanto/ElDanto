@@ -4,7 +4,10 @@ import { blur } from '~/lib/blur'
 export const useAssistantStore = defineStore('assistant', () => {
     const { t, locale } = useI18n()
     const theme = useColorMode()
-    const enabled = !!useRuntimeConfig().public.assistant
+    const config = useRuntimeConfig().public
+    const enabled = !!config.assistant
+    // the chat takes messages for the candidate, otherwise the contact buttons lead straight to him
+    const requests = enabled && !!config.assistantRequests
 
     const downloads = ref<Record<string, boolean>>({})
     const open = ref<boolean>()
@@ -58,5 +61,5 @@ export const useAssistantStore = defineStore('assistant', () => {
         },
     }
 
-    return { enabled, open, used, pending, downloads, ...methods }
+    return { enabled, requests, open, used, pending, downloads, ...methods }
 })

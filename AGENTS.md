@@ -79,4 +79,4 @@ Configuration comes from `useRuntimeConfig()` only. Defaults live in `nuxt.confi
 
 ## Deploy
 
-`deploy/docker-compose.yaml` runs app, clarity, postgres and searxng. Secrets come from `deploy/.env` (not committed). `NUXT_PUBLIC_ASSISTANT` turns the AI chat on, off by default. Requests from the chat are stored in `cv.requests` of the same postgres; `COMPOSE_FILE=docker-compose.yaml:flow.yaml` adds the board at `/admin/requests`, see `deploy/flow/README.md`.
+`deploy/docker-compose.yaml` runs app, clarity, postgres and searxng. Secrets come from `deploy/.env` (not committed). `NUXT_PUBLIC_ASSISTANT` turns the AI chat on, off by default. `NUXT_PUBLIC_ASSISTANT_REQUESTS` lets the chat take messages for the owner, off by default: then it stores nothing about visitors and shows the direct contacts. When on, requests are stored in `cv.requests` of the same postgres; `COMPOSE_FILE=docker-compose.yaml:flow.yaml` adds the board at `/admin/requests`, see `deploy/flow/README.md`.

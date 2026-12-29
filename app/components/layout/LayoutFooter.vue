@@ -29,7 +29,7 @@
         <div class="cut flex items-center justify-between gap-3 bg-panel p-3.5 pl-5.5 max-sm:flex-col max-sm:items-stretch max-sm:p-3" data-cut="tr">
             <h2 class="text-lg max-sm:pl-1">{{ t('labels.contacts') }}</h2>
             <div class="flex gap-3.5 max-sm:flex-col max-sm:*:justify-center">
-                <CommonContact v-if="assistantStore.enabled" :label="t('labels.leave_message')"/>
+                <CommonContact v-if="assistantStore.requests" :label="t('labels.leave_message')"/>
                 <CommonContact direct :label="t('labels.telegram')"/>
             </div>
         </div>

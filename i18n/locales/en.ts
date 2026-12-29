@@ -165,7 +165,7 @@ export default {
         send: 'Send',
         stop: 'Stop',
         contact_intent: 'I want to contact the candidate',
-        greeting: 'Hi! I\'m an AI assistant. I can tell you about the candidate, show his experience and projects, or pass your message on so he can get back to you.',
+        greeting: 'Hi! I\'m an AI assistant. I can tell you about the candidate, show his experience and projects, or tell you how to get in touch with him.',
         legal: {
             leading: 'By sending messages you agree to the',
             privacy: 'Privacy policy',

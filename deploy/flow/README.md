@@ -7,6 +7,7 @@ The browser never receives that fingerprint, the session ID or Flow credentials.
 
 ## Deployment
 
+Requests are off by default, `NUXT_PUBLIC_ASSISTANT_REQUESTS=true` turns them on.
 The board is optional. Without it requests are stored in Postgres and sent by email.
 To turn it on set `COMPOSE_FILE=docker-compose.yaml:flow.yaml` in `deploy/.env`.
 

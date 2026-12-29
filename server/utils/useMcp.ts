@@ -16,7 +16,7 @@ export const useMcp = (): Mcp => {
     function server(): McpServer {
         const instance = new McpServer({ name: 'cv', version: '1.0.0' })
         instance.registerTool('ping', { description: 'Health check. Returns "pong".' }, async () => text({ pong: true }))
-        for (const spec of tools) {
+        for (const spec of activeTools()) {
             instance.registerTool(spec.name, {
                 description: spec.description,
                 inputSchema: { ...spec.needsSession ? { session } : {}, ...spec.needsLocale ? { locale } : {}, ...spec.input },

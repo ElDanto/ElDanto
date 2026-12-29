@@ -11,6 +11,8 @@ interface ToolSpec {
     /** Для MCP: модель сама передаёт locale / session. */
     needsLocale?: boolean
     needsSession?: boolean
+    /** Сохраняет данные посетителя: доступен только при public.assistantRequests. */
+    request?: boolean
     /** Как и когда вызывать — строка для системного промпта (сигнатура собирается из input). */
     usage: string
     run: (context: AssistantToolContext, args: any) => Promise<unknown>
@@ -28,7 +30,7 @@ const allowNewRequest = (session: string) => {
     return true
 }
 
-export const tools: ToolSpec[] = [
+const tools: ToolSpec[] = [
     {
         name: 'show_experience',
         usage: 'Renders the work experience timeline (optionally one company). Use when asked where he worked; still answer in your own words: current role first, then a sentence about the path.',
@@ -66,8 +68,8 @@ export const tools: ToolSpec[] = [
     },
     {
         name: 'show_contacts',
-        usage: 'Renders buttons to contact him directly. Use when the visitor wants to write or call him.',
-        description: 'Show buttons to contact the candidate directly (Telegram, e-mail, phone, social links).',
+        usage: 'Renders buttons to contact him directly. Use when the visitor wants to get in touch with him.',
+        description: 'Show buttons to contact the candidate directly: the ones listed in DATA as contacts, there are no others.',
         input: {},
         needsLocale: true,
         run: async ({ locale }) => ({ block: 'contacts', shown: true, locale })
@@ -111,7 +113,7 @@ export const tools: ToolSpec[] = [
         needsLocale: true,
         run: async ({ locale }: AssistantToolContext, { query }: { query: string }): Promise<unknown> => {
             const hits = useKnowledge(await useAssistantData(locale).load()).search(query)
-            return hits.length ? { hits } : { hits: [], note: 'Nothing found in the CV. Say so honestly and offer to pass the question to the candidate.' }
+            return hits.length ? { hits } : { hits: [], note: 'Nothing found in the CV. Say so honestly.' }
         }
     },
     {
@@ -124,7 +126,7 @@ export const tools: ToolSpec[] = [
     },
     {
         name: 'match_vacancy',
-        usage: 'When the visitor pastes a job description or lists requirements: extract up to 20 short atomic requirements (one technology or skill each) and pass them. Renders a fit table; then give your honest take on the fit in a few sentences (strong points, gaps) and offer to pass the vacancy on to him via submit_request with its summary in "message".',
+        usage: 'When the visitor pastes a job description or lists requirements: extract up to 20 short atomic requirements (one technology or skill each) and pass them. Renders a fit table; then give your honest take on the fit in a few sentences (strong points, gaps).',
         description: 'Compare a vacancy\'s requirements with the candidate\'s CV and show a match table to the visitor.',
         input: {
             title: z.string().max(120).optional().describe('Vacancy title, if known'),
@@ -155,6 +157,7 @@ export const tools: ToolSpec[] = [
     },
     {
         name: 'submit_request',
+        request: true,
         usage: 'Create a request for the candidate as soon as the visitor expresses intent to contact, hire, order work or leave a message — even with incomplete data (use whatever is known; put a one-line summary of the visitor\'s goal in "message").',
         description: 'Create a request (lead) for the candidate. Allowed with partial data. Only once per visitor session: afterwards use update_request.',
         input: requestFieldsSchema.shape,
@@ -163,6 +166,7 @@ export const tools: ToolSpec[] = [
     },
     {
         name: 'update_request',
+        request: true,
         usage: 'Add or correct details later whenever the visitor gives or changes them.',
         description: 'Add or change details of the already created request. Pass only changed fields.',
         input: requestFieldsSchema.shape,
@@ -171,9 +175,11 @@ export const tools: ToolSpec[] = [
     },
 ]
 
+export const activeTools = (): ToolSpec[] => useRuntimeConfig().public.assistantRequests ? tools : tools.filter(spec => !spec.request)
+
 export const useTools = (context: AssistantToolContext): { describe: (mode: 'native' | 'mcp') => string, build: () => ToolSet } => {
     function describe(mode: 'native' | 'mcp'): string {
-        return tools.map((spec) => {
+        return activeTools().map((spec) => {
             const args = [
                 ...mode === 'mcp' && spec.needsLocale ? ['locale'] : [],
                 ...mode === 'mcp' && spec.needsSession ? ['session'] : [],
@@ -185,7 +191,7 @@ export const useTools = (context: AssistantToolContext): { describe: (mode: 'nat
     }
 
     function build(): ToolSet {
-        return Object.fromEntries(tools.map((spec) => [
+        return Object.fromEntries(activeTools().map((spec) => [
             spec.name,
             tool({ description: spec.description, inputSchema: z.object(spec.input), execute: async (args) => await spec.run(context, args) }),
         ]))

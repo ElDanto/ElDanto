@@ -217,6 +217,8 @@ export default defineNuxtConfig({
         public: {
             // the chat needs a model key, see README; without it the buttons lead straight to the contacts
             assistant: false,
+            // off: the chat keeps nothing about visitors and points to the direct contacts instead
+            assistantRequests: false,
             site,
             metrics,
             locales: ['ru', 'en'],
