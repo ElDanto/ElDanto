@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
+import { DefaultHighlightLangs } from '@nuxtjs/mdc'
 import tailwindcss from '@tailwindcss/vite'
 
 const satoriRequire = createRequire(createRequire(import.meta.url).resolve('satori'))
@@ -22,7 +23,7 @@ const metrics = {
     gtag: '',
 }
 
-const csp = 'default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https:; style-src \'self\' \'unsafe-inline\' https:; img-src \'self\' data: blob: https:; font-src \'self\' data:; connect-src \'self\' https: wss:; frame-src https:; worker-src \'self\' blob:; frame-ancestors \'self\'; base-uri \'self\'; form-action \'self\''
+const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' ${new URL(media.cdn).origin}; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`
 
 // Lazy chunks list the stylesheets they need by name, but Vite leaves those names out of the chunk hash.
 // Without this a release that only changes CSS keeps the JS names, and cached JS brings the old styles back.
@@ -48,9 +49,13 @@ const styleHash = (): ReturnType<typeof tailwindcss>[number] => {
 export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
     devtools: { enabled: true },
+    icon: {
+        clientBundle: { icons: ['mingcute:user-3-line', 'mingcute:lock-line', 'mingcute:mail-line', 'mingcute:exit-line', 'mingcute:refresh-2-line'] },
+    },
     css: ['~/assets/css/main.css'],
     vite: { plugins: [tailwindcss() as any, styleHash()] },
     site: { url: site.url },
+    robots: { disallow: ['/admin', '/content', '/api'] },
     nitro: {
         preset: 'node-cluster',
         compressPublicAssets: true,
@@ -65,6 +70,8 @@ export default defineNuxtConfig({
         }
     },
     routeRules: {
+        '/admin/**': { ssr: false, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
+        '/api/admin/**': { headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } },
         // Page middleware caches the complete HTML so hydration does not depend on _payload.json.
         '/**': {
             headers: {
@@ -110,6 +117,10 @@ export default defineNuxtConfig({
             // The assistant only opens on request. Keep its SDK off the initial page.
             for (const [id, chunk] of Object.entries(manifest)) {
                 if (id.endsWith('assistant/Assistant.vue')) chunk.prefetch = false
+                // SSR includes icon CSS. Only fetch Iconify when a new icon is mounted.
+                if (chunk.dynamicImports) {
+                    chunk.dynamicImports = chunk.dynamicImports.filter(dep => !dep.includes('@nuxt/icon/dist/runtime/components/'))
+                }
             }
         },
         ready(nuxt) {
@@ -167,6 +178,7 @@ export default defineNuxtConfig({
         domains: imageDomains,
     },
     mdc: {
+        highlight: { langs: [...DefaultHighlightLangs, 'graphql'] },
         headings: {
             anchorLinks: false
         }
@@ -176,6 +188,9 @@ export default defineNuxtConfig({
         fallback: 'dark',
     },
     runtimeConfig: {
+        databaseUrl: '',
+        flow: { endpoint: '', session: '' },
+        adminCmsUrl: 'http://clarity:3000/content',
         github: { token: '' },
         requests: { email: { host: '', port: 465, user: '', password: '', from: '', to: [] as string[] } },
         hcaptcha: { secret: '' },
@@ -228,6 +243,7 @@ export default defineNuxtConfig({
             '/**': { headers: { 'content-security-policy': csp.replace('connect-src', 'connect-src http://localhost:3001') } },
         },
         runtimeConfig: {
+            adminCmsUrl: '',
             ai: { secret: 'dev-mcp-secret' },
             searxng: { url: 'http://127.0.0.1:8890' },
             ipx: { domains: ['localhost:9000'] },
@@ -241,6 +257,7 @@ export default defineNuxtConfig({
     },
     schemaOrg: { enabled: false },
     sitemap: {
+        exclude: ['/admin', '/admin/**', '/content/**'],
         sources: [
             '/api/sitemap',
         ]
@@ -251,7 +268,7 @@ export default defineNuxtConfig({
         viewTransition: true,
     },
     typescript: {
-        tsConfig: { include: ['../test/**/*', '../vitest.config.ts'] },
+        tsConfig: { include: ['../test/**/*', '../vitest.config.ts', '../drizzle.config.ts'] },
     },
     ogImage: {
         componentDirs: ['og'],

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { requestRecords } from '../db/records'
 import type { RequestFields } from '../requests/types'
 
 /**
@@ -6,16 +6,6 @@ import type { RequestFields } from '../requests/types'
  * Создать и дополнить можно, удалить — нет.
  * Новая заявка и каждое её уточнение уходят наружу через useRequests (по умолчанию во все провайдеры).
  */
-
-export const requestFieldsSchema = z.object({
-    name: z.string().trim().max(100).optional().describe('How to address the visitor: person or company name'),
-    email: z.string().trim().max(120).optional().describe('E-mail of the visitor'),
-    phone: z.string().trim().max(32).optional().describe('Phone number of the visitor'),
-    telegram: z.string().trim().max(64).optional().describe('Telegram nickname of the visitor'),
-    message: z.string().trim().max(1000).optional().describe('Short summary of what the visitor wants (task, vacancy, question)')
-}) satisfies z.ZodType<RequestFields>
-
-export interface RequestRecord { fields: RequestFields, updates: number }
 
 const FIELDS = ['name', 'email', 'phone', 'telegram', 'message'] as const
 const EMAIL = /^[^\s@<>()]+@[^\s@<>()]+\.[a-zA-Z]{2,}$/
@@ -42,7 +32,7 @@ const summarize = (fields: RequestFields) => ({
 
 // доставка идёт в фоне и по очереди на сессию: сеть может тормозить или лежать,
 // заявка при этом уже сохранена и посетителю отвечаем сразу, а уточнение не обгонит создание
-const queues = ((globalThis as any).__assistantRequestQueues ??= new Map<string, Promise<void>>()) as Map<string, Promise<void>>
+const queues = new Map<string, Promise<void>>()
 
 export interface RequestState { fields: RequestFields, hasContact: boolean, missing: (keyof RequestFields)[] }
 export interface AssistantRequests {
@@ -52,39 +42,39 @@ export interface AssistantRequests {
 }
 
 export const useAssistantRequests = (sessionId: string): AssistantRequests => {
-    const storage = useStorage<RequestRecord>('chat:requests')
+    const records = requestRecords(sessionId)
     const requests = useRequests()
-    const key = sessionId
 
     const enqueue = (deliver: () => Promise<unknown>) => {
-        const next = (queues.get(key) ?? Promise.resolve()).then(deliver).then(() => undefined).finally(() => { if (queues.get(key) === next) queues.delete(key) })
-        queues.set(key, next)
+        const next = (queues.get(sessionId) ?? Promise.resolve()).then(deliver).then(() => undefined).finally(() => { if (queues.get(sessionId) === next) queues.delete(sessionId) })
+        queues.set(sessionId, next)
     }
 
     return {
         get: async () => {
-            const record = await storage.getItem(key)
+            const record = await records.read()
             return record ? { exists: true as const, ...summarize(record.fields) } : { exists: false as const }
         },
         create: async (input: RequestFields) => {
-            if (await storage.hasItem(key)) return { error: 'already_exists' as const }
             const fields = clean(input)
             if (!Object.keys(fields).length) return { error: 'empty' as const }
-            await storage.setItem(key, { fields, updates: 0 })
-            enqueue(() => requests.create({ id: key, fields }))
+            if (!await records.insert({ fields, updates: 0 })) return { error: 'already_exists' as const }
+            enqueue(() => requests.create({ id: sessionId, fields }))
             return { created: true as const, ...summarize(fields) }
         },
         update: async (input: RequestFields) => {
-            const record = await storage.getItem(key)
-            if (!record) return { error: 'not_found' as const }
-            if (record.updates >= MAX_UPDATES) return { error: 'too_many_updates' as const }
             const patch = clean(input)
-            const fields = { ...record.fields, ...patch }
-            const changed = FIELDS.filter(field => fields[field] !== record.fields[field])
-            if (!changed.length) return { updated: false as const, ...summarize(fields) }
-            await storage.setItem(key, { ...record, fields, updates: record.updates + 1 })
-            enqueue(() => requests.patch({ id: key, fields, changed }))
-            return { updated: true as const, ...summarize(fields) }
+            while (true) {
+                const record = await records.read()
+                if (!record) return { error: 'not_found' as const }
+                if (record.updates >= MAX_UPDATES) return { error: 'too_many_updates' as const }
+                const fields = { ...record.fields, ...patch }
+                const changed = FIELDS.filter(field => fields[field] !== record.fields[field])
+                if (!changed.length) return { updated: false as const, ...summarize(fields) }
+                if (!await records.update({ fields, updates: record.updates + 1 })) continue
+                enqueue(() => requests.patch({ id: sessionId, fields, changed }))
+                return { updated: true as const, ...summarize(fields) }
+            }
         }
     }
 }

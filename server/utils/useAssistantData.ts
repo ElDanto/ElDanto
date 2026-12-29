@@ -12,7 +12,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
         positions: { name: string, type?: string, description?: string, from: string, to?: string, skills: string[] }[]
     }[]
     projects: {
-        id: string, name: string, description?: string, logo?: Themed, images?: string[], bg?: string, repo?: string,
+        id: string, name: string, description?: string, logo?: Themed, images?: GalleryImage[], bg?: string, repo?: string,
         tags?: string[], status?: string, links?: string[], priority: number, stack: string[]
     }[]
     links: { id: string, label: string, to: string }[]
@@ -36,7 +36,7 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
             "description": descriptionShort[$locale],
             "from": duration.from,
             "to": duration.to,
-            "skills": skills[]->name
+            "skills": skills[defined(@->name)]->name
         } | order(from desc)
     } | order(positions[0].duration.from desc),
     "projects": *[_type == "project"]{
@@ -45,9 +45,9 @@ const fetchAssistantData = async (locale: string) => dedupeSkills(await useClari
         "description": description[$locale],
         "status": status[$locale],
         "logo": { "dark": logo.dark.asset->url, "light": logo.light.asset->url },
-        "images": images[].asset->url,
+        "images": ${galleryProjection},
         "bg": bg.hex,
-        "stack": stack[]->name
+        "stack": stack[defined(@->name)]->name
     } | order(priority desc),
     "links": *[_type == "link"]{ id, "label": label[$locale], "to": to }
 }`, { locale }, { signal: AbortSignal.timeout(10_000) }))

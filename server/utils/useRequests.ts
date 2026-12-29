@@ -7,7 +7,7 @@ import type { Requests } from '../requests/types'
  * `useRequests().create(request)`; one provider only: `useRequests().instance('email').create(request)`.
  * A provider without settings is skipped.
  */
-const providers = { email }
+const providers = { email, flow: useFlowProvider }
 
 export type RequestProviderName = keyof typeof providers
 

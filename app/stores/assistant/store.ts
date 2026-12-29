@@ -5,6 +5,7 @@ export const useAssistantStore = defineStore('assistant', () => {
     const theme = useColorMode()
     const enabled = !!useRuntimeConfig().public.assistant
 
+    const downloads = ref<Record<string, boolean>>({})
     const open = ref<boolean>()
     const pending = ref<string | undefined>()
 
@@ -48,5 +49,5 @@ export const useAssistantStore = defineStore('assistant', () => {
         },
     }
 
-    return { enabled, open, pending, ...methods }
+    return { enabled, open, pending, downloads, ...methods }
 })

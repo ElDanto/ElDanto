@@ -1,6 +1,6 @@
 <script setup lang="ts">
     const props = defineProps<{
-        images: string[]
+        images: GalleryImage[]
         label: string
         id?: string
     }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
     const props = defineProps<{
-        images: string[]
+        images: GalleryImage[]
         label: string
     }>()
     const index = defineModel<number>({ required: true })
@@ -24,7 +24,7 @@
 <template>
     <div v-if="props.images.length > 1" ref="strip" class="flex max-w-full shrink-0 gap-2.5 overflow-x-auto max-sm:gap-2">
         <button
-            v-for="(src, i) in props.images"
+            v-for="({ src }, i) in props.images"
             :key="i"
             type="button"
             :aria-label="`${props.label} ${i + 1}`"

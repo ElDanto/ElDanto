@@ -2,7 +2,7 @@
     import type { ComponentPublicInstance } from 'vue'
 
     const props = defineProps<{
-        images: string[]
+        images: GalleryImage[]
         label: string
         id?: string
     }>()
@@ -148,7 +148,7 @@
         },
     }
 
-    const current = computed<string | undefined>(() => props.images[index.value])
+    const current = computed<GalleryImage | undefined>(() => props.images[index.value])
     const zoomed = computed<boolean>(() => state.value.zoom.scale > 1.01)
 
     const transform = computed<{ transform: string, transition?: string, cursor: string }>(() => ({
@@ -199,8 +199,8 @@
                     <CommonProgressive
                         v-if="current"
                         ref="image"
-                        :key="current"
-                        :src="current"
+                        :key="current.video ?? current.src"
+                        v-bind="current"
                         :style="transform"
                         :alt="`${props.label}, ${index + 1} / ${props.images.length}`"
                         draggable="false"

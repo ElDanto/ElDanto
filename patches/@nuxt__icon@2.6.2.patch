@@ -1,0 +1,31 @@
+diff --git a/dist/runtime/plugin.js b/dist/runtime/plugin.js
+index 24d8c28f23789bf051bc0b8398a87666cb0f33ed..8c26ec188a91768aa31b1260351c165bb68529b7 100644
+--- a/dist/runtime/plugin.js
++++ b/dist/runtime/plugin.js
+@@ -1,9 +1,9 @@
+ import { applyIconifyConfig, setIconifyConfig } from "./iconify-config.js";
+ import { getSideProvider } from "./provider.js";
+-import { defineNuxtPlugin, onNuxtReady, useAppConfig, useRequestFetch, useRuntimeConfig } from "#imports";
++import { defineNuxtPlugin, useAppConfig, useRequestFetch, useRuntimeConfig } from "#imports";
+ export default defineNuxtPlugin({
+   name: "@nuxt/icon",
+-  async setup(nuxtApp) {
++  async setup() {
+     const configs = useRuntimeConfig();
+     const options = useAppConfig().icon;
+     const requestFetch = useRequestFetch();
+@@ -69,14 +69,6 @@ export default defineNuxtPlugin({
+       applyIconifyConfig(await import("@iconify/vue"));
+       return;
+     }
+-    if (options.mode !== "svg") {
+-      const preload = () => import("./components/css-runtime.js").then((r) => r.setupIconify()).catch(() => {
+-      });
+-      if (nuxtApp.isHydrating)
+-        onNuxtReady(preload);
+-      else
+-        preload();
+-    }
+   }
+   // For type portability
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -15,7 +15,7 @@ export const useBlocks = (data: AssistantData): { build: (type: BlockType, query
             const project = data.projects.find(p => p.id === query.ids?.[0])
             if (!project) return { items: [] }
             return { items: [{
-                id: project.id, name: project.name, logo: project.logo, images: project.images?.slice(0, 3), bg: project.bg,
+                id: project.id, name: project.name, logo: project.logo, images: project.images?.slice(0, 3).map(image => image.src), bg: project.bg,
                 description: project.description ? clip(project.description, 700) : undefined, status: project.status,
                 tags: project.tags, stack: project.stack?.slice(0, 16), links: project.links?.slice(0, 4),
                 repo: project.repo, github: project.repo ? await github.stats(project.repo) : undefined

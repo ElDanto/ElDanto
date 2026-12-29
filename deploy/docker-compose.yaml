@@ -19,6 +19,7 @@ services:
       NUXT_PUBLIC_METRICS_GTAG: ${NUXT_PUBLIC_METRICS_GTAG:-}
       NUXT_PUBLIC_GTAG_ID: ${NUXT_PUBLIC_GTAG_ID:-}
       NUXT_PUBLIC_ASSISTANT: ${NUXT_PUBLIC_ASSISTANT:-false}
+      NUXT_DATABASE_URL: postgresql://clarity:${POSTGRES_PASSWORD}@postgres:5432/clarity
       NUXT_CLARITY_TOKEN: ${NUXT_CLARITY_TOKEN}
       NUXT_GITHUB_TOKEN: ${NUXT_GITHUB_TOKEN}
       NUXT_REQUESTS_EMAIL_HOST: ${NUXT_REQUESTS_EMAIL_HOST}
@@ -40,6 +41,8 @@ services:
       start_period: 30s
       retries: 3
     depends_on:
+      postgres:
+        condition: service_healthy
       searxng:
         condition: service_started
     networks:
@@ -52,6 +55,11 @@ services:
       traefik.http.routers.cv.middlewares: cv-compress
       traefik.http.middlewares.cv-compress.compress.encodings: "br,gzip,zstd"
       traefik.http.middlewares.cv-compress.compress.excludedcontenttypes: "text/event-stream,image/webp,image/png,image/jpeg,application/pdf"
+      traefik.http.routers.cv-auth.rule: Host(`${SITE_HOST:?}`) && PathPrefix(`/content/api/auth/`)
+      traefik.http.routers.cv-auth.priority: "110"
+      traefik.http.routers.cv-auth.entrypoints: websecure
+      traefik.http.routers.cv-auth.tls.certresolver: letsencrypt
+      traefik.http.routers.cv-auth.service: cv
       traefik.http.routers.cv.priority: "10"
       traefik.http.routers.cv.entrypoints: websecure
       traefik.http.routers.cv.tls.certresolver: letsencrypt

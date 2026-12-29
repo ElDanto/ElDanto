@@ -9,11 +9,12 @@ Checks that must stay at zero errors and zero warnings: `pnpm lint` (stylelint +
 ```
 app/
 ├── components/
+│   ├── admin/       # /admin: Login, Users, Content (CMS in a frame), Requests (board)
 │   ├── assistant/   # AI chat: Assistant (modal), AssistantButton, one component per tool block
-│   ├── common/      # reusable, no business logic: Json, Method, Answer, Row, Modal, Image, Contact
+│   ├── common/      # reusable, no business logic: Json, Method, Answer, Row, Modal, Image, Video, Contact
 │   ├── experience/  # Experience, ExperienceItem
 │   ├── gallery/     # Gallery (modal), GalleryPreview, GalleryThumbnails
-│   ├── layout/      # Header, Footer, Section, Seo
+│   ├── layout/      # Header, Footer, Section, Seo, Vitals
 │   ├── profile/     # Profile (first screen)
 │   ├── skills/      # Skills
 │   ├── project/     # blocks of the project page: Readme, About, Screenshots
@@ -27,6 +28,7 @@ server/
 └── utils/           # use* factories
 deploy/
 ├── docker-compose.yaml
+├── flow.yaml        # optional board of assistant requests
 ├── Dockerfile
 └── config/searxng.yml
 ```
@@ -75,4 +77,4 @@ Configuration comes from `useRuntimeConfig()` only. Defaults live in `nuxt.confi
 
 ## Deploy
 
-`deploy/docker-compose.yaml` runs app, clarity, postgres and searxng. Secrets come from `deploy/.env` (not committed). `NUXT_PUBLIC_ASSISTANT` turns the AI chat on, off by default.
+`deploy/docker-compose.yaml` runs app, clarity, postgres and searxng. Secrets come from `deploy/.env` (not committed). `NUXT_PUBLIC_ASSISTANT` turns the AI chat on, off by default. Requests from the chat are stored in `cv.requests` of the same postgres; `COMPOSE_FILE=docker-compose.yaml:flow.yaml` adds the board at `/admin/requests`, see `deploy/flow/README.md`.

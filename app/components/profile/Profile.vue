@@ -18,6 +18,8 @@
         return {
             position: info.value.role,
             status: data.value?.summary?.status,
+            location: data.value?.summary?.location,
+            languages: data.value?.summary?.languages,
             uptime: info.value.uptime,
             runtime: groups.value.find((group) => group.type === 'languages')?.items,
             deps: stackSize(groups.value) || undefined,

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { allowedOptions, imagePaths, pictureWidth } from '../server/lib/images'
+import { videoPoster } from '../shared/utils/images'
 
 const domains = ['cdn.example']
 const base = 'https://cdn.example/assets/'
@@ -30,7 +31,7 @@ it('includes offscreen gallery layers and keeps original animations', () => {
     const shot = `${base}shot.png`
     const paths = imagePaths({
         companies: [],
-        projects: [{ banner: { dark: gif }, images: [gif, gif, gif, shot, 'https://other.example/file'] }],
+        projects: [{ banner: { dark: gif }, images: [gif, gif, gif, shot, 'https://other.example/file'].map(src => ({ src })) }],
     }, domains)
     expect(paths.has(`/_ipx/f_gif/${gif}`)).toBe(true)
     expect(paths.has(`/_ipx/w_1920&f_webp&q_75/${gif}`)).toBe(false)
@@ -55,4 +56,24 @@ it('accepts only the modifiers the site uses, within a sane size', () => {
 
 it('rounds the width of a picture up to a known one', () => {
     expect([undefined, '', 'x', '1', '600', '601', '99999'].map(pictureWidth)).toEqual([2000, 2000, 2000, 600, 600, 1200, 2000])
+})
+
+it('sizes desktop video posters to cover the full project width', () => {
+    expect(videoPoster.props.sizes).toBe('400px sm:640px md:768px lg:1280px')
+})
+
+it('warms only still previews for CMS videos', () => {
+    const banner = `${base}banner.webp`
+    const shot = `${base}shot.webp`
+    const paths = imagePaths({
+        companies: [],
+        projects: [{ banner: { dark: banner }, thumbnailVideo: `${base}cover.mp4`, images: [{ src: shot, video: `${base}shot.mp4` }] }],
+    }, domains)
+    expect([...paths].some(path => path.includes('.mp4') || path.includes('s_1024x480'))).toBe(false)
+    for (const src of [banner, shot]) {
+        for (const width of [400, 640, 768, 800, 1280, 1536, 2560]) {
+            expect(paths.has(`/_ipx/w_${width}&f_webp&q_75/${src}`)).toBe(true)
+        }
+    }
+    expect(paths.has(`/_ipx/w_160&f_webp&q_55/${shot}`)).toBe(true)
 })

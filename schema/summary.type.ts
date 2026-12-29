@@ -17,6 +17,16 @@ export default defineType({
             type: 'image'
         }),
         defineI18nField({
+            name: 'languages',
+            title: 'Languages',
+            type: 'string'
+        }),
+        defineI18nField({
+            name: 'location',
+            title: 'Location',
+            type: 'string'
+        }),
+        defineI18nField({
             name: 'status',
             title: 'Status',
             type: 'string'

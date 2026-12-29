@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -18,7 +18,57 @@ env:
   IMAGE: ghcr.io/eldanto/eldanto
 
 jobs:
+  changes:
+    name: Select jobs
+    runs-on: ubuntu-latest
+    outputs:
+      check: ${{ steps.paths.outputs.check }}
+      image: ${{ steps.paths.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          check=false
+          image=false
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            range="$BASE...$HEAD_SHA"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == branch ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$GITHUB_SHA"
+          else
+            # Tags, manual runs and pushes without a reachable base need both jobs.
+            check=true
+            image=true
+          fi
+
+          if [[ -n "${range:-}" ]]; then
+            git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                deploy/Dockerfile|.dockerignore|public/*|app/assets/*.svg|app/assets/shaders/*|server/db/migrations/*)
+                  image=true ;;
+                test/*|vitest.config.ts|drizzle.config.ts|eslint.config.ts|stylelint.config.js|tsconfig.eslint.json)
+                  check=true ;;
+                *.md|docs/*|deploy/*|.github/*|.claude/*|.husky/*|.vscode/*|.env.example|.gitignore|commitlint.config.ts)
+                  continue ;;
+                *)
+                  check=true
+                  image=true ;;
+              esac
+            done < "$RUNNER_TEMP/paths"
+          fi
+          echo "check=$check" >> "$GITHUB_OUTPUT"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: changes
+    if: needs.changes.outputs.check == 'true'
     name: Lint, typecheck, test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -45,9 +95,13 @@ jobs:
 
   image:
     name: Build image
+    concurrency: image-${{ github.ref }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: check
+    needs: [changes, check]
+    if: >-
+      !cancelled() && needs.changes.outputs.image == 'true' &&
+      (needs.check.result == 'success' || needs.check.result == 'skipped')
     permissions:
       contents: read
       packages: write

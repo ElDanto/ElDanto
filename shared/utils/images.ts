@@ -9,6 +9,7 @@ function responsive(widths: [number, number, number, number], quality: number) {
 
 export const bannerImage = responsive([400, 640, 480, 640], 82)
 export const screenshotImage = responsive([400, 320, 320, 320], 80)
+export const videoPoster = responsive([400, 640, 768, 1280], 75)
 export const thumbnailImage = { width: 160, format: 'webp', quality: 55 }
 
 export const galleryLayers = (src: string): { width?: number, format: string, quality?: number }[] => {

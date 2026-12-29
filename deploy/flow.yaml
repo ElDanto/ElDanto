@@ -1,0 +1,12 @@
+# The board of assistant requests at /admin/requests. Off by default: it adds a second database and two containers.
+# To turn it on set in deploy/.env: COMPOSE_FILE=docker-compose.yaml:flow.yaml and FLOW_POSTGRES_PASSWORD
+include:
+  - ./flow/compose.yaml
+
+services:
+  app:
+    environment:
+      NUXT_FLOW_ENDPOINT: http://flow:8080/graphql
+      NUXT_FLOW_SESSION: /run/flow/session.json
+    volumes:
+      - flow-session:/run/flow:ro

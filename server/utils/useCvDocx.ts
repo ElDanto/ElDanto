@@ -15,7 +15,7 @@ import locales from '~~/i18n/locales'
  */
 
 interface CvData {
-    summary?: { name?: string, position?: string, description: string, content: string, image: string, status: string }
+    summary?: { name?: string, position?: string, description: string, content: string, image: string, status: string, languages?: string, location?: string }
     skills: { type: string, name: string, priority?: number }[]
     experience: {
         name: string
@@ -132,7 +132,7 @@ const toPhoto = async (src: string, size: number) => {
 
 // --- сборка ---
 
-export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
+export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cached: () => Promise<Buffer> } => {
     const fonts = useFonts()
 
     async function build(): Promise<Buffer> {
@@ -149,6 +149,8 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
             "content": content[$locale],
             "image": image.asset->url,
             "status": status[$locale],
+            "languages": languages[$locale],
+            "location": location[$locale],
         },
         "skills": *[_type == "skill"] | order(type asc, name asc) { type, name, priority },
         "experience": *[_type == "experience"]{
@@ -157,7 +159,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
                 "name": name[$locale],
                 "type": type[$locale],
                 "description": descriptionShort[$locale],
-                "skills": skills[]->{ type, name, priority },
+                "skills": skills[defined(@->name)]->{ type, name, priority },
                 duration,
             } | order(duration.from desc),
         } | order(positions[0].duration.from desc),
@@ -191,6 +193,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
 
         // шапка: имя и контакты слева, фото справа
         const photoWidth = photo ? photoPx * 15 + 200 : 0
+        const place = [summary.location, summary.languages].filter(Boolean).join(' / ')
         const contacts = [
             ...(config.site.url ? [{ label: t.profile.web, to: config.site.url }] : []),
             ...Object.values(data.links ?? {}).filter((item): item is { label: string, to: string } => !!item?.to),
@@ -200,6 +203,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
                 para([strong(summary.name?.length ? summary.name : config.schema.person.fullname, SIZE.name)]),
                 para([run(summary.position ?? '', { color: ACCENT, size: 21 })], { before: 40 }),
                 ...(summary.status ? [para([run(summary.status, { color: color.dimmed })], { before: 30 })] : []),
+                ...(place ? [para([run(place, { color: color.dimmed })], { before: 30 })] : []),
                 para(contacts.flatMap((item, index) => [...(index ? [run('  ')] : []), link(bare(item.to), item.to)]), { before: 120, line: 280 }),
             ] },
             ...(photo ? [{ underline: true, align: VerticalAlign.CENTER, margins: { bottom: 200 }, children: [
@@ -273,5 +277,14 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer> } => {
         ])
     }
 
-    return { build }
+    /** Готовый файл из кэша: PDF и PNG делаются из него же */
+    async function cached(): Promise<Buffer> {
+        const locale = getRouterParam(event, 'locale')
+        if (!locale || !(locale in locales)) throw createError({ status: 400, message: 'Invalid locale' })
+        const response = await useNitroApp().localFetch(`/api/public/${locale}/cv.docx`)
+        if (!response.ok) throw createError({ status: response.status, message: 'DOCX generation failed' })
+        return Buffer.from(await response.arrayBuffer())
+    }
+
+    return { build, cached }
 }

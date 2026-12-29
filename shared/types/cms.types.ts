@@ -1,5 +1,7 @@
 export type I18nString = string
 
+export interface GalleryImage { src: string, video?: string }
+
 export interface ThemedImage { dark?: string, light?: string }
 
 export interface Education {
@@ -31,6 +33,7 @@ export interface Position {
     type?: I18nString
     skills: Skill[]
     description: I18nString
+    descriptionShort?: I18nString
     duration: {
         from: string
         to?: string
@@ -70,6 +73,8 @@ export interface Project {
 export interface Summary {
     content: I18nString
     image: string
+    languages?: I18nString
+    location?: I18nString
     status: I18nString
     name: I18nString
     position: I18nString
@@ -78,7 +83,7 @@ export interface Summary {
 }
 
 export interface IndexQuery {
-    summary: Pick<Summary, 'name' | 'position' | 'description' | 'content' | 'status'> & { image: string }
+    summary: Pick<Summary, 'name' | 'position' | 'description' | 'content' | 'status' | 'location' | 'languages'> & { image: string }
     skills: {
         type: string
         items: Pick<Skill, 'name' | 'color' | 'priority'>[]
@@ -112,7 +117,7 @@ export type ProjectsQuery = (
         name: string
         logo: ThemedImage
         description: string
-        images?: string[]
+        images?: GalleryImage[]
         bg?: string
     }
 )[]
@@ -125,7 +130,7 @@ export interface Tile {
     bg?: string
     accent?: string
     logo?: ThemedImage
-    images?: string[]
+    images?: GalleryImage[]
 }
 
 export type Company = IndexQuery['experience'][number]

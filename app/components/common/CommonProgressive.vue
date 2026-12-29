@@ -3,6 +3,7 @@
 
     const props = defineProps<{
         src: string
+        video?: string
         alt: string
         loading?: 'lazy' | 'eager'
         cover?: boolean
@@ -29,7 +30,8 @@
 </script>
 
 <template>
-    <span role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
+    <CommonVideo v-if="props.video" :video="props.video" :poster="props.src" :alt="props.alt" :loading="props.loading" :cover="props.cover"/>
+    <span v-else role="img" :aria-label="props.alt" class="grid size-full grid-cols-1 grid-rows-1">
         <img
             v-for="(src, step) in sources"
             :key="src"

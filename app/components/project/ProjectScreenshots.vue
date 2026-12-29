@@ -12,7 +12,7 @@
 
     const state = ref<{ index: number }>({ index: 0 })
 
-    const gallery = computed<string[]>(() => (data.value?.images ?? []).filter(Boolean))
+    const gallery = computed<GalleryImage[]>(() => data.value?.images ?? [])
 
     watch(gallery, () => { state.value.index = 0 })
 </script>
@@ -23,15 +23,15 @@
         <GalleryPreview :id="props.id" v-slot="{ open }" v-model:index="state.index" :images="gallery" :label="data.name">
             <div class="grid grid-cols-1 gap-2.5 max-sm:gap-2 sm:grid-cols-3">
                 <button
-                    v-for="(src, index) in gallery"
-                    :key="src"
+                    v-for="({ src, video }, index) in gallery"
+                    :key="video ?? src"
                     type="button"
                     class="cut group/shot aspect-video overflow-hidden bg-inner"
                     :data-cut="corner(index + 2)"
                     :aria-label="`${data.name}, ${index + 1} / ${gallery.length}`"
                     @click="open(index)"
                 >
-                    <CommonProgressive v-if="src.endsWith('.gif')" :src="src" :alt="`${data.name}, ${index + 1} / ${gallery.length}`" loading="lazy" cover class="transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
+                    <CommonProgressive v-if="video || src.endsWith('.gif')" :src="src" :video="video" :alt="`${data.name}, ${index + 1} / ${gallery.length}`" loading="lazy" cover class="transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
                     <NuxtImg v-else loading="lazy" v-bind="screenshotImage.props" :src="src" alt="" class="size-full object-cover transition-transform duration-400 ease-out group-hover/shot:scale-104"/>
                 </button>
             </div>

@@ -1,7 +1,7 @@
 import { groq } from '@crumbleerp/clarity'
 import t from '~~/i18n/locales'
 
-export default defineCachedEventHandler(async (event) => {
+export default defineCachedBinaryHandler(async (event) => {
     const locale = getRouterParam(event, 'locale') as keyof typeof t
     const client = useClarity()
     const data = await client.fetch<IndexQuery>(groq`{
@@ -28,8 +28,8 @@ export default defineCachedEventHandler(async (event) => {
             "positions": positions[]{
                 "name": name[$locale],
                 "type": type[$locale],
-                "description": descriptionShort[$locale],
-                "skills": skills[]->{
+                "description": coalesce(description[$locale], descriptionShort[$locale]),
+                "skills": skills[defined(@->name)]->{
                     name, type, color, priority
                 } | order(coalesce(priority, 0) desc, name asc),
                 duration,
@@ -69,7 +69,9 @@ export default defineCachedEventHandler(async (event) => {
             ${experience.about ?? ''}
             ${experience.positions.map((position) => `
                 #### ${[position.name, position.type].filter(Boolean).join(', ')} (${useExperience(event, position.duration.from, position.duration.to).period()})
+
                 ${position.description ?? ''}
+
                 ${position.skills?.length ? `**${t[locale].labels.stack}:** ${stackLine(position.skills).join(', ')}` : ''}
             `).join('')}
             ${experience.footer ? `_${experience.footer}_`.replaceAll('\n', '') : ''}
@@ -81,7 +83,5 @@ export default defineCachedEventHandler(async (event) => {
     `.trim().replaceAll('    ', '').replaceAll('\n\n\n', '\n\n').replaceAll('\n\n\n\n', '\n\n')
 }, {
     maxAge: useRuntimeConfig().cache.cv,
-    group: 'cv',
-    name: 'md',
-    getKey: (event) => getRouterParam(event, 'locale') ?? 'unknown'
+    getKey: (event) => `cv:md:${getRouterParam(event, 'locale') ?? 'unknown'}`,
 })

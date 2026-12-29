@@ -1,12 +1,12 @@
 import { operationsGenerator } from '@nuxt/image/runtime/providers/ipx'
-import { bannerImage, galleryLayers, screenshotImage } from '../../shared/utils/images'
+import { bannerImage, galleryLayers, screenshotImage, thumbnailImage, videoPoster } from '../../shared/utils/images'
 
 interface Themes { dark?: string, light?: string }
 
 export interface ImageCatalog {
     profile?: string
     companies: Themes[]
-    projects: { logo?: Themes, banner?: Themes, images?: string[] }[]
+    projects: { logo?: Themes, banner?: Themes, thumbnailVideo?: string, images?: GalleryImage[] }[]
 }
 
 const MODIFIERS = new Set(['w', 'h', 's', 'f', 'q', 'fit'])
@@ -55,19 +55,26 @@ export function imagePaths(catalog: ImageCatalog, domains: string[]): Set<string
         const banners = variants(project.banner)
         const animated = banners.some(src => src.endsWith('.gif'))
         for (const src of banners) {
-            if (animated) add(src, { format: 'gif' })
+            if (project.thumbnailVideo) {
+                for (const options of videoPoster.variants) add(src, options)
+            } else if (animated) add(src, { format: 'gif' })
             else for (const options of bannerImage.variants) add(src, options)
         }
-        for (const src of project.images?.slice(0, 3) ?? []) {
+        for (const { src } of project.images?.slice(0, 3) ?? []) {
             add(src, { format: 'webp', quality: 55, fit: 'cover', resize: '128x88' })
         }
     }
     // Prepare the heavier gallery variants after the home page and covers.
     for (const project of catalog.projects) {
-        for (const src of project.images ?? []) {
+        for (const { src, video } of project.images ?? []) {
             if (!src) continue
-            for (const options of galleryLayers(src)) add(src, options)
-            for (const options of screenshotImage.variants) add(src, options)
+            if (video) {
+                add(src, thumbnailImage)
+                for (const options of videoPoster.variants) add(src, options)
+            } else {
+                for (const options of galleryLayers(src)) add(src, options)
+                for (const options of screenshotImage.variants) add(src, options)
+            }
             add(src, { height: 224, format: 'webp' })
         }
     }

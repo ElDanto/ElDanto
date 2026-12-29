@@ -34,5 +34,6 @@
             </div>
         </div>
         <CommonJson :data="legal" :label="t('labels.contacts')" data-cut="bl"/>
+        <LayoutVitals/>
     </footer>
 </template>

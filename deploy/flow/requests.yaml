@@ -1,0 +1,55 @@
+schemas:
+  request:
+    fields:
+      source: {type: string, required: true}
+      name: {type: string}
+      email: {type: string}
+      phone: {type: string}
+      telegram: {type: string}
+      message: {type: string}
+      updates: {type: number, required: true, min: 0}
+      received: {type: datetime}
+      revised: {type: datetime}
+    indexes:
+      - fields: [source]
+        unique: true
+
+boards:
+  requests:
+    schema: request
+    stages:
+      - id: queue
+        initial: true
+        entry: {create: true}
+        from: []
+        to: next
+      - id: processing
+        from: [queue]
+        to: [accepted, rejected]
+      - id: accepted
+        from: [processing]
+        to: []
+      - id: rejected
+        from: [processing]
+        to: []
+
+roles:
+  inbox:
+    boards:
+      requests: [view, create, edit]
+    records:
+      request:
+        view: [source, name, email, phone, telegram, message, updates, received, revised]
+        edit: [source, name, email, phone, telegram, message, updates, received, revised]
+  operator:
+    boards:
+      requests: [view, move]
+    records:
+      request:
+        view: [source, name, email, phone, telegram, message, updates, received, revised]
+
+services:
+  clarity:
+    roles: [operator]
+    default: operator
+    ttl: 15m

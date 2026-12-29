@@ -4,12 +4,13 @@ WORKDIR /app
 RUN npm install -g pnpm@11.8.0
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 
 COPY . .
 ENV NODE_OPTIONS="--max-old-space-size=8192"
-RUN pnpm run build
+RUN pnpm --config.verify-deps-before-run=false run build
 
 FROM node:24-alpine AS runtime
 
@@ -19,6 +20,7 @@ COPY public/fonts/*.ttf /usr/share/fonts/cv/
 RUN fc-cache -f
 ENV NUXT_LIBREOFFICE_BIN=/usr/lib/libreoffice/program/soffice
 COPY --from=builder /app/.output /app/.output
+COPY --from=builder /app/server/db/migrations /app/server/db/migrations
 COPY --from=builder /app/node_modules /app/node_modules
 COPY package.json ./
 

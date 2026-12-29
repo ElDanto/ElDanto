@@ -246,6 +246,8 @@ body {
     /* two columns of JSON and a picture do not fit into less */
     --breakpoint-split: 43.75rem;
 
+    --aspect-a4: 210 / 297;
+
     --text-xs: .75rem;
     --text-xs--line-height: 1.4;
     --text-sm: .84375rem;
