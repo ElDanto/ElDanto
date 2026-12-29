@@ -15,7 +15,8 @@
 
     const id = `experience-${props.index}`
 
-    const state = ref<{ open?: boolean }>({ open: props.index === 0 || undefined })
+    // kept between pages: going back to a page of another height would land in a different place
+    const state = useState<{ open?: boolean }>(id, () => ({ open: props.index === 0 || undefined }))
 
     const methods = {
         prose(text?: string): { $prose: string } | undefined {

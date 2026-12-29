@@ -3,7 +3,6 @@
     import { structured } from '~/lib/structured'
     import { useCmsStore } from '~/stores/cms'
 
-    const nuxtApp = useNuxtApp()
     const route = useRoute()
     const config = useRuntimeConfig().public
     const cmsStore = useCmsStore()
@@ -38,13 +37,6 @@
         ogTitle: () => `${data.value?.author ?? ''} — ${data.value?.name}`,
         description: () => plain(data.value?.description),
         ogDescription: () => plain(data.value?.description),
-    })
-
-    onMounted(() => {
-        // Nuxt's default scroll runs a frame after the new grid becomes visible.
-        if (!nuxtApp.isHydrating && !route.hash && !window.history.state?.scroll) {
-            window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-        }
     })
 </script>
 

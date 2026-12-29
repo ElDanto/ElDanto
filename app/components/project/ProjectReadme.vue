@@ -31,8 +31,8 @@
             banner.fetchPriority = 'high'
             if (candidate.sizes) banner.sizes = candidate.sizes
             banner.srcset = candidate.srcset
-            // Keep navigation responsive when the image host stalls.
-            await Promise.race([banner.decode().catch(() => undefined), new Promise<void>((resolve) => setTimeout(resolve, 1200))])
+            // The screen stands still during the page transition: a cached cover is worth the wait, a slow one is not.
+            await Promise.race([banner.decode().catch(() => undefined), new Promise<void>((resolve) => setTimeout(resolve, 100))])
         } else if (!thumbnail?.dark || !thumbnail.light || thumbnail.dark === thumbnail.light) {
             // The theme is unknown on the server: preload only covers that do not depend on it.
             useHead({ link: [{ rel: 'preload', as: 'image', imagesrcset: candidate.srcset, imagesizes: candidate.sizes, fetchpriority: 'high' }] })

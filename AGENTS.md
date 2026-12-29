@@ -67,6 +67,8 @@ Shared UI state of several sibling components lives in a stateful store (`stores
 
 Components never write GROQ. Every query is a named method of `useCmsStore()` (`profile()`, `experience()`, `projects()`, `readme(id)` …); the store's `query` is private. Each block calls its own method; pages only compose blocks.
 
+The screen stands still during a page transition, so `middleware/warm.global.ts` asks for the data of a page before it. A new block on a page adds its query there.
+
 `stores/cms/cache.ts` makes that cheap: `useAsyncData` keyed by query + params (SSR payload hydrates the client), an instance cache with fresh/stale windows, in-flight dedupe, and batching of queries from the same tick into one GROQ object (`{ "q0": (…), "q1": (…) }`, shared params kept, conflicting ones renamed, split by URL length, a broken query fails alone).
 
 ## Server

@@ -1,13 +1,13 @@
 import { createInjectionState } from '@vueuse/core'
-import { computed, proxyRefs, ref } from 'vue'
+import { computed, proxyRefs } from 'vue'
 import { PROJECTS_SEPARATOR } from './const'
 import type { ComputedRef } from 'vue'
 
 // The filter is the value of ?tag= typed by hand or picked from the list: "php docker " means both tags
-export const [provideProjectsStore, injectProjectsStore] = createInjectionState((items: ComputedRef<ProjectsQuery>) => {
+export const [provideProjectsStore, injectProjectsStore] = createInjectionState((items: ComputedRef<ProjectsQuery>, name: string) => {
     const { t } = useI18n()
 
-    const state = ref<{ input?: string, submitted?: boolean, focus?: number }>({})
+    const state = useState<{ input?: string, submitted?: boolean, focus?: number }>(`projects-${name}`, () => ({}))
 
     const methods = {
         find: (word: string): string | undefined => tags.value.find((tag) => tag.toLowerCase() === word.toLowerCase()),

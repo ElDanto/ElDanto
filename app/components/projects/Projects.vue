@@ -11,7 +11,7 @@
 
     const { data } = await cmsStore.projects()
     const items = computed<ProjectsQuery>(() => (data.value ?? []).filter(project => project.id !== props.exclude))
-    const projectsStore = provideProjectsStore(items)
+    const projectsStore = provideProjectsStore(items, props.exclude ?? 'all')
 </script>
 
 <template>

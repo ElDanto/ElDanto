@@ -11,19 +11,29 @@ export const useCmsStore = defineStore('cms', () => {
     // Sections hydrated on visibility can mount after Nuxt finishes initial hydration.
     const initial = new Set(import.meta.client ? Object.keys(useNuxtApp().payload.data).filter(key => key.startsWith('cms:')) : [])
 
+    // While a page warms up, its queries go to the cache in the language of that page and nothing is rendered
+    let warming: { locale: string, requests: Promise<unknown>[] } | undefined
+
+    const load = <T>(query: string, params: CmsParams, options?: { cache?: boolean }): Promise<T> =>
+        request<T>((query, params) => clarity.fetch(query, params, { signal: AbortSignal.timeout(CMS_TIMEOUT_MS) }), query, params, options)
+
     function query<T>(groq: string, params?: MaybeRefOrGetter<CmsParams | undefined>, options?: CmsQueryOptions<T>): CmsQueryResult<T> {
         const query = normalize(groq)
         const auto = CMS_AUTO_PARAMS.filter((name) => new RegExp(`\\$${name}\\b`).test(query))
         const variables = computed<CmsParams>(() => ({
-            ...(auto.includes('locale') ? { locale: locale.value } : {}),
+            ...(auto.includes('locale') ? { locale: warming?.locale ?? locale.value } : {}),
             ...(auto.includes('theme') ? { theme: theme.value } : {}),
             ...toValue(params),
         }))
+        if (warming) {
+            warming.requests.push(load(query, variables.value))
+            return undefined as unknown as CmsQueryResult<T>
+        }
         const id = computed<string>(() => cmsKey(query, variables.value))
         return useAsyncData<T | undefined>(id, async () => {
             const finish = context?.pageTiming?.begin('cms')
             try {
-                return await request<T>((query, params) => clarity.fetch(query, params, { signal: AbortSignal.timeout(CMS_TIMEOUT_MS) }), query, variables.value, context?.renderingPage ? { cache: false } : options)
+                return await load<T>(query, variables.value, context?.renderingPage ? { cache: false } : options)
             } catch (error) {
                 if (context?.renderingPage) context.renderingPage.cmsFailed = true
                 throw error
@@ -129,6 +139,13 @@ export const useCmsStore = defineStore('cms', () => {
             "links": *[_type == "link"] { id, "label": short[$locale], to },
         }`),
         invalidate,
+        // Asks for the data of a page before it opens: ask() calls the same methods as the blocks of that page
+        async warm(locale: string, ask: () => void): Promise<void> {
+            const requests: Promise<unknown>[] = []
+            warming = { locale, requests }
+            try { ask() } finally { warming = undefined }
+            await Promise.allSettled(requests)
+        },
 
         length(total: number): string {
             const years = Math.floor(total / 12)

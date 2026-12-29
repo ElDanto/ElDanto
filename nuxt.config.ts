@@ -158,6 +158,8 @@ export default defineNuxtConfig({
     ],
     i18n: {
         strategy: 'prefix',
+        // see plugins/transition.client.ts
+        skipSettingLocaleOnNavigate: true,
         compilation: {
             strictMessage: false,
         },
