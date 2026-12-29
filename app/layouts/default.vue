@@ -1,10 +1,16 @@
 <script setup lang="ts">
+    import { useEventListener } from '@vueuse/core'
     import { cuts } from '~/lib/cuts'
     import { useAssistantStore } from '~/stores/assistant'
 
     const assistantStore = useAssistantStore()
 
     const page = useTemplateRef<HTMLElement>('page')
+
+    const state = ref<{ touched?: boolean }>({})
+
+    // The icon loader is not needed for the first screen and comes with the first move: windows opened later have their icons at once
+    useEventListener(['pointermove', 'touchstart', 'keydown'], () => { state.value.touched = true }, { once: true, passive: true })
 
     onMounted(() => {
         const element = page.value
@@ -28,6 +34,7 @@
 
 <template>
     <LayoutSeo/>
+    <NuxtIcon v-if="state.touched" name="mingcute:close-line" class="hidden"/>
     <template v-if="assistantStore.enabled">
         <LazyAssistant v-if="assistantStore.used"/>
         <AssistantButton/>

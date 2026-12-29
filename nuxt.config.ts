@@ -50,7 +50,8 @@ export default defineNuxtConfig({
     compatibilityDate: '2025-05-15',
     devtools: { enabled: true },
     icon: {
-        clientBundle: { icons: ['mingcute:user-3-line', 'mingcute:lock-line', 'mingcute:mail-line', 'mingcute:exit-line', 'mingcute:refresh-2-line'] },
+        // Windows and the other theme are not in the server HTML: without the bundle their icons are fetched after the button is already shown
+        clientBundle: { scan: true },
     },
     css: ['~/assets/css/main.css'],
     vite: { plugins: [tailwindcss() as any, styleHash()] },

@@ -26,7 +26,7 @@
     const session = useLocalStorage<string>('assistant:session', uuid())
     const stored = useLocalStorage<UIMessage[]>('assistant:messages', [])
 
-    const { messages: history, status, error, sendMessage, regenerate, stop } = useChat<UIMessage>({
+    const { messages: history, status, error, sendMessage, regenerate, clearError, stop } = useChat<UIMessage>({
         messages: stored.value,
         throttle: 50,
         transport: new DefaultChatTransport({
@@ -53,6 +53,7 @@
         },
         reset(): void {
             stop()
+            clearError()
             history.value = []
             stored.value = []
             session.value = uuid()
@@ -107,6 +108,7 @@
                         :messages="methods.feed()" :status="status" class="px-0 py-2"
                         :assistant="{ variant: 'naked' }"
                         :user="{ variant: 'naked', side: 'right' }"
+                        :ui="{ viewport: 'data-[state=open]:animate-detail data-[state=closed]:hidden' }"
                     >
                         <template #indicator>
                             <div class="flex min-h-6 items-center"><NuxtChatShimmer :text="t('ai.working')"/></div>

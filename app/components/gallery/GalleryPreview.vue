@@ -1,4 +1,6 @@
 <script setup lang="ts">
+    import { blur } from '~/lib/blur'
+
     const props = defineProps<{
         images: GalleryImage[]
         label: string
@@ -11,6 +13,7 @@
     const methods = {
         open(value?: number): void {
             if (value !== undefined) index.value = value
+            blur()
             state.value.open = true
             // stays mounted from now on, otherwise closing has nothing to animate
             state.value.used = true

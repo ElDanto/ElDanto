@@ -75,7 +75,7 @@
             const cell = cells.value[index]
             return cell && { '--tile-col': `${cell.col} / span ${cell.w}`, '--tile-row': `${cell.row} / span ${cell.h}` }
         },
-        tiles: (): HTMLElement[] => [...grid.value?.children ?? []].filter((element): element is HTMLElement => element instanceof HTMLElement && !element.dataset.leaving),
+        tiles: (): HTMLElement[] => [...grid.value?.children ?? []].filter((element): element is HTMLElement => element instanceof HTMLElement && element.dataset.leaving === undefined),
         measure(): void {
             const parent = grid.value
             if (!parent) return
@@ -115,7 +115,8 @@
             const box = boxes.get(element.dataset.id ?? '')
             if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done()
             element.dataset.leaving = ''
-            Object.assign(element.style, { position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, pointerEvents: 'none' })
+            // without gridArea the offsets are counted from the cell of the tile, not from the grid
+            Object.assign(element.style, { gridArea: 'auto', position: 'absolute', left: `${box.x}px`, top: `${box.y}px`, width: `${box.width}px`, height: `${box.height}px`, pointerEvents: 'none' })
             element.animate([{ opacity: box.opacity }, { opacity: 0, transform: 'scale(.96)' }], { duration: 220, easing: EASING, fill: 'forwards' }).finished.then(done, done)
         },
     }
@@ -127,7 +128,7 @@
 </script>
 
 <template>
-    <div ref="grid" data-tiles class="relative grid grid-cols-1 gap-2.5 max-sm:gap-2" :class="!props.compact && 'sm:grid-cols-2 lg:auto-rows-tile lg:grid-cols-3'">
+    <div ref="grid" data-tiles class="relative grid grid-cols-1 content-start gap-2.5 max-sm:gap-2" :class="!props.compact && 'sm:grid-cols-2 lg:auto-rows-tile lg:grid-cols-3'">
         <TransitionGroup :css="false" @leave="methods.leave">
             <ProjectsItem
                 v-for="(project, index) in props.projects"

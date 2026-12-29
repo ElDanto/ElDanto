@@ -40,13 +40,13 @@
         <div
             v-if="props.expandable"
             :id="`${props.name}-details`"
-            class="grid transition-all ease-out print:visible print:grid-rows-open"
+            class="grid overflow-hidden transition-all ease-out print:visible print:grid-rows-open"
             :class="open ? 'grid-rows-open duration-400' : 'invisible grid-rows-closed duration-300'"
             :inert="!open"
         >
-            <div class="min-h-0 overflow-hidden">
-                <!-- the text comes in once there is room for it and leaves before the row closes -->
-                <div class="pt-1.5 transition-opacity ease-out print:opacity-100" :class="open ? 'delay-100 duration-300' : 'opacity-0 duration-150'"><slot/></div>
+            <!-- half way 0fr is smaller than the block itself: only the block may cut the text, otherwise a hole opens under it -->
+            <div class="min-h-0">
+                <div class="pt-1.5"><slot/></div>
             </div>
         </div>
     </div>

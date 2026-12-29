@@ -1,4 +1,5 @@
 import type { AssistantBlockType, AssistantImage, AssistantList, AssistantQuery } from './types'
+import { blur } from '~/lib/blur'
 
 export const useAssistantStore = defineStore('assistant', () => {
     const { t, locale } = useI18n()
@@ -14,6 +15,7 @@ export const useAssistantStore = defineStore('assistant', () => {
     const methods = {
         ask(text?: string): void {
             pending.value = text?.length ? text : undefined
+            blur()
             used.value = true
             open.value = true
         },
