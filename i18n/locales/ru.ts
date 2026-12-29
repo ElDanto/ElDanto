@@ -42,6 +42,8 @@ export default {
         host: 'Host',
         uptime: 'Uptime',
         shell: 'Shell',
+        languages: 'Languages',
+        location: 'Location',
         packages: 'Packages',
         status: 'Status',
         links: 'Links',

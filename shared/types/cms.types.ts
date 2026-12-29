@@ -71,6 +71,8 @@ export interface Project {
 export interface Summary {
     content: I18nString
     image: string
+    languages?: I18nString
+    location?: I18nString
     status: I18nString
     title: I18nString
     description: I18nString
@@ -78,7 +80,7 @@ export interface Summary {
 }
 
 export interface IndexQuery {
-    summary: Pick<Summary, 'title' | 'description' | 'content' | 'status'> & { image: string }
+    summary: Pick<Summary, 'title' | 'description' | 'content' | 'status' | 'location' | 'languages'> & { image: string }
     skills: {
         type: string
         items: Pick<Skill, 'name' | 'color' | 'priority'>[]

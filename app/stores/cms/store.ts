@@ -52,6 +52,8 @@ export const useCmsStore = defineStore('cms', () => {
                 "description": description[$locale],
                 "content": content[$locale],
                 "image": image.asset->url,
+                "languages": languages[$locale],
+                "location": location[$locale],
                 "status": status[$locale],
             },
             "skills": *[_type == "skill"] | order(type asc, name asc) { type, name, color, priority },

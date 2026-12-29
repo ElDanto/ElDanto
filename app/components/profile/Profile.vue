@@ -101,6 +101,8 @@
                             </dd>
                         </div>
                         <div v-if="shell" :class="row"><NuxtIcon name="mingcute:terminal-box-line" :class="icon"/><dt class="lowercase">{{ t('profile.shell') }}</dt><dd :class="value">{{ shell }}</dd></div>
+                        <div v-if="data.summary.languages" :class="row"><NuxtIcon name="mingcute:translate-line" :class="icon"/><dt class="lowercase">{{ t('profile.languages') }}</dt><dd :class="value">{{ data.summary.languages }}</dd></div>
+                        <div v-if="data.summary.location" :class="row"><NuxtIcon name="mingcute:location-line" :class="icon"/><dt class="lowercase">{{ t('profile.location') }}</dt><dd :class="value">{{ data.summary.location }}</dd></div>
                         <div v-if="data.summary.status" :class="row"><NuxtIcon name="mingcute:target-line" :class="icon"/><dt class="lowercase">{{ t('profile.status') }}</dt><dd :class="value">{{ data.summary.status }}</dd></div>
                         <div v-if="config.site.url" :class="row" class="hidden! print:grid!"><NuxtIcon name="mingcute:globe-2-line" :class="icon"/><dt class="lowercase">{{ t('profile.web') }}</dt><dd :class="value">{{ methods.bare(config.site.url) }}</dd></div>
                         <div v-if="links.length" :class="row" class="print:items-start">
