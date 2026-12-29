@@ -68,3 +68,29 @@ Configuration comes from `useRuntimeConfig()` only. Defaults live in `nuxt.confi
 ## Deploy
 
 `deploy/docker-compose.yaml` runs app, clarity, postgres and searxng. Secrets come from `deploy/.env` (not committed).
+
+## CV tone of voice
+
+Ilya writes as an engineer explaining his work to another engineer. The reader should understand what he could be trusted with, how he made decisions and what changed because of them. Frontend is his specialty. Follow the problem across API design, UX, infrastructure or tooling wherever his responsibility extended.
+
+### Voice and rhythm
+
+- Calm, direct, technically precise. Use first person in the bio. In experience entries start with a verb, omitting «я» or “I”. Use ordinary professional language such as «фронтенд», «бэкенд», «на моках» when natural.
+- Distinguish ongoing responsibility («отвечал», «развивал», «руководил») from a decision or completed change («спроектировал», «разделил», «внедрил»). Use «участвовал» for a shared effort and name the part Ilya handled. Keep the same degree of ownership in English.
+- Give the main thought its own sentence. Let the next sentence explain a constraint, a choice or a consequence. A short factual statement can stand alone. Avoid strings of participles, management jargon and generic claims like “results-driven”, “seamlessly” or «эффективно».
+- Translate the meaning idiomatically. «Отвечал за фронтенд четырёх облачных сервисов» becomes “Owned frontend development across four cloud services.” «Чтобы команды могли работать параллельно» becomes “so both teams could work in parallel.”
+
+### What each passage does
+
+- **Profile.** State the engineering specialty and the kinds of problems Ilya takes on. Ground breadth in actual decisions. Leave the technology inventory to the skills section.
+- **Role overview.** In one or two lines describe the recurring responsibility and its scope. A reader should be able to tell what the team relied on Ilya for even with the company and product names removed.
+- **Experience.** Lead with the most consequential responsibility. Use specific work as evidence of judgment. A useful example explains why an approach fit the problem. Vary the structure across paragraphs and avoid turning every task into a miniature success story.
+- **Technical detail.** Name a technology when it explains a choice or constraint. Expand the reasoning before adding an acronym. Keep NDA-sensitive internals out. Use verified scale or an observable consequence. Never infer revenue, percentages or sole ownership from team results.
+
+### Editing examples
+
+- Vague — «Занимался оптимизацией производительности DBaaS».
+  Specific — «Провёл архитектурный рефакторинг крупного продуктового модуля DBaaS, пересмотрел организацию потоков данных и распределение ответственности между модулями, внедрил стандарты accessibility и подготовил сервис к публичному релизу».
+- Tool list — “Worked with gRPC, Protobuf, code generation and mocks.”
+  Decision — “Defined the public API contract and built the frontend against mocks so both teams could work in parallel.”
+- When revising, keep effective sentences intact. Replace a vague claim with the decision behind it, remove adjectives that add no evidence and read the paragraph without the product names. It should still say something specific about the engineer.
