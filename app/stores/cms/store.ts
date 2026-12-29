@@ -171,7 +171,7 @@ export const useCmsStore = defineStore('cms', () => {
         },
         fetch(profile?: CmsProfile): { user?: string, role?: string, host?: string, uptime?: string } {
             const title = profile?.summary.title ?? ''
-            const identity = /^(.*?)\s*\(([^()]+)\)\s*$/.exec(title)
+            const identity = /^(.+?) +\/ +(.+)$/.exec(title)
             const experience = profile?.experience
             const from = experience?.at(-1)?.positions.at(-1)?.duration.from
             const host = (experience ?? []).filter((company) => company.positions.some((position) => !position.duration.to)).map((company) => company.name).join(', ')
